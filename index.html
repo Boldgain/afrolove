@@ -2,73 +2,264 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFROLOVE - Swipe. Match. Connecte.</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2A1236">
+<title>AFROLOVE – Plus qu’un match. Une vraie connexion.</title>
+<meta name="description" content="AFROLOVE : l’application africaine de rencontres sérieuses basée sur la compatibilité, les valeurs et la confiance.">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
-body{background:#f5f5f5}
-.top{height:55px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 15px;position:fixed;top:0;left:0;right:0;z-index:10}
-.logo{font-size:22px;font-weight:900;color:#FE3C72}
-.logo span{color:#111}
-.main{padding-top:65px;padding-bottom:10px;max-width:420px;margin:0 auto}
-.card{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,.15);margin:0 12px}
-.card img{width:100%;height:340px;object-fit:cover;display:block}
-.info{padding:14px}
-.info h2{font-size:24px}
-.info p{color:#555;font-size:14px;margin-top:4px}
-.badge{display:inline-block;background:#FFE4E6;color:#FE3C72;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-top:8px}
-.tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
-.tags span{background:#f1f1f1;padding:5px 10px;border-radius:999px;font-size:12px}
-.actions{display:flex;justify-content:center;gap:16px;padding:14px}
-.a-btn{width:58px;height:58px;border-radius:50%;background:#fff;border:none;box-shadow:0 4px 12px rgba(0,0,0,.15);font-size:24px;cursor:pointer}
-.a-btn.like{width:72px;height:72px;background:#FE3C72;color:#fff;font-size:30px}
-.popup{position:fixed;inset:0;background:#FE3C72;z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px}
-.btn-w{padding:14px 22px;border-radius:999px;border:none;font-weight:800;background:#fff;color:#FE3C72;margin-top:15px}
+:root{--ink:#2A1236;--plum:#4A2158;--coral:#E4572E;--gold:#F2B544;--cream:#FFF8F0;--line:#EADFD3;--text:#2B1D33;--muted:#7A6A80;--ok:#1E9E57;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--cream);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.logo{font-family:Georgia,"Times New Roman",serif}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1000px;margin:auto;padding:0 18px}
+section{padding:54px 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--coral);margin-bottom:8px}
+h2{font-size:clamp(24px,5vw,34px);line-height:1.2;margin-bottom:10px}
+.sub{color:var(--muted);max-width:620px;margin-bottom:26px}
+.btn{display:inline-block;padding:13px 24px;border-radius:999px;font-weight:700;font-size:15px;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn-main{background:var(--coral);color:#fff}
+.btn-gold{background:var(--gold);color:var(--ink)}
+.btn-line{border:2px solid rgba(255,255,255,.5);color:#fff}
+
+/* Navigation */
+nav{position:sticky;top:0;z-index:20;background:rgba(42,18,54,.96);backdrop-filter:blur(8px);padding:calc(10px + env(safe-area-inset-top)) 0 10px}
+nav .wrap{display:flex;justify-content:space-between;align-items:center}
+.logo{color:#fff;font-size:22px;font-weight:700}.logo b{color:var(--gold)}
+nav .links{display:flex;gap:18px;align-items:center;font-size:14px;color:#E9D9F0}
+nav .links a.cta{background:var(--coral);color:#fff;padding:8px 16px;border-radius:999px;font-weight:700}
+@media(max-width:640px){nav .links a:not(.cta){display:none}}
+
+/* Hero */
+.hero{background:radial-gradient(circle at 80% 10%,#6B2D7B 0,transparent 55%),var(--ink);color:#fff;padding:64px 0 70px}
+.hero h1{font-size:clamp(34px,8vw,58px);line-height:1.1;max-width:680px}
+.hero h1 em{color:var(--gold);font-style:normal}
+.hero p{max-width:540px;margin:16px 0 26px;color:#E9D9F0;font-size:17px}
+.hero .btns{display:flex;gap:12px;flex-wrap:wrap}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:38px;color:#E9D9F0;font-size:13px}
+.stats b{display:block;font-size:24px;color:var(--gold);font-family:Georgia,serif}
+
+/* Piliers */
+.pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.pillar{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.pillar i{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#FDE8DF;font-style:normal;font-size:20px;margin-bottom:10px}
+.pillar h3{font-size:18px;margin-bottom:4px}.pillar p{font-size:14px;color:var(--muted)}
+
+/* Smart Match */
+#smart{background:#fff}
+.quiz{display:grid;gap:14px}
+.q{background:var(--cream);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.q h3{font-size:16px;margin-bottom:10px;font-family:inherit}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{padding:9px 15px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:14px;font-weight:600}
+.opt[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
+.quiz-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}
+.quiz-foot small{color:var(--muted)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.results{display:grid;gap:14px;margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.prof{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 6px 20px rgba(42,18,54,.06)}
+.prof-top{display:flex;gap:14px;align-items:center}
+.av{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:20px;font-family:Georgia,serif}
+.prof h3{font-size:18px}.prof small{color:var(--muted)}
+.score{margin-left:auto;text-align:center;font-weight:800;font-size:22px;color:var(--coral);line-height:1}
+.score span{display:block;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.bar{height:7px;border-radius:9px;background:#F1E7DD;margin:14px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--coral));border-radius:9px;transition:width .6s}
+.prof ul{list-style:none;font-size:13.5px}
+.prof li{padding:2px 0}.prof li.y::before{content:"✓ ";color:var(--ok);font-weight:700}
+.prof li.n{color:var(--muted);margin-top:6px}.prof li.n::before{content:"≠ ";font-weight:700;color:var(--gold)}
+.note{font-size:12.5px;color:var(--muted);margin-top:16px}
+
+/* Étapes */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;counter-reset:s}
+.step{position:relative;padding:20px 18px 18px 64px;background:#fff;border-radius:var(--r);border:1px solid var(--line)}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:18px;width:36px;height:36px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-weight:700;font-family:Georgia,serif}
+.step h3{font-size:16px;margin-bottom:2px}.step p{font-size:13.5px;color:var(--muted)}
+
+/* Sécurité */
+#secu{background:var(--ink);color:#fff}
+#secu .sub{color:#D7C4DF}
+.secu{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.secu div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:var(--r);padding:16px;font-size:14px}
+.secu b{display:block;color:var(--gold);margin-bottom:3px}
+
+/* Offres */
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.plan{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.plan.pop{border:2px solid var(--coral);position:relative}
+.plan.pop::after{content:"Populaire";position:absolute;top:-12px;right:16px;background:var(--coral);color:#fff;font-size:11px;font-weight:700;padding:3px 12px;border-radius:999px}
+.plan h3{font-size:20px}.price{font-size:32px;font-weight:800;margin:6px 0;font-family:Georgia,serif}.price small{font-size:14px;color:var(--muted);font-weight:400}
+.plan ul{list-style:none;font-size:14px;margin-top:10px}.plan li{padding:3px 0}.plan li::before{content:"✓ ";color:var(--ok);font-weight:700}
+
+/* Inscription */
+#join{background:linear-gradient(160deg,var(--plum),var(--ink));color:#fff}
+#join .sub{color:#E3D2EA}
+form{display:grid;gap:12px;max-width:460px}
+label{font-size:13px;font-weight:700;color:#E3D2EA}
+input,select{width:100%;padding:13px 14px;border-radius:12px;border:2px solid transparent;font-size:16px;margin-top:5px;background:#fff;color:var(--text)}
+input.err,select.err{border-color:#FF6B6B}
+.msg{min-height:20px;font-size:14px;color:#FFB4A8}
+
+footer{background:#1A0B24;color:#B9A5C2;text-align:center;padding:26px 18px calc(26px + env(safe-area-inset-bottom));font-size:13px}
+footer b{color:var(--gold);font-family:Georgia,serif}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="top"><div>👤</div><div class="logo">afro<span>love</span> ❤️</div><div>💬</div></div>
 
-<div class="main">
-  <div class="card">
-    <img id="photo" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800&q=80">
-    <div class="info">
-      <h2><span id="name">Amina, </span><span id="age">24</span></h2>
-      <p id="city">📍 Bukavu • À 2 km</p>
-      <span class="badge">❤️ 94% compatible</span>
-      <p id="bio">Étudiante en droit. J'aime la musique gospel, le sport et les relations sérieuses.</p>
-      <div class="tags"><span>🎵 Gospel</span><span>📚 Lecture</span><span>🏋️ Sport</span></div>
-    </div>
+<nav><div class="wrap">
+  <a class="logo" href="#top">Afro<b>love</b></a>
+  <div class="links"><a href="#smart">Smart Match</a><a href="#secu">Sécurité</a><a href="#offres">Offres</a><a class="cta" href="#join">S’inscrire</a></div>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <span class="tag" style="color:var(--gold)">Rencontres sérieuses · Amitié</span>
+  <h1>Plus qu’un match.<br><em>Une vraie connexion.</em></h1>
+  <p>AFROLOVE vous présente des personnes qui partagent vos valeurs, vos objectifs de vie et votre vision de l’amour, et vous explique pourquoi vous êtes compatibles.</p>
+  <div class="btns"><a class="btn btn-main" href="#smart">Tester Smart Match</a><a class="btn btn-line" href="#join">Rejoindre la liste</a></div>
+  <div class="stats"><div><b>94 %</b>de compatibilité expliquée</div><div><b>100 %</b>profils signalables</div><div><b>2,99 $</b>Premium / mois</div></div>
+</div></header>
+
+<section><div class="wrap">
+  <span class="tag">Notre approche</span>
+  <h2>Quatre piliers pour aimer en confiance</h2>
+  <p class="sub">Moins de profils, plus de sens. Chaque rencontre repose sur la compatibilité et la transparence.</p>
+  <div class="pillars">
+    <div class="pillar"><i>❤️</i><h3>Compatibilité</h3><p>Un questionnaire sur vos valeurs, vos attentes et votre style de vie.</p></div>
+    <div class="pillar"><i>🧠</i><h3>Smart Match</h3><p>Les meilleures compatibilités sont sélectionnées pour vous.</p></div>
+    <div class="pillar"><i>🔎</i><h3>Transparence</h3><p>Vous savez pourquoi, et en quoi, vous êtes différents.</p></div>
+    <div class="pillar"><i>🛡️</i><h3>Confiance</h3><p>Signalement, blocage et vérification d’identité facultative.</p></div>
   </div>
+</div></section>
 
-  <div class="actions">
-    <button class="a-btn" onclick="nextProfile()">✖️</button>
-    <button class="a-btn" onclick="nextProfile()">⭐</button>
-    <button class="a-btn like" onclick="showMatch()">❤️</button>
-    <button class="a-btn" onclick="showMatch()">💬</button>
+<section id="smart"><div class="wrap">
+  <span class="tag">Démo interactive</span>
+  <h2>Essayez Smart Match</h2>
+  <p class="sub">Répondez à 5 questions et découvrez comment AFROLOVE calcule et explique la compatibilité.</p>
+  <div class="quiz" id="quiz"></div>
+  <div class="quiz-foot" style="margin-top:16px"><button class="btn btn-main" id="go" disabled>Voir mes compatibilités</button><small id="hint">0 / 5 questions</small></div>
+  <div class="results" id="results" aria-live="polite"></div>
+  <p class="note" id="note" hidden>Profils fictifs, présentés à titre d’exemple pour la démonstration.</p>
+</div></section>
+
+<section><div class="wrap">
+  <span class="tag">Comment ça marche</span>
+  <h2>De l’inscription à la rencontre</h2><p class="sub"></p>
+  <div class="steps">
+    <div class="step"><h3>Créez votre profil</h3><p>Photos, présentation et préférences.</p></div>
+    <div class="step"><h3>Répondez au questionnaire</h3><p>Valeurs, famille, objectifs de vie.</p></div>
+    <div class="step"><h3>Recevez vos Matchs</h3><p>Un pourcentage et les raisons de la compatibilité.</p></div>
+    <div class="step"><h3>Discutez en sécurité</h3><p>Messagerie avec blocage et signalement.</p></div>
   </div>
-  <p style="text-align:center;color:#888;font-size:13px">🔥 Swipe • Match • Discute sur WhatsApp</p>
-</div>
+</div></section>
 
-<div class="popup" id="popup">
-  <h1 style="font-size:38px">It's a Match ! 🎉</h1>
-  <p style="margin:12px 0">Toi et <b id="matchName">Amina</b> vous êtes compatibles à 94%</p>
-  <button class="btn-w" onclick="goWhatsApp()">💬 Discuter sur WhatsApp</button><br><br>
-  <button onclick="closePopup()" style="background:none;border:none;color:#fff;font-weight:700">Continuer →</button>
-</div>
+<section id="secu"><div class="wrap">
+  <span class="tag" style="color:var(--gold)">Sécurité</span>
+  <h2>Votre tranquillité d’abord</h2>
+  <p class="sub">Contre les faux profils et les arnaques, la sécurité est intégrée dès le départ.</p>
+  <div class="secu">
+    <div><b>Vérification d’identité</b>Facultative, avec badge de confiance.</div>
+    <div><b>Signalement &amp; blocage</b>En un geste, à tout moment.</div>
+    <div><b>Modération</b>Les profils signalés sont examinés.</div>
+    <div><b>Vie privée</b>Vous choisissez ce que vous partagez, dont la religion.</div>
+  </div>
+</div></section>
+
+<section id="offres"><div class="wrap">
+  <span class="tag">Offres</span>
+  <h2>Gratuit pour commencer</h2>
+  <p class="sub">Paiement par Airtel Money, Orange Money, M-Pesa ou carte.</p>
+  <div class="plans">
+    <div class="plan"><h3>Gratuit</h3><div class="price">0 $</div><ul><li>Profil et questionnaire</li><li>Smart Match</li><li>Likes, Matchs et messages</li><li>Blocage et signalement</li></ul></div>
+    <div class="plan pop"><h3>Premium</h3><div class="price">2,99 $ <small>/ mois</small></div><ul><li>Filtres avancés</li><li>Plus de likes</li><li>Retour arrière</li><li>Meilleure visibilité</li></ul></div>
+    <div class="plan"><h3>À la carte</h3><div class="price">0,99 $ <small>/ Boost</small></div><ul><li>Boost 24 h : 0,99 $</li><li>5 Super Likes : 1,99 $</li></ul></div>
+  </div>
+</div></section>
+
+<section id="join"><div class="wrap">
+  <span class="tag" style="color:var(--gold)">Lancement pilote</span>
+  <h2>Rejoignez les premiers membres</h2>
+  <p class="sub">Laissez vos informations : nous vous contacterons sur WhatsApp dès l’ouverture.</p>
+  <form id="form" novalidate>
+    <div><label for="nom">Prénom</label><input id="nom" autocomplete="given-name" placeholder="Ex : Calvin"></div>
+    <div><label for="ville">Ville</label><select id="ville"><option value="">Choisir…</option><option>Bukavu</option><option>Goma</option><option>Kinshasa</option><option>Autre ville d’Afrique</option><option>Diaspora</option></select></div>
+    <div><label for="tel">Numéro WhatsApp</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex : 243 8xx xxx xxx"></div>
+    <div><label for="but">Je cherche</label><select id="but"><option>Une relation sérieuse</option><option>Le mariage</option><option>De l’amitié</option></select></div>
+    <div class="msg" id="msg" role="alert"></div>
+    <button type="submit" class="btn btn-gold">Je rejoins AFROLOVE</button>
+  </form>
+</div></section>
+
+<footer><b>AFROLOVE</b> · Plus qu’un match. Une vraie connexion.<br>© 2026 – Calvin Bamu. Réservé aux adultes de 18 ans et plus.</footer>
 
 <script>
-const profils=[
-{name:"Amina",age:24,city:"Bukavu • À 2 km",bio:"Étudiante en droit. J'aime la musique gospel, le sport et les relations sérieuses.",photo:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800&q=80"},
-{name:"Sarah",age:22,city:"Goma • À 5 km",bio:"Entrepreneuse. Je cherche un homme sérieux, ambitieux et qui craint Dieu.",photo:"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800&q=80"},
-{name:"Grace",age:26,city:"Kinshasa • À 12 km",bio:"Infirmière. Famille, foi et projets. Je veux construire, pas jouer.",photo:"https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=800&q=80"},
-{name:"Divine",age:23,city:"Bukavu • À 1 km",bio:"Chanteuse gospel. J'aime rire, voyager et les conversations profondes.",photo:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&q=80"}
+const WHATSAPP = "243895514171";   // à remplacer par votre numéro
+const Q = [
+ {t:"Que recherchez-vous ?", o:["Relation sérieuse","Mariage","Amitié"], y:"Même objectif relationnel"},
+ {t:"Les enfants, pour vous ?", o:["J’en veux","Peut-être plus tard","Je n’en veux pas"], y:"Vision proche des enfants"},
+ {t:"Votre week-end idéal ?", o:["Sortir et voir du monde","Rester à la maison","Nature et voyages"], y:"Même style de week-end"},
+ {t:"Votre façon de communiquer ?", o:["Messages chaque jour","Appels","Se voir en vrai"], y:"Communication similaire"},
+ {t:"Votre valeur la plus importante ?", o:["La famille","La foi","La réussite"], y:"Valeurs communes"}
 ];
-let i=0;
-function nextProfile(){i=(i+1)%profils.length;let p=profils[i];document.getElementById('name').innerText=p.name+", ";document.getElementById('age').innerText=p.age;document.getElementById('city').innerText="📍 "+p.city;document.getElementById('bio').innerText=p.bio;document.getElementById('photo').src=p.photo;document.getElementById('matchName').innerText=p.name;}
-function showMatch(){document.getElementById('popup').style.display='flex';}
-function closePopup(){document.getElementById('popup').style.display='none';nextProfile();}
-function goWhatsApp(){window.open('https://wa.me/243895514171?text=Bonjour AFROLOVE, je viens de matcher !','_blank')}
+const P = [
+ {n:"Sarah", a:29, v:"Bukavu", c:"#C2410C", r:[0,0,0,0,0]},
+ {n:"Éric", a:32, v:"Goma", c:"#0F766E", r:[1,1,1,2,0]},
+ {n:"Grâce", a:27, v:"Kinshasa", c:"#7C3AED", r:[0,2,1,1,2]},
+ {n:"Patrick", a:31, v:"Paris · diaspora", c:"#BE185D", r:[2,1,2,2,1]}
+];
+const ans = Array(Q.length).fill(null);
+const $ = id => document.getElementById(id);
+
+$("quiz").innerHTML = Q.map((q,i)=>`<div class="q"><h3>${i+1}. ${q.t}</h3><div class="opts">${
+  q.o.map((o,j)=>`<button type="button" class="opt" data-q="${i}" data-o="${j}" aria-pressed="false">${o}</button>`).join("")
+}</div></div>`).join("");
+
+$("quiz").addEventListener("click", e=>{
+  const b = e.target.closest(".opt"); if(!b) return;
+  const i = +b.dataset.q; ans[i] = +b.dataset.o;
+  b.parentNode.querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed", x===b));
+  const n = ans.filter(a=>a!==null).length;
+  $("hint").textContent = n + " / " + Q.length + " questions";
+  $("go").disabled = n < Q.length;
+});
+
+$("go").addEventListener("click", ()=>{
+  const list = P.map(p=>{
+    const ok = [], diff = [];
+    Q.forEach((q,i)=> p.r[i]===ans[i] ? ok.push(q.y) : diff.push(`${q.t.replace(/ \?$/,"")} : ${p.n} répond « ${q.o[p.r[i]].toLowerCase()} »`));
+    return {...p, ok, diff, pct: 50 + ok.length*9};
+  }).sort((a,b)=>b.pct-a.pct);
+  $("results").innerHTML = list.map(p=>`
+    <article class="prof">
+      <div class="prof-top"><div class="av" style="background:${p.c}">${p.n[0]}</div>
+        <div><h3>${p.n}, ${p.a} ans</h3><small>${p.v}</small></div>
+        <div class="score">${p.pct} %<span>compatible</span></div></div>
+      <div class="bar"><i style="width:0" data-w="${p.pct}"></i></div>
+      <ul>${p.ok.map(x=>`<li class="y">${x}</li>`).join("") || "<li class='n'>Peu de points communs sur ces critères</li>"}
+      ${p.diff[0]?`<li class="n">${p.diff[0]}</li>`:""}</ul>
+    </article>`).join("");
+  requestAnimationFrame(()=>document.querySelectorAll(".bar i").forEach(i=>i.style.width=i.dataset.w+"%"));
+  $("note").hidden = false;
+  $("results").scrollIntoView({behavior:"smooth", block:"start"});
+});
+
+$("form").addEventListener("submit", e=>{
+  e.preventDefault();
+  const nom=$("nom"), ville=$("ville"), tel=$("tel");
+  [nom,ville,tel].forEach(x=>x.classList.remove("err"));
+  let m="";
+  if(!nom.value.trim()){ m="Entrez votre prénom."; nom.classList.add("err"); }
+  else if(!ville.value){ m="Choisissez votre ville."; ville.classList.add("err"); }
+  else if(tel.value.replace(/\D/g,"").length<9){ m="Entrez un numéro WhatsApp valide."; tel.classList.add("err"); }
+  $("msg").textContent = m; if(m) return;
+  const txt = `Bonjour, je veux rejoindre AFROLOVE.\nPrénom : ${nom.value.trim()}\nVille : ${ville.value}\nWhatsApp : ${tel.value.trim()}\nJe cherche : ${$("but").value}`;
+  window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(txt), "_blank");
+  $("msg").style.color="#9FE6B8"; $("msg").textContent="Merci ! Votre demande est prête sur WhatsApp.";
+});
 </script>
 </body>
 </html>
