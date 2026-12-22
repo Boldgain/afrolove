@@ -104,3 +104,26 @@ const sortie = Object.assign(document.createElement('button'), { textContent: 'S
 sortie.style.cssText = 'display:block;width:calc(100% - 20px);margin:10px';
 sortie.onclick = async () => { await signOut(auth); location.reload(); };
 q('#pageProfil').append(sortie);
+/* Supprimer mon compte */
+import { EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const mdpSuppr = Object.assign(document.createElement('input'), { type: 'password', placeholder: 'Mot de passe (pour supprimer le compte)' });
+const suppr = Object.assign(document.createElement('button'), { textContent: 'Supprimer mon compte', className: 'btn' });
+suppr.style.cssText = 'display:block;width:100%;background:#c62828;color:#fff';
+const boite = Object.assign(document.createElement('div'), { className: 'card' });
+boite.append(mdpSuppr, suppr);
+q('#pageProfil').append(boite);
+
+suppr.onclick = async () => {
+  const user = auth.currentUser;
+  if (!user) return;
+  if (!mdpSuppr.value) return alert('Écrivez votre mot de passe.');
+  if (!confirm('Supprimer définitivement votre compte ?')) return;
+  try {
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, mdpSuppr.value));
+    await deleteDoc(doc(db, 'profils', user.uid));
+    await deleteUser(user);
+    location.reload();
+  } catch (e) { message(e); }
+};
