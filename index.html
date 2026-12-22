@@ -131,6 +131,19 @@ const profils=[
 function nextP(){i=(i+1)%profils.length;let p=profils[i];document.getElementById('pname').innerText=p.name+", ";document.getElementById('page').innerText=p.age;document.getElementById('pcity').innerText="📍 "+p.city;document.getElementById('pbio').innerText=p.bio;document.getElementById('photo').src=p.photo;document.getElementById('compat').innerText=p.c;document.getElementById('matchBox').classList.add('hidden')}
 function doMatch(){let p=profils[i];document.getElementById('matchTxt').innerText="Toi et "+p.name+" êtes compatibles à "+p.c+"% !";document.getElementById('matchBox').classList.remove('hidden')}
 function goWA(){window.open('https://wa.me/243895514171?text=Bonjour AFROLOVE, je viens de matcher !','_blank')}
+</script><script>
+// Bloque le message de bienvenue
+const alerteOriginale = window.alert;
+window.alert = m => { if (!/^\s*Bienvenue/i.test(m)) alerteOriginale(m); };
+
+// Retire le message de démonstration
+function retirerDemo(){
+  document.querySelectorAll('body *:not(script):not(style):not(#auth):not(#app):not(.topbar)').forEach(e=>{
+    if(e.textContent.length<200 && /démonstration|mode démo/i.test(e.textContent) && !e.querySelector('input,button')) e.remove();
+  });
+}
+new MutationObserver(retirerDemo).observe(document.body,{childList:true,subtree:true});
+retirerDemo();
 </script>
 <script src="ajouts.js"></script>
 <script type="module" src="comptes.js"></script>
