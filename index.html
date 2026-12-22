@@ -2,51 +2,73 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AFROLOVE - Swipe. Match. Connecte.</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-body{background:#111;overflow:hidden}
-.top{height:60px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:fixed;top:0;left:0;right:0;z-index:10}
-.logo{font-size:22px;font-weight:900;color:#FE3C72;letter-spacing:-1px}
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+body{background:#f5f5f5}
+.top{height:55px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 15px;position:fixed;top:0;left:0;right:0;z-index:10}
+.logo{font-size:22px;font-weight:900;color:#FE3C72}
 .logo span{color:#111}
-.top-btn{width:38px;height:38px;border-radius:50%;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:18px}
-.main{padding-top:60px;height:100vh;display:flex;flex-direction:column;background:#f5f5f5}
-.card-wrap{flex:1;position:relative;padding:12px 14px 0}
-.card{position:absolute;inset:12px 14px 0;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.2);display:flex;flex-direction:column}
-.card img{width:100%;height:72%;object-fit:cover}
-.info{padding:14px 16px}
-.info h2{font-size:26px;line-height:1.1}
-.info h2 span{font-weight:400;font-size:22px}
-.info p{color:#555;margin-top:4px;font-size:14px;line-height:1.4}
-.badge{display:inline-block;background:#FFE4E6;color:#FE3C72;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-top:8px}
-.badge2{background:#FEF3C7;color:#92400E}
+.main{padding-top:65px;padding-bottom:10px;max-width:420px;margin:0 auto}
+.card{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,.15);margin:0 12px}
+.card img{width:100%;height:340px;object-fit:cover;display:block}
+.info{padding:14px}
+.info h2{font-size:24px}
+.info p{color:#555;font-size:14px;margin-top:4px}
+.badge{display:inline-block;background:#FFE4E6;color:#FE3C72;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-top:8px}
 .tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
 .tags span{background:#f1f1f1;padding:5px 10px;border-radius:999px;font-size:12px}
-.actions{display:flex;justify-content:center;gap:18px;padding:16px;background:#f5f5f5}
-.a-btn{width:62px;height:62px;border-radius:50%;background:#fff;border:none;box-shadow:0 4px 15px rgba(0,0,0,.12);font-size:26px;cursor:pointer}
-.a-btn.like{width:76px;height:76px;background:#FE3C72;color:#fff;font-size:32px}
-.a-btn.super{background:#fff;color:#3B82F6}
-.bottom-nav{height:62px;background:#fff;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #eee;font-size:22px}
-.match-popup{position:fixed;inset:0;background:rgba(254,60,114,.96);z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px}
-.match-popup h1{font-size:42px}
-.match-popup p{margin:12px 0 20px}
-.btn-w{padding:14px 22px;border-radius:999px;border:none;font-weight:800;background:#fff;color:#FE3C72}
+.actions{display:flex;justify-content:center;gap:16px;padding:14px}
+.a-btn{width:58px;height:58px;border-radius:50%;background:#fff;border:none;box-shadow:0 4px 12px rgba(0,0,0,.15);font-size:24px;cursor:pointer}
+.a-btn.like{width:72px;height:72px;background:#FE3C72;color:#fff;font-size:30px}
+.popup{position:fixed;inset:0;background:#FE3C72;z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px}
+.btn-w{padding:14px 22px;border-radius:999px;border:none;font-weight:800;background:#fff;color:#FE3C72;margin-top:15px}
 </style>
 </head>
 <body>
-
-<div class="top">
-  <div class="top-btn">👤</div>
-  <div class="logo">afro<span>love</span> ❤️</div>
-  <div class="top-btn">💬</div>
-</div>
+<div class="top"><div>👤</div><div class="logo">afro<span>love</span> ❤️</div><div>💬</div></div>
 
 <div class="main">
-  <div class="card-wrap" id="stack">
-    <div class="card" id="card">
-      <img id="photo" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800&q=80" alt="Profil">
-      <div class="info">
-        <h2><span id="name">Amina, </span><span id="age">24</span></h2>
-        <p id="city">📍 Bukavu • À 2 km</p>
-        <span class="badge">❤️ 94% compatible</span> <span class="badge badge2">⭐
+  <div class="card">
+    <img id="photo" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800&q=80">
+    <div class="info">
+      <h2><span id="name">Amina, </span><span id="age">24</span></h2>
+      <p id="city">📍 Bukavu • À 2 km</p>
+      <span class="badge">❤️ 94% compatible</span>
+      <p id="bio">Étudiante en droit. J'aime la musique gospel, le sport et les relations sérieuses.</p>
+      <div class="tags"><span>🎵 Gospel</span><span>📚 Lecture</span><span>🏋️ Sport</span></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="a-btn" onclick="nextProfile()">✖️</button>
+    <button class="a-btn" onclick="nextProfile()">⭐</button>
+    <button class="a-btn like" onclick="showMatch()">❤️</button>
+    <button class="a-btn" onclick="showMatch()">💬</button>
+  </div>
+  <p style="text-align:center;color:#888;font-size:13px">🔥 Swipe • Match • Discute sur WhatsApp</p>
+</div>
+
+<div class="popup" id="popup">
+  <h1 style="font-size:38px">It's a Match ! 🎉</h1>
+  <p style="margin:12px 0">Toi et <b id="matchName">Amina</b> vous êtes compatibles à 94%</p>
+  <button class="btn-w" onclick="goWhatsApp()">💬 Discuter sur WhatsApp</button><br><br>
+  <button onclick="closePopup()" style="background:none;border:none;color:#fff;font-weight:700">Continuer →</button>
+</div>
+
+<script>
+const profils=[
+{name:"Amina",age:24,city:"Bukavu • À 2 km",bio:"Étudiante en droit. J'aime la musique gospel, le sport et les relations sérieuses.",photo:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800&q=80"},
+{name:"Sarah",age:22,city:"Goma • À 5 km",bio:"Entrepreneuse. Je cherche un homme sérieux, ambitieux et qui craint Dieu.",photo:"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800&q=80"},
+{name:"Grace",age:26,city:"Kinshasa • À 12 km",bio:"Infirmière. Famille, foi et projets. Je veux construire, pas jouer.",photo:"https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=800&q=80"},
+{name:"Divine",age:23,city:"Bukavu • À 1 km",bio:"Chanteuse gospel. J'aime rire, voyager et les conversations profondes.",photo:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&q=80"}
+];
+let i=0;
+function nextProfile(){i=(i+1)%profils.length;let p=profils[i];document.getElementById('name').innerText=p.name+", ";document.getElementById('age').innerText=p.age;document.getElementById('city').innerText="📍 "+p.city;document.getElementById('bio').innerText=p.bio;document.getElementById('photo').src=p.photo;document.getElementById('matchName').innerText=p.name;}
+function showMatch(){document.getElementById('popup').style.display='flex';}
+function closePopup(){document.getElementById('popup').style.display='none';nextProfile();}
+function goWhatsApp(){window.open('https://wa.me/243895514171?text=Bonjour AFROLOVE, je viens de matcher !','_blank')}
+</script>
+</body>
+</html>
