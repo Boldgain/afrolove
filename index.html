@@ -131,9 +131,8 @@ const profils=[
 function nextP(){i=(i+1)%profils.length;let p=profils[i];document.getElementById('pname').innerText=p.name+", ";document.getElementById('page').innerText=p.age;document.getElementById('pcity').innerText="📍 "+p.city;document.getElementById('pbio').innerText=p.bio;document.getElementById('photo').src=p.photo;document.getElementById('compat').innerText=p.c;document.getElementById('matchBox').classList.add('hidden')}
 function doMatch(){let p=profils[i];document.getElementById('matchTxt').innerText="Toi et "+p.name+" êtes compatibles à "+p.c+"% !";document.getElementById('matchBox').classList.remove('hidden')}
 function goWA(){window.open('https://wa.me/243895514171?text=Bonjour AFROLOVE, je viens de matcher !','_blank')}
-</script></script>
+</script>
 <script src="ajouts.js"></script>
-</body>
-</html>
+<script type="module" src="comptes.js"></script>
 </body>
 </html>
