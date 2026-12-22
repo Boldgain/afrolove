@@ -7,10 +7,6 @@
     return n;
   };
 
-  /* 0. Bandeau de démonstration */
-  document.body.prepend(make('div', { textContent: 'Version de démonstration : les profils et les chiffres sont fictifs.' },
-    'background:#FFF3C4;color:#3a2a00;font-size:12px;text-align:center;padding:6px'));
-
   /* 1. Inscription réservée aux 18 ans et plus */
   const inscrireOriginal = window.inscrire;
   window.inscrire = function () {
