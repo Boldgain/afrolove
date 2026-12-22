@@ -1,241 +1,136 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2A1236">
-<title>AFROLOVE – Plus qu’un match. Une vraie connexion.</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFROLOVE - Le Cœur de l'Afrique</title>
 <style>
-:root{--ink:#2A1236;--plum:#4A2158;--coral:#E4572E;--gold:#F2B544;--cream:#FFF8F0;--line:#EADFD3;--muted:#7A6A80;--ok:#1E9E57}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#1A0B24;color:#2B1D33;overscroll-behavior:none}
-button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
-input,select,textarea{font:inherit}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.app{max-width:480px;height:100dvh;margin:auto;background:var(--cream);display:flex;flex-direction:column;position:relative;overflow:hidden}
-.top{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
-.logo{display:flex;align-items:center;gap:8px;font:700 21px Georgia,serif}.logo b{color:var(--gold)}
-.chip{font-size:12px;background:rgba(255,255,255,.14);padding:5px 11px;border-radius:99px;font-weight:600}
-main{flex:1;overflow:auto;position:relative}
-.tabs{display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{flex:1;padding:10px 0 9px;font-size:11px;font-weight:600;color:var(--muted);display:grid;gap:2px;justify-items:center}
-.tabs button span{font-size:21px;line-height:1}.tabs button.on{color:var(--coral)}
-.badge{position:absolute;margin:-4px 0 0 14px;background:var(--coral);color:#fff;font-size:10px;border-radius:99px;padding:1px 5px}
-
-/* Swipe */
-.deck{position:relative;height:calc(100% - 96px);margin:14px 14px 0}
-.card{position:absolute;inset:0;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(42,18,54,.22);touch-action:pan-y;user-select:none;transition:transform .25s}
-.card.back{transform:scale(.95) translateY(10px);pointer-events:none}
-.pic{height:58%;display:grid;place-items:center;color:rgba(255,255,255,.92);font:700 96px Georgia,serif;position:relative}
-.pill{position:absolute;top:14px;right:14px;background:#fff;color:var(--coral);font-weight:800;padding:6px 12px;border-radius:99px;font-size:14px}
-.stamp{position:absolute;top:26px;font:800 26px Arial;padding:2px 12px;border:4px solid;border-radius:10px;opacity:0;transform:rotate(-12deg)}
-.s-like{left:18px;color:#1E9E57}.s-nope{right:18px;color:#E03131;transform:rotate(12deg)}
-.info{padding:14px 16px;font-size:14px}
-.info h2{font:700 24px Georgia,serif}.info h2 small{font:400 18px Georgia}
-.ver{color:#1C7ED6;font-size:15px}
-.loc{color:var(--muted);font-size:13px;margin:2px 0 6px}
-.why{margin-top:8px;font-size:13px}.why li{list-style:none;padding:1px 0}.why .y::before{content:"✓ ";color:var(--ok);font-weight:700}.why .n{color:var(--muted)}.why .n::before{content:"≠ ";color:var(--gold);font-weight:700}
-.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.tags i{font-style:normal;font-size:12px;background:#F5EAF8;color:var(--plum);padding:3px 9px;border-radius:99px}
-.acts{display:flex;justify-content:center;gap:14px;padding:12px 0 8px}
-.acts button{width:54px;height:54px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(42,18,54,.18);font-size:24px}
-.acts .big{width:64px;height:64px;font-size:28px}
-.empty{padding:50px 24px;text-align:center;color:var(--muted)}.empty h3{font:700 22px Georgia;color:var(--ink);margin-bottom:8px}
-
-/* Listes / chat */
-.list{padding:10px}.row{display:flex;gap:12px;align-items:center;padding:11px;background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;width:100%;text-align:left}
-.av{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 19px Georgia}
-.row p{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
-.chat{display:flex;flex-direction:column;height:100%}
-.chead{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line)}
-.msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:7px}
-.m{max-width:78%;padding:9px 13px;border-radius:16px;font-size:14.5px;word-wrap:break-word}
-.m.me{align-self:flex-end;background:var(--coral);color:#fff;border-bottom-right-radius:4px}.m.them{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
-.send{display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid var(--line)}
-.send input{flex:1;padding:11px 14px;border:1.5px solid var(--line);border-radius:99px;font-size:16px}
-.send button{background:var(--coral);color:#fff;border-radius:99px;padding:0 18px;font-weight:700}
-
-/* Formulaires */
-.pad{padding:18px 18px 30px}.pad h1{font:700 28px Georgia,serif;color:var(--ink);margin-bottom:4px}.pad .sub{color:var(--muted);margin-bottom:14px;font-size:14px}
-.pad label{display:block;font-size:13px;font-weight:700;margin:14px 0 5px}
-.pad input[type=text],.pad input[type=number],.pad select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;background:#fff}
-.pad .err{border-color:#E03131!important}
-.opts{display:flex;flex-wrap:wrap;gap:7px}.o{padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-size:13.5px;font-weight:600}.o[aria-pressed=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
-.btn{display:block;width:100%;padding:14px;border-radius:99px;font-weight:700;font-size:16px;background:var(--coral);color:#fff;margin-top:16px;text-align:center}
-.btn.alt{background:#fff;color:var(--ink);border:1.5px solid var(--line)}.btn.gold{background:var(--gold);color:var(--ink)}
-.msg{color:#E03131;font-size:13px;min-height:18px;margin-top:8px}
-.chk{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px;font-weight:400!important}
-
-/* Fenêtre */
-.ov{position:absolute;inset:0;background:rgba(26,11,36,.72);display:none;align-items:center;justify-content:center;padding:22px;z-index:30}.ov.open{display:flex}
-.box{background:#fff;border-radius:22px;padding:22px;width:100%;text-align:center;max-height:88%;overflow:auto}
-.box h2{font:700 26px Georgia;color:var(--ink);margin-bottom:6px}.box p{color:var(--muted);font-size:14px}
-.box ul{list-style:none;text-align:left;margin:12px 0;font-size:14px}.box li::before{content:"✓ ";color:var(--ok);font-weight:700}
-.toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:40;white-space:nowrap}.toast.show{opacity:1}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,Arial}
+body{background:#F0F2F5}
+.hidden{display:none}
+.topbar{background:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;box-shadow:0 1px 5px #ddd}
+.logo{font-size:24px;font-weight:900;color:#FF4D1A}.logo span{color:#2D0A4E}
+.btn{border:none;padding:13px;border-radius:999px;font-weight:800;cursor:pointer}
+.btn-orange{background:#FF4D1A;color:#fff}.btn-purple{background:#2D0A4E;color:#fff}.btn-pink{background:#FE3C72;color:#fff}
+input,select{width:100%;padding:13px;margin:6px 0;border:1.5px solid #ddd;border-radius:10px;font-size:15px}
+.card{background:#fff;border-radius:14px;padding:14px;margin:10px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.chip{display:inline-block;padding:8px 13px;border:1.5px solid #ddd;border-radius:999px;margin:4px 3px;font-size:13px;cursor:pointer;background:#fff}
+.chip.on{background:#2D0A4E;color:#fff}
+.storyrow{display:flex;gap:8px;overflow:auto;padding:8px 10px}
+.story{width:68px;text-align:center;font-size:11px;flex-shrink:0}.story img{width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid #FF4D1A}
+.postimg{width:100%;border-radius:12px;margin-top:8px;height:280px;object-fit:cover}
+.iconrow{display:flex;justify-content:space-around;padding:10px 0 0;color:#555;font-weight:600}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:13px;border-top:1px solid #ddd;z-index:20}
+.nav b{cursor:pointer;padding:6px 10px;border-radius:999px}.nav b.on{background:#FFF0E8;color:#FF4D1A}
+.swipeimg{width:100%;height:360px;object-fit:cover;border-radius:16px}
+.actions{display:flex;justify-content:center;gap:16px;padding:12px}.a-btn{width:58px;height:58px;border-radius:50%;border:none;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.15);font-size:24px}.a-btn.like{width:72px;height:72px;background:#FE3C72;color:#fff;font-size:30px}
+.tabs{display:flex;gap:8px;margin:10px}.tab{flex:1;padding:11px;text-align:center;border-radius:999px;background:#E4E6EB;font-weight:700;cursor:pointer}.tab.on{background:#2D0A4E;color:#fff}
 </style>
 </head>
 <body>
-<div class="app" id="app">
-  <div class="top"><div class="logo"><svg width="26" height="26" viewBox="0 0 100 100" aria-hidden="true"><path d="M47 88C19 66 8 48 8 32C8 18 19 9 31 9C38 9 44 12 47 18Z" fill="#E4572E"/><path d="M53 88C81 66 92 48 92 32C92 18 81 9 69 9C62 9 56 12 53 18Z" fill="#F2B544"/></svg>Afro<b>love</b></div><span class="chip" id="chip"></span></div>
-  <main id="main"></main>
-  <nav class="tabs" id="tabs" hidden>
-    <button data-t="d"><span>🔥</span>Découvrir</button>
-    <button data-t="m"><span>💬</span>Matchs<i class="badge" id="bd" hidden></i></button>
-    <button data-t="p"><span>👤</span>Profil</button>
-  </nav>
-  <div class="ov" id="ov"><div class="box" id="box"></div></div>
-  <div class="toast" id="toast"></div>
+
+<!-- ============ PAGE CONNEXION / INSCRIPTION COMME FACEBOOK ============ -->
+<div id="auth">
+  <div style="background:#2D0A4E;color:#fff;padding:28px 18px;text-align:center">
+    <div style="font-size:38px;font-weight:900">🧡 Afro<span style="color:#F5B301">love</span></div>
+    <p style="margin-top:8px;opacity:.9">Le cœur de l'Afrique bat ici.<br>Rencontre. Discute. Aime. Construis.</p>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:16px"><span style="background:#ffffff22;padding:6px 12px;border-radius:999px;font-size:12px">🔥 12 480 célibataires</span><span style="background:#ffffff22;padding:6px 12px;border-radius:999px;font-size:12px">📍 Bukavu • Goma • Kinshasa</span></div>
+  </div>
+
+  <div class="card">
+    <div class="tabs"><div class="tab on" id="tabCo" onclick="showTab('co')">Se connecter</div><div class="tab" id="tabIn" onclick="showTab('in')">S'inscrire</div></div>
+
+    <!-- CONNEXION -->
+    <div id="boxCo">
+      <input id="loginWa" placeholder="Numéro WhatsApp / Email">
+      <input type="password" placeholder="Mot de passe">
+      <button class="btn btn-purple" style="width:100%" onclick="entrer()">Se connecter →</button>
+      <p style="text-align:center;margin-top:10px;color:#1877F2;font-size:13px">Mot de passe oublié ?</p>
+    </div>
+
+    <!-- INSCRIPTION + QUESTIONNAIRE -->
+    <div id="boxIn" class="hidden">
+      <b>1. Ton profil</b>
+      <input id="prenom" placeholder="Prénom *">
+      <input id="age" type="number" placeholder="Âge *">
+      <select id="ville"><option>Bukavu</option><option>Goma</option><option>Kinshasa</option><option>Lubumbashi</option><option>Kisangani</option><option>Autre</option></select>
+      <input id="wa" placeholder="WhatsApp : +243 ... *">
+      <input type="password" placeholder="Crée un mot de passe *">
+      <br><b>2. Questionnaire Smart Match</b>
+      <p style="font-size:13px;margin:6px 0">Tu cherches quoi ?</p>
+      <span class="chip" onclick="sel(this)">💍 Mariage</span><span class="chip on" onclick="sel(this)">❤️ Relation sérieuse</span><span class="chip" onclick="sel(this)">🤝 Amitié</span><span class="chip" onclick="sel(this)">💬 Discuter</span>
+      <p style="font-size:13px;margin:8px 0 4px">Ta façon de communiquer ?</p>
+      <span class="chip" onclick="sel(this)">Messages chaque jour</span><span class="chip on" onclick="sel(this)">Se voir en vrai</span><span class="chip" onclick="sel(this)">Appels</span>
+      <p style="font-size:13px;margin:8px 0 4px">Ta valeur la plus importante ?</p>
+      <span class="chip on" onclick="sel(this)">🙏 La foi</span><span class="chip" onclick="sel(this)">👨‍👩‍👧 La famille</span><span class="chip" onclick="sel(this)">🚀 La réussite</span>
+      <p style="font-size:13px;margin:8px 0 4px">Centres d'intérêt</p>
+      <span class="chip" onclick="sel(this)">🎵 Musique</span><span class="chip on" onclick="sel(this)">🏋️ Sport</span><span class="chip" onclick="sel(this)">✈️ Voyage</span><span class="chip" onclick="sel(this)">🍲 Cuisine</span><span class="chip on" onclick="sel(this)">🎬 Cinéma</span><span class="chip" onclick="sel(this)">💼 Business</span>
+      <label style="font-size:12px;display:block;margin-top:10px"><input type="checkbox" checked style="width:auto"> J'ai 18 ans ou + et j'accepte les règles AFROLOVE.</label>
+      <button class="btn btn-orange" style="width:100%;margin-top:12px" onclick="inscrire()">Créer mon compte GRATUIT →</button>
+      <p style="text-align:center;font-size:11px;color:#888;margin-top:8px">Gratuit • Sans carte • 2 min • Bientôt en APK sur Play Store</p>
+    </div>
+  </div>
+  <p style="text-align:center;font-size:12px;color:#888;padding:0 20px">Comme Facebook, Instagram et X, mais 100% Africain et 100% pour les relations sérieuses.</p>
 </div>
+
+<!-- ============ APP APRES INSCRIPTION ============ -->
+<div id="app" class="hidden">
+  <div class="topbar"><div class="logo">🧡 Afro<span>love</span></div><div>🔍 &nbsp; 🔔 &nbsp; 💬</div></div>
+
+  <!-- ACCUEIL STYLE FACEBOOK / INSTA -->
+  <div id="pageHome">
+    <div class="card" style="display:flex;gap:10px;align-items:center"><img id="myAvatar" src="https://i.pravatar.cc/100?img=12" style="width:44px;height:44px;border-radius:50%"><input placeholder="Quoi de neuf, mon ami ? Partage..." onclick="alert('Bientôt : Publie ta photo !')"><span style="font-size:22px">📷</span></div>
+    <div class="storyrow">
+      <div class="story"><img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=200"><br>Amina<br>❤️ 94%</div>
+      <div class="story"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200"><br>Sarah<br>🔥 En ligne</div>
+      <div class="story"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200"><br>David<br>⭐ Nouveau</div>
+      <div class="story"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200"><br>Grace<br>💬</div>
+      <div class="story"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200"><br>Jean<br>📍 Bukavu</div>
+    </div>
+    <div class="card"><b>Amina • Bukavu • 94% compatible</b><p style="font-size:13px;color:#555">Aujourd'hui, j'ai décidé de croire en l'amour vrai. Et toi ? 🙏❤️</p><img class="postimg" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800"><div class="iconrow"><span onclick="like(this)">❤️ <span>128</span> J'aime</span><span>💬 34 Commentaires</span><span>↗️ Partager</span></div><button class="btn btn-pink" style="width:100%;margin-top:10px" onclick="goSwipe()">❤️ Liker son profil</button></div>
+    <div class="card"><b>David • Goma • Entrepreneur</b><p style="font-size:13px;color:#555">Je cherche une femme qui veut construire, pas juste parler. Business + Foi + Famille 💪</p><img class="postimg" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800"><div class="iconrow"><span onclick="like(this)">❤️ <span>89</span> J'aime</span><span>💬 21 Commentaires</span><span>↗️ Partager</span></div></div>
+  </div>
+
+  <!-- DECOUVRIR STYLE TINDER -->
+  <div id="pageSwipe" class="hidden">
+    <div class="card"><img class="swipeimg" id="photo" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800"><div style="padding:10px 0"><h2><span id="pname">Amina, </span><span id="page">24</span></h2><p id="pcity" style="color:#555">📍 Bukavu • À 2 km</p><p id="pbio" style="font-size:14px;margin-top:6px">Étudiante en droit. Gospel, sport, relations sérieuses.</p><p style="margin-top:8px"><b style="color:#FE3C72">❤️ <span id="compat">94</span>% Smart Match • Expliqué par IA</b></p></div>
+    <div class="actions"><button class="a-btn" onclick="nextP()">✖️</button><button class="a-btn" onclick="nextP()">⭐</button><button class="a-btn like" onclick="doMatch()">❤️</button><button class="a-btn" onclick="doMatch()">💬</button></div>
+    <div id="matchBox" class="hidden" style="text-align:center;background:#FFE4E6;padding:14px;border-radius:12px"><h2>It's a Match ! 🎉</h2><p id="matchTxt"></p><button class="btn btn-pink" style="width:100%;margin-top:10px" onclick="goWA()">💬 Discuter sur WhatsApp</button></div></div>
+  </div>
+
+  <!-- MATCHS -->
+  <div id="pageMatch" class="hidden">
+    <div class="card"><h2>💬 Tes Matchs</h2><p style="font-size:13px;color:#555">Personne ne voit tes Matchs, c'est privé.</p></div>
+    <div class="card" style="display:flex;gap:12px;align-items:center"><img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=200" style="width:55px;height:55px;border-radius:50%;object-fit:cover"><div style="flex:1"><b>Amina • 94%</b><br><span style="font-size:13px;color:#555">Bonjour, tu vas bien ? 😊</span></div><button class="btn btn-pink" onclick="goWA()">💬</button></div>
+    <div class="card" style="display:flex;gap:12px;align-items:center"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200" style="width:55px;height:55px;border-radius:50%;object-fit:cover"><div style="flex:1"><b>Sarah • 91%</b><br><span style="font-size:13px;color:#555">Tu es à Bukavu ?</span></div><button class="btn btn-pink" onclick="goWA()">💬</button></div>
+  </div>
+
+  <!-- PROFIL -->
+  <div id="pageProfil" class="hidden">
+    <div class="card" style="text-align:center"><img id="profilAvatar" src="https://i.pravatar.cc/150?img=12" style="width:90px;height:90px;border-radius:50%"><h2 id="profilNom">Calvin</h2><p style="color:#555" id="profilVille">Bukavu • 24 ans</p><p style="margin-top:8px">❤️ 94% Smart Match • ⭐ Premium</p><button class="btn btn-orange" style="width:100%;margin-top:12px" onclick="alert('Bientôt : Passer Premium 2,99$')">⭐ Passer Premium - 2,99 $/mois</button></div>
+    <div class="card"><b>Mes infos</b><p style="font-size:14px;margin-top:6px">✔️ Profil vérifié<br>✔️ Questionnaire terminé<br>✔️ Prêt pour l'APK Android</p></div>
+  </div>
+
+  <div style="height:70px"></div>
+  <div class="nav"><b class="on" id="nHome" onclick="nav('Home')">🏠 Accueil</b><b id="nSwipe" onclick="nav('Swipe')">🔥 Découvrir</b><b id="nMatch" onclick="nav('Match')">💬 Matchs</b><b id="nProfil" onclick="nav('Profil')">👤 Profil</b></div>
+</div>
+
 <script>
-const KEY="afrolove_v1", $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const Q=[
- {t:"Que recherchez-vous ?",o:["Relation sérieuse","Mariage","Amitié"],y:"Même objectif relationnel"},
- {t:"Les enfants, pour vous ?",o:["J’en veux","Peut-être plus tard","Je n’en veux pas"],y:"Vision proche des enfants"},
- {t:"Votre week-end idéal ?",o:["Sortir et voir du monde","Rester à la maison","Nature et voyages"],y:"Même style de week-end"},
- {t:"Votre façon de communiquer ?",o:["Messages chaque jour","Appels","Se voir en vrai"],y:"Communication similaire"},
- {t:"Votre valeur la plus importante ?",o:["La famille","La foi","La réussite"],y:"Valeurs communes"}];
-const INT=["Musique","Voyage","Cuisine","Sport","Foi","Cinéma","Lecture","Business"], REL=["Chrétien(ne)","Musulman(e)","Autre"];
-const VILLES=["Bukavu","Goma","Kinshasa","Lubumbashi","Kigali","Autre ville d’Afrique","Diaspora"];
-const P=[
- {id:1,n:"Sarah",a:29,v:"Bukavu",c:["#F2994A","#E4572E"],r:[0,0,0,0,0],rel:0,i:[0,2,4],bio:"Infirmière, passionnée de cuisine. Je cherche quelqu’un de sincère.",l:1,ver:1},
- {id:2,n:"Éric",a:32,v:"Goma",c:["#2DD4BF","#0F766E"],r:[1,1,1,2,0],rel:0,i:[3,5,7],bio:"Entrepreneur, sportif. La famille avant tout.",l:1,ver:1},
- {id:3,n:"Grâce",a:27,v:"Kinshasa",c:["#A78BFA","#7C3AED"],r:[0,2,1,1,2],rel:0,i:[0,1,6],bio:"Designer. J’aime voyager et les longues conversations.",l:0,ver:0},
- {id:4,n:"Patrick",a:31,v:"Paris · diaspora",c:["#F472B6","#BE185D"],r:[2,1,2,2,1],rel:2,i:[1,5,3],bio:"Ingénieur. Je reviens souvent au pays.",l:1,ver:1},
- {id:5,n:"Amina",a:28,v:"Kigali",c:["#FBBF24","#B45309"],r:[1,0,0,1,1],rel:1,i:[2,0,4],bio:"Juriste. Je crois aux relations basées sur le respect.",l:0,ver:1},
- {id:6,n:"David",a:34,v:"Lubumbashi",c:["#60A5FA","#1D4ED8"],r:[0,0,2,0,0],rel:0,i:[7,6,3],bio:"Je construis ma vie pas à pas, et je veux la partager.",l:1,ver:0},
- {id:7,n:"Ruth",a:26,v:"Goma",c:["#34D399","#047857"],r:[0,1,2,0,0],rel:0,i:[0,4,6],bio:"Étudiante en médecine. Simple, drôle et fidèle.",l:0,ver:0},
- {id:8,n:"Joël",a:30,v:"Bukavu",c:["#FB7185","#9F1239"],r:[1,2,1,0,2],rel:1,i:[5,1,7],bio:"Photographe. Cherche une vraie complicité.",l:1,ver:1}];
-const REPLIES=["Merci pour ton message 😊 Parle-moi de toi !","Ça me fait plaisir. Qu’est-ce que tu aimes faire le week-end ?","Haha, on se ressemble bien. Tu es d’où exactement ?","On pourrait s’appeler bientôt si tu veux.","Avec plaisir. J’aime avancer doucement et en confiance."];
-const GREET=["Salut ! Smart Match nous a rapprochés 😊","Bonjour ! Ravi(e) de ce match.","Coucou, ton profil m’a plu !"];
-let S={me:null,idx:0,hist:[],matches:[],chats:{},blocked:[],likes:15,day:"",prem:0,seen:{}}, tab="d", chat=null;
-try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S=Object.assign(S,x)}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const today=new Date().toISOString().slice(0,10); if(S.day!==today){S.day=today;S.likes=15;save()}
-const deck=()=>P.filter(p=>!S.blocked.includes(p.id));
-const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),1800)};
-function modal(h){$("#box").innerHTML=h;$("#ov").classList.add("open")} const close=()=>$("#ov").classList.remove("open");
-$("#ov").addEventListener("click",e=>{if(e.target.id==="ov")close()});
-
-function score(p){
-  const ok=[],diff=[]; Q.forEach((q,i)=>p.r[i]===S.me.ans[i]?ok.push(q.y):diff.push(`${q.t.replace(/ \?$/,"")} : ${p.n} répond « ${q.o[p.r[i]].toLowerCase()} »`));
-  const sh=p.i.filter(i=>S.me.int.includes(i)); if(sh.length) ok.push(sh.length+" intérêt"+(sh.length>1?"s":"")+" commun"+(sh.length>1?"s":"")+" : "+sh.map(i=>INT[i]).join(", "));
-  const rel=S.me.useRel&&S.me.rel!==""&&+S.me.rel===p.rel; if(rel) ok.push("Même religion (critère choisi)");
-  return {pct:Math.min(98,45+Q.filter((q,i)=>p.r[i]===S.me.ans[i]).length*8+sh.length*3+(rel?5:0)),ok,diff};
-}
-function render(){
-  $("#tabs").hidden=!S.me||!!chat; $("#chip").textContent=S.me?(S.prem?"★ Premium":"♥ "+S.likes+" likes"):"";
-  const n=S.matches.length; $("#bd").hidden=!n; $("#bd").textContent=n;
-  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
-  if(!S.me) return onboard(); if(chat) return chatView(); ({d:discover,m:matches,p:profile})[tab]();
-}
-document.querySelector("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){tab=b.dataset.t;render()}});
-
-/* ---- Inscription ---- */
-function onboard(){
-  const f={ans:Array(5).fill(null),int:[]};
-  $("#main").innerHTML=`<div class="pad"><h1>Bienvenue</h1><p class="sub">Créez votre profil : AFROLOVE calcule ensuite vos compatibilités.</p>
-  <label for="nm">Prénom</label><input type="text" id="nm" autocomplete="given-name">
-  <label for="ag">Âge (18 ans minimum)</label><input type="number" id="ag" inputmode="numeric" min="18" max="99">
-  <label for="vl">Ville</label><select id="vl"><option value="">Choisir…</option>${VILLES.map(v=>`<option>${v}</option>`).join("")}</select>
-  ${Q.map((q,i)=>`<label>${i+1}. ${q.t}</label><div class="opts" data-q="${i}">${q.o.map((o,j)=>`<button type="button" class="o" data-j="${j}" aria-pressed="false">${o}</button>`).join("")}</div>`).join("")}
-  <label>Centres d’intérêt (3 maximum)</label><div class="opts" id="ints">${INT.map((o,j)=>`<button type="button" class="o" data-j="${j}" aria-pressed="false">${o}</button>`).join("")}</div>
-  <label for="rl">Religion (facultatif)</label><select id="rl"><option value="">Je ne souhaite pas répondre</option>${REL.map((r,i)=>`<option value="${i}">${r}</option>`).join("")}</select>
-  <label class="chk"><input type="checkbox" id="ur"> L’utiliser comme critère de compatibilité</label>
-  <label class="chk"><input type="checkbox" id="ad"> Je confirme avoir 18 ans ou plus et j’accepte les règles de respect de la communauté.</label>
-  <div class="msg" id="er" role="alert"></div><button class="btn" id="go">Commencer</button></div>`;
-  $("#main").onclick=e=>{const b=e.target.closest(".o");if(!b)return;const g=b.parentNode,j=+b.dataset.j;
-    if(g.id==="ints"){const k=f.int.indexOf(j);if(k>-1)f.int.splice(k,1);else if(f.int.length<3)f.int.push(j);g.querySelectorAll(".o").forEach(x=>x.setAttribute("aria-pressed",f.int.includes(+x.dataset.j)))}
-    else{f.ans[+g.dataset.q]=j;g.querySelectorAll(".o").forEach(x=>x.setAttribute("aria-pressed",x===b))}};
-  $("#go").onclick=()=>{const nm=$("#nm").value.trim(),ag=+$("#ag").value,vl=$("#vl").value;
-    ["#nm","#ag","#vl"].forEach(s=>$(s).classList.remove("err")); let m="";
-    if(!nm){m="Entrez votre prénom.";$("#nm").classList.add("err")}
-    else if(!(ag>=18)){m="AFROLOVE est réservé aux 18 ans et plus.";$("#ag").classList.add("err")}
-    else if(!vl){m="Choisissez votre ville.";$("#vl").classList.add("err")}
-    else if(f.ans.includes(null)) m="Répondez aux 5 questions de compatibilité.";
-    else if(f.int.length<1) m="Choisissez au moins un centre d’intérêt.";
-    else if(!$("#ad").checked) m="Confirmez que vous avez 18 ans ou plus.";
-    $("#er").textContent=m; if(m) return;
-    S.me={name:nm,age:ag,city:vl,ans:f.ans,int:f.int,rel:$("#rl").value,useRel:$("#ur").checked,ver:0};save();tab="d";render()};
-}
-
-/* ---- Découvrir (swipe) ---- */
-function discover(){
-  const list=deck(), p=list[S.idx], p2=list[S.idx+1];
-  if(!p){$("#main").innerHTML=`<div class="empty"><h3>C’est tout pour l’instant</h3><p>Vous avez vu tous les profils compatibles. Revenez plus tard ou revoyez-les.</p><button class="btn" id="again">Revoir les profils</button></div>`;$("#again").onclick=()=>{S.idx=0;save();render()};return}
-  const cardH=(x,back)=>{const s=score(x);return `<div class="card ${back?"back":""}" ${back?"":'id="top"'}>
-   <div class="pic" style="background:linear-gradient(145deg,${x.c[0]},${x.c[1]})">${x.n[0]}<span class="pill">${s.pct} % compatible</span><span class="stamp s-like" id="sl">LIKE</span><span class="stamp s-nope" id="sn">NON</span></div>
-   <div class="info"><h2>${x.n} <small>${x.a}</small> ${x.ver?'<span class="ver" title="Identité vérifiée">✔</span>':""}</h2><div class="loc">📍 ${x.v}</div><div>${x.bio}</div>
-   <ul class="why">${s.ok.slice(0,3).map(t=>`<li class="y">${t}</li>`).join("")}${s.diff[0]?`<li class="n">${s.diff[0]}</li>`:""}</ul>
-   <div class="tags">${x.i.map(i=>`<i>${INT[i]}</i>`).join("")}</div></div></div>`};
-  $("#main").innerHTML=`<div class="deck">${p2?cardH(p2,1):""}${cardH(p)}</div>
-  <div class="acts"><button id="rw" title="Retour arrière (Premium)">↶</button><button id="nope" aria-label="Passer" style="color:#E03131">✕</button><button class="big" id="like" aria-label="J’aime" style="color:var(--coral)">♥</button><button id="sup" aria-label="Super Like" style="color:#1C7ED6">★</button><button id="bo" title="Boost">⚡</button></div>`;
-  drag($("#top"));
-  $("#nope").onclick=()=>act("nope");$("#like").onclick=()=>act("like");$("#sup").onclick=()=>act("super");
-  $("#rw").onclick=()=>{if(!S.prem)return premium();if(!S.hist.length)return toast("Rien à annuler");S.idx=S.hist.pop();save();render()};
-  $("#bo").onclick=()=>S.prem?toast("Boost activé : profil mis en avant 24 h (démo)"):premium();
-}
-function drag(el){let x0=0,dx=0,on=false;
-  el.onpointerdown=e=>{on=true;x0=e.clientX;el.setPointerCapture(e.pointerId);el.style.transition="none"};
-  el.onpointermove=e=>{if(!on)return;dx=e.clientX-x0;el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;$("#sl").style.opacity=Math.max(0,dx/90);$("#sn").style.opacity=Math.max(0,-dx/90)};
-  el.onpointerup=()=>{if(!on)return;on=false;el.style.transition="";if(dx>90)act("like");else if(dx<-90)act("nope");else{el.style.transform="";$("#sl").style.opacity=$("#sn").style.opacity=0}dx=0}}
-function act(type){
-  const p=deck()[S.idx]; if(!p) return;
-  if(type!=="nope"&&!S.prem&&S.likes<=0) return premium(true);
-  const c=$("#top"); if(c){c.style.transition="transform .25s";c.style.transform=`translateX(${type==="nope"?-600:600}px) rotate(${type==="nope"?-25:25}deg)`}
-  S.hist.push(S.idx); S.idx++; if(type==="like"&&!S.prem) S.likes--;
-  const match=type!=="nope"&&(p.l||type==="super")&&!S.matches.includes(p.id);
-  if(match){S.matches.push(p.id);S.chats[p.id]=[{w:"them",t:GREET[p.id%3]}]}
-  save(); setTimeout(()=>{render();if(match)matchBox(p)},230);
-}
-function matchBox(p){modal(`<div style="font-size:46px">🎉</div><h2>C’est un match !</h2><p>Vous et ${esc(p.n)} vous êtes plu mutuellement. ${score(p).pct} % de compatibilité.</p>
-  <button class="btn" id="msgb">Envoyer un message</button><button class="btn alt" id="cont">Continuer</button>`);
-  $("#msgb").onclick=()=>{close();chat=p.id;render()};$("#cont").onclick=close}
-function premium(limit){modal(`<div style="font-size:42px">⭐</div><h2>AFROLOVE Premium</h2><p>${limit?"Vous avez utilisé vos 15 likes du jour. ":""}2,99 $ / mois, payable par Mobile Money ou carte.</p>
-  <ul><li>Likes illimités</li><li>Retour arrière</li><li>Filtres avancés et meilleure visibilité</li><li>Boost 24 h : 0,99 $ · 5 Super Likes : 1,99 $</li></ul>
-  <button class="btn gold" id="pm">Activer la démo Premium</button><button class="btn alt" id="pc">Plus tard</button>`);
-  $("#pm").onclick=()=>{S.prem=1;save();close();toast("Premium (démo) activé");render()};$("#pc").onclick=close}
-
-/* ---- Matchs & messages ---- */
-function matches(){
-  if(!S.matches.length){$("#main").innerHTML=`<div class="empty"><h3>Pas encore de match</h3><p>Likez des profils compatibles : vos matchs apparaîtront ici.</p></div>`;return}
-  $("#main").innerHTML=`<div class="list">${S.matches.filter(id=>!S.blocked.includes(id)).map(id=>{const p=P.find(x=>x.id===id),m=S.chats[id].slice(-1)[0];
-   return `<button class="row" data-id="${id}"><div class="av" style="background:linear-gradient(145deg,${p.c[0]},${p.c[1]})">${p.n[0]}</div><div><b>${p.n}</b> · ${score(p).pct} %<p>${esc(m.t)}</p></div></button>`}).join("")}</div>`;
-  $("#main").onclick=e=>{const b=e.target.closest(".row");if(b){chat=+b.dataset.id;render()}};
-}
-function chatView(){
-  const p=P.find(x=>x.id===chat), ms=S.chats[chat]||[];
-  $("#main").innerHTML=`<div class="chat"><div class="chead"><button id="bk" aria-label="Retour" style="font-size:22px">←</button><div class="av" style="width:38px;height:38px;font-size:16px;background:linear-gradient(145deg,${p.c[0]},${p.c[1]})">${p.n[0]}</div><b style="flex:1">${p.n}</b><button id="mn" aria-label="Options" style="font-size:22px">⋮</button></div>
-  <div class="msgs" id="ms">${ms.map(m=>`<div class="m ${m.w}">${esc(m.t)}</div>`).join("")}</div>
-  <form class="send" id="sf"><input id="tx" placeholder="Votre message…" maxlength="500" autocomplete="off"><button>Envoyer</button></form></div>`;
-  const ms_=$("#ms");ms_.scrollTop=ms_.scrollHeight;
-  $("#bk").onclick=()=>{chat=null;tab="m";render()};
-  $("#sf").onsubmit=e=>{e.preventDefault();const t=$("#tx").value.trim();if(!t)return;S.chats[chat].push({w:"me",t});save();
-    setTimeout(()=>{S.chats[chat].push({w:"them",t:REPLIES[S.chats[chat].length%REPLIES.length]});save();if(chat===p.id)chatView()},1200);chatView()};
-  $("#mn").onclick=()=>modal(`<h2>${esc(p.n)}</h2><p>Votre sécurité compte.</p><button class="btn alt" id="rp">Signaler ce profil</button><button class="btn" id="bl" style="background:#E03131">Bloquer</button><button class="btn alt" id="cx">Annuler</button>`)||(
-    $("#cx").onclick=close,$("#rp").onclick=()=>{close();toast("Signalement envoyé à la modération")},
-    $("#bl").onclick=()=>{S.blocked.push(p.id);save();close();chat=null;tab="m";toast(p.n+" est bloqué(e)");render()});
-}
-
-/* ---- Profil ---- */
-function profile(){
-  const m=S.me;
-  $("#main").innerHTML=`<div class="pad"><h1>${esc(m.name)}, ${m.age} ans</h1><p class="sub">📍 ${esc(m.city)} ${m.ver?'· <span class="ver">✔ Identité vérifiée</span>':""}</p>
-  <div class="tags">${m.int.map(i=>`<i>${INT[i]}</i>`).join("")}</div>
-  <p class="sub" style="margin-top:12px">Religion : ${m.rel===""?"non renseignée":REL[m.rel]}${m.useRel?" (critère actif)":""}</p>
-  <button class="btn gold" id="pr">${S.prem?"★ Premium actif (démo)":"Passer à Premium · 2,99 $/mois"}</button>
-  <button class="btn alt" id="vf">${m.ver?"Identité vérifiée ✔":"Vérifier mon identité (facultatif)"}</button>
-  <button class="btn alt" id="rs">Modifier mes réponses</button>
-  <button class="btn alt" id="dl" style="color:#E03131">Supprimer mon profil et mes données</button>
-  <p class="sub" style="margin-top:14px;font-size:12px">Démo : les profils sont fictifs et les messages simulés. Les données restent sur votre téléphone.</p></div>`;
-  $("#pr").onclick=premium;
-  $("#vf").onclick=()=>{if(m.ver)return;m.ver=1;save();toast("Badge de vérification (démo) ajouté");profile()};
-  $("#rs").onclick=()=>{S.me=null;save();render()};
-  $("#dl").onclick=()=>modal(`<h2>Supprimer ?</h2><p>Votre profil, vos matchs et vos messages seront effacés de cet appareil.</p><button class="btn" id="y" style="background:#E03131">Oui, supprimer</button><button class="btn alt" id="n">Annuler</button>`)||(
-    $("#n").onclick=close,$("#y").onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()});
-}
-render();
+function sel(el){el.classList.toggle('on')}
+function showTab(t){document.getElementById('tabCo').classList.toggle('on',t=='co');document.getElementById('tabIn').classList.toggle('on',t=='in');document.getElementById('boxCo').classList.toggle('hidden',t!='co');document.getElementById('boxIn').classList.toggle('hidden',t!='in')}
+function entrer(){let p=document.getElementById('loginWa').value||"Ami";ouvrirApp(p)}
+function inscrire(){let p=document.getElementById('prenom').value;if(!p){alert("Mets ton prénom pour t'inscrire !");return}ouvrirApp(p)}
+function ouvrirApp(nom){document.getElementById('auth').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('profilNom').innerText=nom;window.scrollTo(0,0);alert("Bienvenue "+nom+" ! 🎉 Ton compte AFROLOVE est créé.")}
+function nav(p){['Home','Swipe','Match','Profil'].forEach(x=>{document.getElementById('page'+x).classList.add('hidden');document.getElementById('n'+x).classList.remove('on')});document.getElementById('page'+p).classList.remove('hidden');document.getElementById('n'+p).classList.add('on');window.scrollTo(0,0)}
+function goSwipe(){nav('Swipe')}
+function like(el){let s=el.querySelector('span');s.innerText=parseInt(s.innerText)+1;el.style.color='#FE3C72'}
+const profils=[
+{name:"Amina",age:24,city:"Bukavu • À 2 km",bio:"Étudiante en droit. Gospel, sport, relations sérieuses.",photo:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800",c:94},
+{name:"Sarah",age:22,city:"Goma • À 5 km",bio:"Entrepreneuse. Je cherche un homme sérieux, ambitieux et qui craint Dieu.",photo:"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800",c:91},
+{name:"Grace",age:26,city:"Kinshasa • À 12 km",bio:"Infirmière. Famille, foi et projets. Je veux construire, pas jouer.",photo:"https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=800",c:89}
+];let i=0;
+function nextP(){i=(i+1)%profils.length;let p=profils[i];document.getElementById('pname').innerText=p.name+", ";document.getElementById('page').innerText=p.age;document.getElementById('pcity').innerText="📍 "+p.city;document.getElementById('pbio').innerText=p.bio;document.getElementById('photo').src=p.photo;document.getElementById('compat').innerText=p.c;document.getElementById('matchBox').classList.add('hidden')}
+function doMatch(){let p=profils[i];document.getElementById('matchTxt').innerText="Toi et "+p.name+" êtes compatibles à "+p.c+"% !";document.getElementById('matchBox').classList.remove('hidden')}
+function goWA(){window.open('https://wa.me/243895514171?text=Bonjour AFROLOVE, je viens de matcher !','_blank')}
 </script>
 </body>
 </html>
