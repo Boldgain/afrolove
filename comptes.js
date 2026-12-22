@@ -66,7 +66,7 @@ window.inscrire = async function () {
     try { await setDoc(doc(db, 'profils', user.uid), profil); }
     catch (e) { await deleteUser(user); throw e; }
     montrer(profil);
-    alert('Bienvenue ' + prenom + ' ! Votre compte est créé.');
+    
   } catch (e) { message(e); }
   occupe = false;
 };
