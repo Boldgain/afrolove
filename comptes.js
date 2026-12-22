@@ -127,3 +127,9 @@ suppr.onclick = async () => {
     location.reload();
   } catch (e) { message(e); }
 };
+/* Paramètres */
+const param = Object.assign(document.createElement('button'), { textContent: '⚙️ Paramètres', className: 'btn' });
+param.style.cssText = 'display:block;width:calc(100% - 20px);margin:10px;background:#E4E6EB';
+boite.before(param);
+boite.hidden = true;
+param.onclick = () => { boite.hidden = !boite.hidden; };
