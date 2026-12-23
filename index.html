@@ -2,145 +2,163 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AfroLove</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#18012B;color:white}
-#auth,#step,#app{max-width:420px;margin:0 auto;padding:18px;min-height:100vh}
-#auth img{width:170px;display:block;margin:10px auto}
-#auth h1{text-align:center;font-size:30px}#auth h1 span{color:#FF8C00}
-#auth p{text-align:center;opacity:.8;margin:10px 0 18px;font-size:14px}
-.tabs{display:flex;background:#2A0A4A;border-radius:30px;padding:4px}
-.tabs button{flex:1;border:0;padding:11px;border-radius:25px;background:transparent;color:white;font-weight:bold}
-.tabs button.active{background:#FF8C00;color:black}
-.card{background:#2A0A4A;border-radius:18px;padding:18px;margin-top:16px}
-.card input{width:100%;padding:14px;border-radius:12px;border:0;background:#18012B;color:white;margin-bottom:10px;outline:none}
-.btn{width:100%;padding:15px;border:0;border-radius:30px;background:#FF8C00;font-weight:bold;font-size:16px;cursor:pointer}
-.btn2{background:#2A0A4A;color:white;border:1px solid #555}
-#step{display:none;text-align:center;padding-top:30px}
-#step h2{font-size:26px;margin-bottom:6px}#step p{opacity:.8;margin-bottom:20px}
-.progress{height:6px;background:#2A0A4A;border-radius:10px;overflow:hidden;margin-bottom:24px}
-.progress div{height:100%;background:#FF8C00;width:20%}
-.bigChoice{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.choice{background:#2A0A4A;border:2px solid transparent;border-radius:18px;padding:22px 10px;cursor:pointer}
-.choice.on{border-color:#FF8C00;background:#3A1A5A}
-.choice b{font-size:32px;display:block}
-.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.chip{background:#2A0A4A;padding:11px 16px;border-radius:30px;cursor:pointer;border:2px solid transparent}
-.chip.on{border-color:#FF8C00;background:#FF8C00;color:black;font-weight:bold}
-.photoGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.photo{height:110px;background:#2A0A4A;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:40px;cursor:pointer;border:2px solid transparent}
-.photo.on{border-color:#FF8C00}
-#app{display:none;padding-bottom:90px}
-.top{display:flex;justify-content:space-between;align-items:center;padding:6px 2px 14px}
-.top b{font-size:22px}.top b span{color:#FF8C00}
-.swipeCard{background:#2A0A4A;border-radius:22px;overflow:hidden}
-.swipeCard .pic{height:380px;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;font-size:90px;text-align:center}
-.swipeCard .info{padding:16px}
-.swipeCard .info h2{font-size:24px}.swipeCard .info p{opacity:.85;margin-top:6px;line-height:1.4}
-.swipeBtns{display:flex;justify-content:center;gap:18px;margin:18px 0}
-.swipeBtns button{width:64px;height:64px;border-radius:50%;border:0;font-size:26px;cursor:pointer}
-.pass{background:#2A0A4A;color:white}.like{background:#FF8C00}.super{background:#00D4FF}
-.match{background:#FF8C00;color:black;border-radius:16px;padding:14px;text-align:center;margin-bottom:14px;font-weight:bold;display:none}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#12001F;display:flex;justify-content:space-around;padding:14px 0;border-top:1px solid #333;max-width:420px;margin:0 auto}
-.nav span{font-size:24px;cursor:pointer}
+:root{--bg:#18012B;--card:#2A0A4A;--or:#FF8C00;--line:#4a2a6a}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,Arial,sans-serif}
+body{background:var(--bg);color:#fff}
+main{max-width:420px;margin:0 auto;padding:18px 18px 100px;min-height:100vh}
+h1,h2{text-align:center;margin:8px 0}h1 span,.logo span{color:var(--or)}
+p{opacity:.85;line-height:1.45;margin:8px 0}.center{text-align:center}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-top:14px}
+input,select{width:100%;padding:14px;margin-bottom:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:#fff;font-size:16px}
+button{cursor:pointer;border:0;border-radius:30px;padding:14px;font-weight:700;font-size:15px;color:#fff;background:var(--card)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #00D4FF}
+.btn{width:100%;margin-top:6px;background:var(--or);color:#000}
+.ghost{width:100%;margin-top:10px;border:1px solid var(--line)}
+.err{color:#ffb4b4;min-height:20px;text-align:center}
+.pic{height:340px;border-radius:22px 22px 0 0;display:flex;align-items:center;justify-content:center;font-size:96px}
+.profile{background:var(--card);border-radius:22px}.profile div+div{padding:16px}
+.actions{display:flex;justify-content:center;gap:20px;margin-top:16px}
+.actions button{width:66px;height:66px;border-radius:50%;font-size:26px}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:420px;margin:auto;display:flex;background:#12001F;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;font-size:12px}nav button.on{color:var(--or)}
+.row{display:block;width:100%;text-align:left;margin-top:10px;border-radius:14px}
+.msg{background:var(--or);color:#000;padding:10px 14px;border-radius:16px;margin:8px 0 0 auto;width:fit-content;max-width:80%;overflow-wrap:anywhere}
+[hidden]{display:none}
 </style>
 </head>
 <body>
-
-<div id="auth">
-<img src="logo.jpg">
-<h1>Bienvenue sur<br><span>AfroLove</span></h1>
-<p>Glisse. Match. Discute. L'amour commence ici.</p>
-<div class="tabs"><button id="tL" class="active" onclick="tab('login')">Connexion</button><button id="tR" onclick="tab('reg')">Inscription</button></div>
-<div id="fL" class="card"><input id="loginEmail" type="email" placeholder="Email"><input id="loginPass" type="password" placeholder="Mot de passe"><button class="btn" onclick="doLogin()">Se connecter</button></div>
-<div id="fR" class="card" style="display:none"><input id="regName" placeholder="Ton prénom"><input id="regEmail" type="email" placeholder="Email"><input id="regPass" type="password" placeholder="Mot de passe"><button class="btn" onclick="doRegister()">Créer mon compte ❤️</button></div>
-</div>
-
-<div id="step">
-<div class="progress"><div id="bar"></div></div>
-<div id="stepContent"></div>
-<button class="btn" onclick="nextStep()">Continuer →</button>
-<button class="btn btn2" style="margin-top:10px" onclick="skipStep()">Passer pour l'instant</button>
-</div>
-
-<div id="app">
-<div class="top"><b>Afro<span>Love</span> ❤️</b><span>🔥 &nbsp; 💬 <b>2</b></span></div>
-<div id="matchBox" class="match">🎉 IT'S A MATCH ! Amina a aussi liké ton profil. Envoie-lui un message !</div>
-<div id="cardBox"></div>
-<div class="swipeBtns">
-<button class="pass" onclick="swipe('pass')">✖️</button>
-<button class="super" onclick="swipe('super')">⭐</button>
-<button class="like" onclick="swipe('like')">❤️</button>
-</div>
-<p style="text-align:center;opacity:.7;font-size:13px" id="leftText">Encore 5 personnes près de toi à Bukavu</p>
-<div class="card" style="margin-top:20px"><b>💬 Messages récents</b><p style="margin-top:8px;font-size:14px">Amina : Salut, ça va ? 😍<br>Sarah : Tu es à Bukavu ? ☕</p><button class="btn btn2" style="margin-top:10px" onclick="alert('Chat Amina : Salut, ça va ? Réponds-lui !')">Ouvrir le chat</button></div>
-<div class="nav"><span>🔥</span><span>💬</span><span>❤️</span><span onclick="doLogout()">👤</span></div>
-</div>
-
+<main id="view"></main>
+<nav id="nav" hidden>
+<button data-tab="discover">🔥<br>Découvrir</button>
+<button data-tab="matches">💬<br>Messages</button>
+<button data-tab="settings">⚙️<br>Paramètres</button>
+</nav>
 <script>
-let currentUser=null, step=0, tmp={};
-let profiles=[
- {name:"Amina",age:24,city:"Bukavu • 2 km",emoji:"🌸",bio:"Musique, lac Kivu, rire. Je cherche quelqu'un de sérieux et drôle.",color:"#FF8C00"},
- {name:"Sarah",age:22,city:"Goma • 12 km",emoji:"☕",bio:"Café, voyage, photos. J'aime les gens simples et honnêtes.",color:"#FF4D6D"},
- {name:"Grace",age:23,city:"Bukavu • 4 km",emoji:"🎵",bio:"Chanteuse, je cherche un vrai partenaire pour construire.",color:"#7B2FF7"},
- {name:"Kevin",age:26,city:"Kinshasa",emoji:"⚽",bio:"Foot, business, famille. Je veux du sérieux.",color:"#00D4FF"},
- {name:"David",age:27,city:"Lubumbashi",emoji:"✈️",bio:"Voyage, ambition. Cherche quelqu'un qui rêve grand.",color:"#00C853"}
+// DÉMO LOCALE : les comptes restent dans ce navigateur. Une vraie appli exige un serveur.
+const $=s=>document.querySelector(s), view=$('#view'), nav=$('#nav');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{alert("Impossible d'enregistrer sur cet appareil.")}};
+const PROFILES=[
+ {id:1,name:"Amina",age:24,g:"F",city:"Bukavu",icon:"🌸",color:"#FF8C00",bio:"Musique, lac Kivu, rire. Je cherche quelqu'un de sérieux et drôle.",likes:true},
+ {id:2,name:"Sarah",age:22,g:"F",city:"Goma",icon:"☕",color:"#FF4D6D",bio:"Café, voyage, photos. J'aime les gens simples et honnêtes."},
+ {id:3,name:"Grace",age:23,g:"F",city:"Abidjan",icon:"🎵",color:"#7B2FF7",bio:"Chanteuse, je cherche un vrai partenaire pour construire.",likes:true},
+ {id:4,name:"Kevin",age:26,g:"H",city:"Kinshasa",icon:"⚽",color:"#0096B8",bio:"Foot, business, famille. Je veux du sérieux.",likes:true},
+ {id:5,name:"David",age:27,g:"H",city:"Paris",icon:"✈️",color:"#00A845",bio:"Voyage et ambition. Je cherche quelqu'un qui rêve grand."}
 ];
-let idx=0;
-function tab(t){ document.getElementById('fL').style.display=t==='login'?'block':'none'; document.getElementById('fR').style.display=t==='reg'?'block':'none'; document.getElementById('tL').classList.toggle('active',t==='login'); document.getElementById('tR').classList.toggle('active',t==='reg'); }
-function getUsers(){return JSON.parse(localStorage.getItem('afrolove_users')||'[]')}
-function saveUsers(u){localStorage.setItem('afrolove_users',JSON.stringify(u))}
-function doRegister(){
- let name=document.getElementById('regName').value.trim(), email=document.getElementById('regEmail').value.trim().toLowerCase(), pass=document.getElementById('regPass').value;
- if(!name||!email||!pass) return alert("Mets ton prénom, email et mot de passe");
- let users=getUsers(); if(users.find(u=>u.email===email)) return alert("Compte déjà là, connecte-toi");
- currentUser={name,email,pass,profile:null}; users.push(currentUser); saveUsers(users);
- localStorage.setItem('afrolove_session',email);
- startOnboarding();
+let user=null, current=null;
+const users=()=>read('afrolove_users',[]);
+function save(){const u=users(), i=u.findIndex(x=>x.email===user.email); i<0?u.push(user):u[i]=user; write('afrolove_users',u)}
+
+async function hash(pass,salt){
+ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+pass));
+ return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
-function doLogin(){
- let email=document.getElementById('loginEmail').value.trim().toLowerCase(), pass=document.getElementById('loginPass').value;
- let u=getUsers().find(x=>x.email===email&&x.pass===pass);
- if(!u) return alert("Compte introuvable. Inscris-toi d'abord.");
- localStorage.setItem('afrolove_session',email); currentUser=u;
- if(!u.profile) startOnboarding(); else enterApp();
+
+function auth(register=false){
+ nav.hidden=true;
+ view.innerHTML=`<h1>Bienvenue sur <span>AfroLove</span></h1><p class="center">Glisse. Matche. Discute.</p>
+ <form class="card" id="f">${register?'<input name="name" placeholder="Ton prénom" maxlength="30" required>':''}
+ <input name="email" type="email" placeholder="Email" autocomplete="email" required>
+ <input name="pass" type="password" placeholder="Mot de passe (8 caractères min.)" minlength="${register?8:1}" required>
+ <button class="btn">${register?'Créer mon compte':'Se connecter'}</button><div class="err" id="err" role="alert"></div></form>
+ <button class="ghost" id="swap">${register?"J'ai déjà un compte":'Créer un compte'}</button>`;
+ $('#swap').onclick=()=>auth(!register);
+ $('#f').onsubmit=async e=>{
+  e.preventDefault();
+  const d=Object.fromEntries(new FormData(e.target)), email=d.email.trim().toLowerCase();
+  const found=users().find(u=>u.email===email), err=t=>$('#err').textContent=t;
+  try{
+   if(register){
+    if(found) return err('Ce compte existe déjà. Connecte-toi.');
+    if(!d.name.trim()) return err('Écris ton prénom.');
+    const salt=crypto.randomUUID();
+    user={name:d.name.trim(),email,salt,hash:await hash(d.pass,salt),profile:null,liked:[],seen:[],chats:{}};
+   }else{
+    const ok=found&&(found.hash?await hash(d.pass,found.salt)===found.hash:found.pass===d.pass);
+    if(!ok) return err('Email ou mot de passe incorrect.');
+    user={liked:[],seen:[],chats:{},...found};
+    if(user.pass){user.salt=crypto.randomUUID(); user.hash=await hash(d.pass,user.salt); delete user.pass}
+   }
+  }catch{return err('Ouvre le site en HTTPS pour te connecter.')}
+  save(); write('afrolove_session',email); start();
+ };
 }
-function startOnboarding(){ document.getElementById('auth').style.display='none'; document.getElementById('step').style.display='block'; step=0; tmp={}; renderStep(); }
-function renderStep(){
- document.getElementById('bar').style.width=((step+1)/5*100)+"%";
- let c=document.getElementById('stepContent');
- if(step===0) c.innerHTML=`<h2>Choisis ta photo 👤</h2><p>Comment tu veux apparaître ?</p><div class="photoGrid"><div class="photo" onclick="pick(this,'photo','😎')">😎</div><div class="photo" onclick="pick(this,'photo','😊')">😊</div><div class="photo" onclick="pick(this,'photo','🥰')">🥰</div><div class="photo" onclick="pick(this,'photo','😇')">😇</div><div class="photo" onclick="pick(this,'photo','🔥')">🔥</div><div class="photo" onclick="pick(this,'photo','🌸')">🌸</div></div>`;
- if(step===1) c.innerHTML=`<h2>Ton âge ? 🎂</h2><p>On montre ton âge sur ton profil</p><input id="ageInput" type="number" placeholder="Ex : 24" style="width:100%;padding:16px;border-radius:12px;border:0;background:#2A0A4A;color:white;font-size:18px;text-align:center">`;
- if(step===2) c.innerHTML=`<h2>Tu es ?</h2><p>Pour te montrer les bonnes personnes</p><div class="bigChoice"><div class="choice" onclick="pick(this,'gender','Homme')"><b>👨</b>Homme</div><div class="choice" onclick="pick(this,'gender','Femme')"><b>👩</b>Femme</div></div>`;
- if(step===3) c.innerHTML=`<h2>Tu cherches ? 💕</h2><div class="bigChoice"><div class="choice" onclick="pick(this,'looking','Amour sérieux')"><b>❤️</b>Amour sérieux</div><div class="choice" onclick="pick(this,'looking','Amitié')"><b>🤝</b>Amitié</div><div class="choice" onclick="pick(this,'looking','Discuter')"><b>💬</b>Discuter</div><div class="choice" onclick="pick(this,'looking','Rencontre')"><b>✨</b>Rencontre</div></div>`;
- if(step===4) c.innerHTML=`<h2>Tes passions ?</h2><p>Clique sur ce que tu aimes</p><div class="chips"><span class="chip" onclick="toggleChip(this)">🎵 Musique</span><span class="chip" onclick="toggleChip(this)">⚽ Foot</span><span class="chip" onclick="toggleChip(this)">☕ Café</span><span class="chip" onclick="toggleChip(this)">✈️ Voyage</span><span class="chip" onclick="toggleChip(this)">🍔 Cuisine</span><span class="chip" onclick="toggleChip(this)">📸 Photo</span></div>`;
+
+function start(){ user.profile?.want&&user.profile.age>=18 ? go('discover') : editProfile(); }
+
+function editProfile(){
+ nav.hidden=true;
+ const p=user.profile||{};
+ const opts=(list,v)=>list.map(([a,b])=>`<option value="${a}" ${a===v?'selected':''}>${b}</option>`).join('');
+ view.innerHTML=`<h2>Ton profil</h2><form class="card" id="f">
+ <input name="age" type="number" min="18" max="99" placeholder="Ton âge (18 ans minimum)" value="${esc(p.age||'')}" required>
+ <input name="city" placeholder="Ta ville" maxlength="40" value="${esc(p.city||'')}" required>
+ <select name="gender" required>${opts([['','Tu es…'],['H','Un homme'],['F','Une femme']],p.gender)}</select>
+ <select name="want" required>${opts([['','Tu veux voir…'],['F','Des femmes'],['H','Des hommes'],['all','Tout le monde']],p.want)}</select>
+ <select name="looking">${opts([['Amour sérieux','Amour sérieux'],['Amitié','Amitié'],['Discuter','Discuter']],p.looking)}</select>
+ <button class="btn">Enregistrer mon profil</button></form>`;
+ $('#f').onsubmit=e=>{e.preventDefault(); user.profile=Object.fromEntries(new FormData(e.target)); save(); go('discover')};
 }
-function pick(el,key,val){ el.parentElement.querySelectorAll('.choice,.photo').forEach(e=>e.classList.remove('on')); el.classList.add('on'); tmp[key]=val; }
-function toggleChip(el){ el.classList.toggle('on'); }
-function nextStep(){
- if(step===1){ let v=document.getElementById('ageInput').value; if(v) tmp.age=v; }
- if(step<4){ step++; renderStep(); } else finishOnboarding();
+
+function go(tab){
+ nav.hidden=false;
+ nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ ({discover,matches,settings})[tab]();
 }
-function skipStep(){ if(step<4){ step++; renderStep(); } else finishOnboarding(); }
-function finishOnboarding(){
- currentUser.profile={photo:tmp.photo||"😊",age:tmp.age||"24",gender:tmp.gender||"Homme",looking:tmp.looking||"Amour sérieux"};
- let users=getUsers(); let i=users.findIndex(u=>u.email===currentUser.email); users[i]=currentUser; saveUsers(users);
- document.getElementById('step').style.display='none'; enterApp();
+const head='<h2 class="logo">Afro<span>Love</span></h2>';
+
+function discover(note=''){
+ const want=user.profile.want;
+ current=PROFILES.find(p=>!user.seen.includes(p.id)&&(want==='all'||p.g===want));
+ view.innerHTML=head+(note?`<p class="card center" role="status">${esc(note)}</p>`:'')+(current?
+ `<article class="profile"><div class="pic" style="background:linear-gradient(${current.color},#2A0A4A)">${current.icon}</div>
+ <div><h2>${current.name}, ${current.age}</h2><p>📍 ${current.city} · Profil de démonstration</p><p>${current.bio}</p></div></article>
+ <div class="actions"><button id="no" aria-label="Passer">✖️</button><button id="yes" aria-label="J'aime" style="background:var(--or)">❤️</button></div>`
+ :`<div class="card center"><p>Tu as vu tous les profils.</p><button class="btn" id="again">Revoir les profils passés</button></div>`);
+ if(!current){$('#again').onclick=()=>{user.seen=[...user.liked]; save(); discover()}; return}
+ const swipe=like=>{
+  const p=current; user.seen.push(p.id); if(like) user.liked.push(p.id); save();
+  discover(like&&p.likes?`🎉 C'est un match avec ${p.name} !`:'');
+ };
+ $('#no').onclick=()=>swipe(false); $('#yes').onclick=()=>swipe(true);
 }
-function enterApp(){ document.getElementById('auth').style.display='none'; document.getElementById('step').style.display='none'; document.getElementById('app').style.display='block'; renderCard(); }
-function renderCard(){
- let p=profiles[idx%profiles.length];
- document.getElementById('cardBox').innerHTML=`<div class="swipeCard"><div class="pic" style="background:linear-gradient(180deg,${p.color},#2A0A4A)">${p.emoji}</div><div class="info"><h2>${p.name}, ${p.age}</h2><p>📍 ${p.city}</p><p>${p.bio}</p></div></div>`;
- document.getElementById('leftText').innerText="Encore "+(profiles.length-(idx%profiles.length))+" personnes près de toi";
+
+function matches(){
+ const list=PROFILES.filter(p=>p.likes&&user.liked.includes(p.id));
+ view.innerHTML=head+(list.length?list.map(p=>`<button class="row" data-id="${p.id}">${p.icon} ${p.name}</button>`).join('')
+ :'<p class="center">Pas encore de match. Aime des profils pour commencer.</p>');
+ view.querySelectorAll('.row').forEach(b=>b.onclick=()=>chat(list.find(p=>p.id==b.dataset.id)));
 }
-function swipe(type){
- if(type==='like' && idx%profiles.length===0) document.getElementById('matchBox').style.display='block';
- idx++; if(idx>=profiles.length*2) idx=0; renderCard();
+
+function chat(p){
+ const msgs=user.chats[p.id]||[];
+ view.innerHTML=`<h2>${p.icon} ${p.name}</h2><p class="center">Démo : les messages ne sont pas envoyés.</p>
+ ${msgs.map(m=>`<div class="msg">${esc(m)}</div>`).join('')}
+ <form class="card" id="f"><input name="m" placeholder="Ton message" maxlength="500" required><button class="btn">Envoyer</button></form>`;
+ $('#f').onsubmit=e=>{e.preventDefault(); const m=e.target.m.value.trim(); if(!m)return; user.chats[p.id]=[...msgs,m]; save(); chat(p)};
 }
-function doLogout(){ localStorage.removeItem('afrolove_session'); location.reload(); }
-window.onload=function(){ let s=localStorage.getItem('afrolove_session'); let u=getUsers().find(x=>x.email===s); if(u){ currentUser=u; if(!u.profile) startOnboarding(); else enterApp(); } }
+
+function settings(){
+ view.innerHTML=head+`<div class="card center"><h2>${esc(user.name)}</h2><p>${esc(user.email)}</p></div>
+ <button class="ghost" id="edit">Modifier mon profil</button><button class="ghost" id="out">Se déconnecter</button>
+ <button class="ghost" id="del">Supprimer mon compte</button>`;
+ $('#edit').onclick=editProfile;
+ const out=()=>{localStorage.removeItem('afrolove_session'); user=null; auth()};
+ $('#out').onclick=out;
+ let sure=false;
+ $('#del').onclick=e=>{
+  if(!sure){sure=true; e.target.textContent='Touche encore pour confirmer'; return}
+  write('afrolove_users',users().filter(u=>u.email!==user.email)); out();
+ };
+}
+
+nav.querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+const found=users().find(u=>u.email===read('afrolove_session',localStorage.getItem('afrolove_session')));
+if(found&&found.hash){user={liked:[],seen:[],chats:{},...found}; start()} else auth();
 </script>
 </body>
 </html>
