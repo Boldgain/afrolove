@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
+<head><script>
+function montre(m){
+  const d = document.createElement("div");
+  d.style.cssText = "position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#fff;color:#c00;padding:12px;font-size:13px;word-break:break-word";
+  d.textContent = "ERREUR : " + m;
+  document.documentElement.appendChild(d);
+}
+addEventListener("error", e => montre(e.message || "fichier introuvable : " + (e.target.src || e.target.href)), true);
+addEventListener("unhandledrejection", e => montre(e.reason?.message || e.reason));
+const ancienne = console.error;
+console.error = (...a) => { montre(a.join(" ")); ancienne(...a); };
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AfroLove</title>
