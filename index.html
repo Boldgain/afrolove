@@ -3,117 +3,44 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AFROLOVE - Le Cœur de l'Afrique</title>
+<meta name="theme-color" content="#2D0A4E">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,Arial}
-body{background:#F0F2F5}
-.hidden{display:none}
-.topbar{background:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;box-shadow:0 1px 5px #ddd}
-.logo{font-size:24px;font-weight:900;color:#FF4D1A}.logo span{color:#2D0A4E}
-.btn{border:none;padding:13px;border-radius:999px;font-weight:800;cursor:pointer}
+body{background:#F0F2F5;padding-bottom:90px}
+.hidden{display:none!important}
+.topbar{background:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;box-shadow:0 1px 5px #ddd}
+.logo{font-size:23px;font-weight:900;color:#FF4D1A}.logo span{color:#2D0A4E}
+.btn{border:none;padding:14px;border-radius:999px;font-weight:800;cursor:pointer;font-size:15px}
 .btn-orange{background:#FF4D1A;color:#fff}.btn-purple{background:#2D0A4E;color:#fff}.btn-pink{background:#FE3C72;color:#fff}
-input,select{width:100%;padding:13px;margin:6px 0;border:1.5px solid #ddd;border-radius:10px;font-size:15px}
-.card{background:#fff;border-radius:14px;padding:14px;margin:10px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-.chip{display:inline-block;padding:8px 13px;border:1.5px solid #ddd;border-radius:999px;margin:4px 3px;font-size:13px;cursor:pointer;background:#fff}
+input,select,textarea{width:100%;padding:13px;margin:6px 0;border:1.5px solid #ddd;border-radius:12px;font-size:15px}
+.card{background:#fff;border-radius:16px;padding:14px;margin:10px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.chip{display:inline-block;padding:9px 14px;border:1.5px solid #ddd;border-radius:999px;margin:4px 3px;font-size:13px;cursor:pointer;background:#fff}
 .chip.on{background:#2D0A4E;color:#fff}
-.storyrow{display:flex;gap:8px;overflow:auto;padding:8px 10px}
-.story{width:68px;text-align:center;font-size:11px;flex-shrink:0}.story img{width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid #FF4D1A}
-.postimg{width:100%;border-radius:12px;margin-top:8px;height:280px;object-fit:cover}
-.iconrow{display:flex;justify-content:space-around;padding:10px 0 0;color:#555;font-weight:600}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:13px;border-top:1px solid #ddd;z-index:20}
-.nav b{cursor:pointer;padding:6px 10px;border-radius:999px}.nav b.on{background:#FFF0E8;color:#FF4D1A}
-.swipeimg{width:100%;height:360px;object-fit:cover;border-radius:16px}
-.actions{display:flex;justify-content:center;gap:16px;padding:12px}.a-btn{width:58px;height:58px;border-radius:50%;border:none;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.15);font-size:24px}.a-btn.like{width:72px;height:72px;background:#FE3C72;color:#fff;font-size:30px}
-.tabs{display:flex;gap:8px;margin:10px}.tab{flex:1;padding:11px;text-align:center;border-radius:999px;background:#E4E6EB;font-weight:700;cursor:pointer}.tab.on{background:#2D0A4E;color:#fff}
-.muted{font-size:13px;color:#777;margin-top:6px}
+.postimg{width:100%;border-radius:12px;margin-top:8px;height:260px;object-fit:cover}
+.iconrow{display:flex;justify-content:space-around;padding:12px 0 2px;color:#444;font-weight:600;font-size:14px}.iconrow span{cursor:pointer}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px 4px 12px;border-top:1px solid #ddd;z-index:30}
+.nav b{cursor:pointer;padding:6px 8px;border-radius:999px;font-size:12px;text-align:center}.nav b.on{background:#FFF0E8;color:#FF4D1A}
+.swipeimg{width:100%;height:320px;object-fit:cover;border-radius:16px}
+.actions{display:flex;justify-content:center;align-items:center;gap:14px;padding:16px 0 4px}
+.a-btn{width:56px;height:56px;border-radius:50%;border:none;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.18);font-size:23px;cursor:pointer}.a-btn.like{width:70px;height:70px;background:#FE3C72;color:#fff;font-size:30px}
+.tabs{display:flex;gap:8px;margin:6px 0 12px}.tab{flex:1;padding:12px;text-align:center;border-radius:999px;background:#E4E6EB;font-weight:700;cursor:pointer}.tab.on{background:#2D0A4E;color:#fff}
+#toast{position:fixed;left:16px;right:16px;bottom:90px;background:#111;color:#fff;padding:14px 16px;border-radius:14px;z-index:99;display:none;font-size:14px}#toast.show{display:flex}
+.chat-bubble{background:#EDEDEF;padding:10px 13px;border-radius:16px;margin:6px 0;max-width:82%;font-size:14px;word-break:break-word}
+.chat-me{background:#FF4D1A;color:#fff;margin-left:auto}
+.tagbox{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tagbox span{background:#F1F1F1;padding:6px 11px;border-radius:999px;font-size:12px}
+.setrow{display:flex;justify-content:space-between;align-items:center;padding:13px 4px;border-bottom:1px solid #eee;font-size:14px}
+.switch{width:48px;height:28px;background:#ddd;border-radius:999px;position:relative;cursor:pointer;flex-shrink:0}.switch.on{background:#22C55E}.switch:after{content:'';position:absolute;width:24px;height:24px;background:#fff;border-radius:50%;top:2px;left:2px}.switch.on:after{left:22px}
+.lang{flex:1;padding:12px;text-align:center;border:2px solid #ddd;border-radius:12px;cursor:pointer;font-weight:700}.lang.on{border-color:#FF4D1A;background:#FFF0E8;color:#FF4D1A}
+.comment{font-size:13px;background:#F2F2F2;padding:8px 10px;border-radius:12px;margin-top:6px}
+.chat-item{display:flex;gap:12px;align-items:center;padding:12px;cursor:pointer;border-bottom:1px solid #f0f0f0}
+.empty{padding:30px 14px;text-align:center;color:#777;font-size:14px;line-height:1.6}
 </style>
 </head>
 <body>
+<div id="toast">✅ <span id="toastTxt"></span></div>
 
 <div id="auth">
-  <div style="color:#2D0A4E;padding:28px 18px;text-align:center;font-size:34px;font-weight:900">🧡 Afrolove</div>
-  <div class="card">
-    <div class="tabs"><div class="tab on" id="tabCo" onclick="showTab('co')">Se connecter</div><div class="tab" id="tabIn" onclick="showTab('in')">S'inscrire</div></div>
-
-    <div id="boxCo">
-      <input id="loginWa" type="email" placeholder="Adresse e-mail">
-      <input type="password" placeholder="Mot de passe">
-      <button class="btn btn-purple" style="width:100%" onclick="entrer()">Se connecter</button>
-      <p style="text-align:center;margin-top:10px;color:#1877F2;font-size:13px">Mot de passe oublié ?</p>
-    </div>
-
-    <div id="boxIn" class="hidden">
-      <b>1. Ton profil</b>
-      <input id="prenom" placeholder="Prénom *" maxlength="30">
-      <input id="age" type="number" min="18" placeholder="Âge *">
-      <select id="ville"><option>Bukavu</option><option>Goma</option><option>Kinshasa</option><option>Lubumbashi</option><option>Kisangani</option><option>Autre</option></select>
-      <input type="password" placeholder="Crée un mot de passe *">
-      <br><b>2. Questionnaire Smart Match</b>
-      <p class="muted">Tu cherches quoi ?</p>
-      <span class="chip" onclick="sel(this)">💍 Mariage</span><span class="chip" onclick="sel(this)">❤️ Relation sérieuse</span><span class="chip" onclick="sel(this)">🤝 Amitié</span><span class="chip" onclick="sel(this)">💬 Discuter</span>
-      <p class="muted">Ta façon de communiquer ?</p>
-      <span class="chip" onclick="sel(this)">Messages chaque jour</span><span class="chip" onclick="sel(this)">Se voir en vrai</span><span class="chip" onclick="sel(this)">Appels</span>
-      <p class="muted">Ta valeur la plus importante ?</p>
-      <span class="chip" onclick="sel(this)">🙏 La foi</span><span class="chip" onclick="sel(this)">👨‍👩‍👧 La famille</span><span class="chip" onclick="sel(this)">🚀 La réussite</span>
-      <p class="muted">Centres d'intérêt</p>
-      <span class="chip" onclick="sel(this)">🎵 Musique</span><span class="chip" onclick="sel(this)">🏋️ Sport</span><span class="chip" onclick="sel(this)">✈️ Voyage</span><span class="chip" onclick="sel(this)">🍲 Cuisine</span><span class="chip" onclick="sel(this)">🎬 Cinéma</span><span class="chip" onclick="sel(this)">💼 Business</span>
-      <label style="font-size:13px;display:block;margin-top:10px"><input type="checkbox" style="width:auto"> J'ai 18 ans ou + et j'accepte les règles AFROLOVE.</label>
-      <button class="btn btn-orange" style="width:100%;margin-top:12px" onclick="inscrire()">Créer mon compte GRATUIT</button>
-    </div>
-  </div>
-  <p class="muted" style="text-align:center">Pour les relations sérieuses.</p>
-</div>
-
-<div id="app" class="hidden">
-  <div class="topbar"><div class="logo">🧡 Afro<span>love</span></div><div></div></div>
-
-  <div id="pageHome">
-    <div class="card" style="display:flex;gap:10px;align-items:center"><img id="myAvatar" alt="" src="https://i.pravatar.cc/100?img=12" style="width:44px;height:44px;border-radius:50%"><input placeholder="Quoi de neuf, mon ami ? Partage..." maxlength="1000"><span style="font-size:22px">📷</span></div>
-    <div class="storyrow"></div>
-  </div>
-
-  <div id="pageSwipe" class="hidden">
-    <div class="card">
-      <p class="muted">Profils d'exemple : les vrais membres arrivent bientôt.</p>
-      <img class="swipeimg" id="photo" alt="" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800">
-      <h2 id="pname">Amina, 24</h2><p id="pbio" class="muted">Étudiante en droit. Gospel, sport.</p>
-      <div class="actions"><button class="a-btn" onclick="nextP()">✖️</button><button class="a-btn like" onclick="doMatch()">❤️</button></div>
-    </div>
-  </div>
-
-  <div id="pageMatch" class="hidden">
-    <div class="card"><h2>💬 Tes Matchs</h2><p class="muted">Aucun match pour le moment.</p></div>
-  </div>
-
-  <div id="pageProfil" class="hidden">
-    <div class="card" style="text-align:center"><img id="profilAvatar" alt="" src="https://i.pravatar.cc/150?img=12" style="width:90px;height:90px;border-radius:50%"><h2 id="profilNom"></h2><p class="muted" id="profilVille"></p><p class="muted"></p></div>
-    <div class="card"><b>Mes infos</b><p class="muted"></p></div>
-  </div>
-
-  <div style="height:90px"></div>
-  <div class="nav"><b class="on" id="nHome" onclick="nav('Home')">🏠 Accueil</b><b id="nSwipe" onclick="nav('Swipe')">🔥 Découvrir</b><b id="nMatch" onclick="nav('Match')">💬 Matchs</b><b id="nProfil" onclick="nav('Profil')">👤 Profil</b></div>
-</div>
-
-<script>
-const $=id=>document.getElementById(id);
-function sel(el){el.classList.toggle('on')}
-function showTab(t){$('tabCo').classList.toggle('on',t=='co');$('tabIn').classList.toggle('on',t=='in');$('boxCo').classList.toggle('hidden',t!='co');$('boxIn').classList.toggle('hidden',t!='in')}
-/* Remplacées par comptes.js une fois chargé */
-function entrer(){alert("Chargement en cours, réessaie dans un instant.")}
-function inscrire(){entrer()}
-function nav(p){['Home','Swipe','Match','Profil'].forEach(x=>{$('page'+x).classList.add('hidden');$('n'+x).classList.remove('on')});$('page'+p).classList.remove('hidden');$('n'+p).classList.add('on');window.scrollTo(0,0)}
-const profils=[
-["Amina, 24","Étudiante en droit. Gospel, sport.","photo-1531123897727-8f129e1688ce"],
-["Sarah, 22","Entrepreneuse. Ambitieuse et croyante.","photo-1494790108377-be9c29b29330"],
-["Grace, 26","Infirmière. Famille, foi et projets.","photo-1438761681033-6461ffad8d80"]
-];let i=0;
-function nextP(){i=(i+1)%profils.length;const [nom,bio,photo]=profils[i];$('pname').textContent=nom;$('pbio').textContent=bio;$('photo').src='https://images.unsplash.com/'+photo+'?w=800'}
-function doMatch(){alert("Ceci est un profil d'exemple.")}
-</script>
-<script src="ajouts.js"></script>
-<script type="module" src="comptes.js"></script>
-<script type="module" src="publications.js"></script>
-<script type="module" src="parametres.js"></script>
-<script src="design.js"></script>
-<script src="connexion.js"></script>
-</body>
-</html>
+<div style="background:#2D0A4E;color:#fff;padding:28px 18px;text-align:center"><div style="font-size:38px;font-weight:900">🧡 Afro<span style="color:#F5B301">love</span></div><p style="margin-top:8px">Le cœur de l'Afrique bat ici.<br>Rencontre. Discute. Aime. Construis.</p><div style="margin-top:12px;display:flex;gap:6px;justify-content:center"><span onclick="setLang('fr')" style="background:#ffffff22;padding:6px 10px;border-radius:999px;font-size:11px;cursor:pointer">🇫🇷 Français</span><span onclick="setLang('sw')" style="background:#ffffff22;padding:6px 10px;border-radius:999px;font-size:11px;cursor:pointer">🇨🇩 Swahili</span><span onclick="setLang('en')" style="background:#ffffff22;padding:6px 10px;border-radius:999px;font-size:11px;cursor:pointer">🇬🇧 English</span></div></div>
+<div class="card"><div class="tabs"><div class="tab on" id="tabCo" onclick="showTab('co')">Se connecter</div><div class="tab" id="tabIn" onclick="showTab('in')">S'inscrire</div></div>
+<div id="boxCo"><input id="loginEmail" type="email" placeholder="Adresse e-mail"><input id="loginPass" type="password" placeholder="Mot de passe"><button class="btn btn-purple" style="width:100%" onclick="entrer()">Se connecter →</button><p style="text-align:center;margin-top:12px;color:#1877F2;font-size:13px" onclick="resetPass()">Mot de passe oublié ?</p></div>
+<div id="boxIn" class="hidden"><input id="prenom" placeholder="Prénom *" maxlength="30"><input id="age" type="number" min="18" max
