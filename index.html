@@ -1,17 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><script>
-function montre(m){
-  const d = document.createElement("div");
-  d.style.cssText = "position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#fff;color:#c00;padding:12px;font-size:13px;word-break:break-word";
-  d.textContent = "ERREUR : " + m;
-  document.documentElement.appendChild(d);
-}
-addEventListener("error", e => montre(e.message || "fichier introuvable : " + (e.target.src || e.target.href)), true);
-addEventListener("unhandledrejection", e => montre(e.reason?.message || e.reason));
-const ancienne = console.error;
-console.error = (...a) => { montre(a.join(" ")); ancienne(...a); };
-</script>
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AfroLove</title>
@@ -32,7 +21,7 @@ button.main{background:#FF8C00;color:#000;border:0}
 .msg{background:#3A1A5A;padding:10px 14px;border-radius:16px;margin:8px auto 0 0;width:fit-content;max-width:80%;overflow-wrap:anywhere}
 .me{background:#FF8C00;color:#000;margin:8px 0 0 auto}
 nav{position:fixed;bottom:0;left:0;right:0;max-width:420px;margin:auto;display:flex;gap:6px;background:#12001F;padding:8px}
-nav button{margin:0;padding:10px;font-size:13px}
+nav button{margin:0;padding:10px 4px;font-size:13px}
 [hidden]{display:none}
 .auth{font-family:Arial,sans-serif}.auth *{font-family:Arial,sans-serif}
 .auth .logo{width:170px;margin:10px auto}
@@ -50,16 +39,14 @@ nav button{margin:0;padding:10px;font-size:13px}
 </head>
 <body>
 <main id="view"><p>Chargement…</p></main>
-<nav id="nav" hidden><button id="n1">🔥 Découvrir</button><button id="n2">💬 Matchs</button><button id="n3">⚙️ Compte</button></nav>
+<nav id="nav" hidden><button id="n0">🏠 Accueil</button><button id="n1">🔥 Découvrir</button><button id="n2">💬 Matchs</button><button id="n3">⚙️ Compte</button></nav>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import * as A from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// ▼▼ COLLE ICI LA CONFIGURATION DE TON PROJET FIREBASE ▼▼
 const firebaseConfig={apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"};
 const CONTACT="ton-email@exemple.com";
-// ▲▲
 
 const app=initializeApp(firebaseConfig), auth=A.getAuth(app), db=F.getFirestore(app);
 auth.languageCode='fr';
@@ -70,34 +57,33 @@ const ref=(...p)=>F.doc(db,...p);
 const exists=async(...p)=>(await F.getDoc(ref(...p))).exists();
 let me=null, stop=null;
 function page(html,menu=false){ if(stop){stop();stop=null} nav.hidden=!menu; view.innerHTML=html+'<div class="err" id="err" role="alert"></div>'; }
-const say=t=>$('#err').textContent=t;
-const ERR={'auth/email-already-in-use':'Cet email a déjà un compte.','auth/invalid-credential':'Email ou mot de passe incorrect.','auth/weak-password':'Mot de passe trop faible.','auth/too-many-requests':'Trop d’essais. Réessaie plus tard.','auth/requires-recent-login':'Déconnecte-toi, reconnecte-toi, puis recommence.'};
-const run=fn=>async e=>{e?.preventDefault(); try{await fn(e)}catch(x){console.error(x);say(ERR[x.code]||'Action impossible. Vérifie ta connexion.')}};
+const say=t=>{
+ let el=$('#err');
+ if(!el){ el=document.createElement('div'); el.id='err'; el.className='err'; view.append(el); }
+ el.textContent=t;
+};
+const ERR={'auth/email-already-in-use':'Cet email a déjà un compte.','auth/invalid-credential':'Email ou mot de passe incorrect.','auth/weak-password':'Mot de passe trop faible.','auth/too-many-requests':'Trop d’essais. Réessaie plus tard.','auth/requires-recent-login':'Déconnecte-toi, reconnecte-toi, puis recommence.','permission-denied':'Accès refusé par la base de données (règles Firestore).'};
+const run=fn=>async e=>{e?.preventDefault?.(); try{await fn(e)}catch(x){console.error(x);say(ERR[x.code]||'Action impossible. Vérifie ta connexion. '+(x.code||''))}};
+const home=()=>location.href='accueil.html';
 
 function login(signup=false){
  if(signup) return register();
  page(`<div class="auth"><img class="logo" src="logo.jpg" alt=""><h1>Bienvenue sur<br><span>AfroLove</span></h1>
  <p class="sub">Glisse. Match. Discute. L'amour commence ici.</p>
- <div class="tabs"><button id="tL" class="${signup?'':'active'}">Connexion</button><button id="tR" class="${signup?'active':''}">Inscription</button></div>
- <form id="f">${signup?'<input name="name" placeholder="Ton prénom" maxlength="30" required>':''}
- <input name="email" type="email" placeholder="Email" autocomplete="email" required>
- <input name="pass" type="password" placeholder="Mot de passe" minlength="${signup?8:6}" required>
- ${signup?'<input name="pass2" type="password" placeholder="Confirme le mot de passe" required><label><input type="checkbox" required>J’ai 18 ans ou plus et j’accepte les conditions et la politique de confidentialité</label>':''}
- <button class="main">${signup?'Créer mon compte ❤️':'Se connecter'}</button></form>
- ${signup?'':'<button class="link" id="forgot">Mot de passe oublié ?</button>'}
+ <div class="tabs"><button id="tL" class="active">Connexion</button><button id="tR">Inscription</button></div>
+ <form id="f"><input name="email" type="email" placeholder="Email" autocomplete="email" required>
+ <input name="pass" type="password" placeholder="Mot de passe" minlength="6" required>
+ <button class="main">Se connecter</button></form>
+ <button class="link" id="forgot">Mot de passe oublié ?</button>
  <button class="link" id="legal">Conditions et confidentialité</button></div>`);
  $('#tL').onclick=()=>login(false);
  $('#tR').onclick=()=>login(true);
- $('#legal').onclick=()=>legal(()=>login(signup));
+ $('#legal').onclick=()=>legal(()=>login(false));
  $('#f').onsubmit=run(async e=>{
-  const f=e.target.elements, email=f.email.value.trim();
-  if(!signup) return A.signInWithEmailAndPassword(auth,email,f.pass.value);
-  if(f.pass.value!==f.pass2.value) return say('Les mots de passe sont différents.');
-  const c=await A.createUserWithEmailAndPassword(auth,email,f.pass.value);
-  await A.updateProfile(c.user,{displayName:f.name.value.trim()});
-  await A.sendEmailVerification(c.user);
+  const f=e.target.elements;
+  await A.signInWithEmailAndPassword(auth,f.email.value.trim(),f.pass.value);
  });
- if(!signup) $('#forgot').onclick=run(async()=>{
+ $('#forgot').onclick=run(async()=>{
   const email=$('#f').elements.email.value.trim();
   if(!email) return say('Écris d’abord ton email.');
   await A.sendPasswordResetEmail(auth,email); say('Si ce compte existe, un email vient d’être envoyé.');
@@ -186,7 +172,7 @@ async function editProfile(){
   const data={name,age,gender:f.gender.value,want:f.want.value,looking:f.looking.value,city:f.city.value.trim(),photo:f.file.files[0]?await shrink(f.file.files[0]):p.photo};
   await F.setDoc(ref('private',u.uid),{birth:f.birth.value});
   await F.setDoc(ref('users',u.uid),data);
-  me=data; localStorage.removeItem('al_draft_'+u.email); await discover();
+  me=data; localStorage.removeItem('al_draft_'+u.email); home();
  });
 }
 
@@ -262,10 +248,13 @@ function account(){
 }
 
 async function enter(u){
- const s=await F.getDoc(ref('users',u.uid)); const d=s.data(); me=d?(d.want?d:{name:d.prenom}):null;
- me?.want?await discover():await editProfile();
+ const d=(await F.getDoc(ref('users',u.uid))).data();
+ me=d?(d.want?d:{name:d.prenom}):null;
+ if(!me?.want) return editProfile();
+ const go={'#decouvrir':()=>discover(),'#matchs':matches,'#compte':account}[location.hash];
+ if(go) await go(); else location.replace('accueil.html');
 }
-$('#n1').onclick=run(()=>discover()); $('#n2').onclick=run(matches); $('#n3').onclick=account;
+$('#n0').onclick=home; $('#n1').onclick=run(()=>discover()); $('#n2').onclick=run(matches); $('#n3').onclick=account;
 A.onAuthStateChanged(auth,run(async u=>{
  me=null;
  if(!u) return login();
