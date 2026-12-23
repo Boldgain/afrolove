@@ -33,6 +33,8 @@ nav button{margin:0;padding:10px;font-size:13px}
 .auth form{padding:18px;margin-top:16px}.auth input{border:0}
 .auth button.main{padding:15px;font-size:16px}
 .auth button.link{border:0;background:none;padding:8px;font-weight:400;font-size:13px;opacity:.75;text-decoration:underline}
+.bar{height:6px;background:#18012B;border-radius:9px;margin-bottom:16px}.bar div{height:100%;background:#FF8C00;border-radius:9px}
+.auth fieldset{border:0}.auth legend{font-size:20px;font-weight:700;margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -62,6 +64,7 @@ const ERR={'auth/email-already-in-use':'Cet email a déjà un compte.','auth/inv
 const run=fn=>async e=>{e?.preventDefault(); try{await fn(e)}catch(x){console.error(x);say(ERR[x.code]||'Action impossible. Vérifie ta connexion.')}};
 
 function login(signup=false){
+ if(signup) return register();
  page(`<div class="auth"><img class="logo" src="logo.jpg" alt=""><h1>Bienvenue sur<br><span>AfroLove</span></h1>
  <p class="sub">Glisse. Match. Discute. L'amour commence ici.</p>
  <div class="tabs"><button id="tL" class="${signup?'':'active'}">Connexion</button><button id="tR" class="${signup?'active':''}">Inscription</button></div>
@@ -90,6 +93,45 @@ function login(signup=false){
  });
 }
 
+function register(){
+ const sel=(n,l)=>`<select name="${n}" required>${l.map(([a,b])=>`<option value="${a}">${b}</option>`).join('')}</select>`;
+ page(`<div class="auth"><img class="logo" src="logo.jpg" alt=""><h1>Bienvenue sur<br><span>AfroLove</span></h1>
+ <p class="sub">Glisse. Match. Discute. L'amour commence ici.</p>
+ <div class="tabs"><button id="tL">Connexion</button><button class="active">Inscription</button></div>
+ <form id="f" novalidate><div class="bar"><div id="bar"></div></div>
+ <fieldset><legend>Qui es-tu ?</legend><input name="name" placeholder="Ton prénom" maxlength="30" required><label>Date de naissance<input name="birth" type="date" required></label></fieldset>
+ <fieldset><legend>Tes préférences</legend>${sel('gender',[['','Je suis…'],['H','Un homme'],['F','Une femme']])}${sel('want',[['','Je veux voir…'],['F','Des femmes'],['H','Des hommes'],['all','Tout le monde']])}${sel('looking',[['Amour sérieux','Amour sérieux'],['Amitié','Amitié'],['Discuter','Discuter']])}</fieldset>
+ <fieldset><legend>Ton email</legend><input name="email" type="email" placeholder="Email" autocomplete="email" required></fieldset>
+ <fieldset><legend>Sécurise ton compte</legend><input name="pass" type="password" placeholder="Mot de passe (8 caractères min.)" minlength="8" required><input name="pass2" type="password" placeholder="Confirme le mot de passe" required>
+ <label><input type="checkbox" id="showPass">Afficher le mot de passe</label><label><input type="checkbox" name="terms" required>J’ai 18 ans ou plus et j’accepte les conditions et la politique de confidentialité</label></fieldset>
+ <button class="main" id="next"></button><button type="button" id="prev">Retour</button></form>
+ <button class="link" id="legal">Conditions et confidentialité</button></div>`);
+ const form=$('#f'), f=form.elements, sets=form.querySelectorAll('fieldset');
+ let n=0, busy=false;
+ const show=()=>{sets.forEach((x,i)=>x.hidden=i!==n); $('#bar').style.width=(n+1)*25+'%'; $('#next').textContent=n===3?'Créer mon compte ❤️':'Continuer'; $('#prev').hidden=n===0; say('')};
+ $('#tL').onclick=()=>login(false);
+ $('#prev').onclick=()=>{n--;show()};
+ $('#showPass').onchange=e=>f.pass.type=f.pass2.type=e.target.checked?'text':'password';
+ $('#legal').onclick=()=>{const keep=view.firstElementChild, err=$('#err'); legal(()=>view.replaceChildren(keep,err))};
+ form.onsubmit=run(async()=>{
+  if(busy) return;
+  if([...sets[n].querySelectorAll('input,select')].some(i=>!i.checkValidity())) return say(n===3?'Mot de passe : 8 caractères minimum, et coche la case des conditions.':'Remplis tous les champs de cette étape.');
+  if(n===0){ const a=ageOf(f.birth.value); if(!f.name.value.trim()) return say('Écris ton prénom.'); if(!(a>=18&&a<100)) return say('AfroLove est réservé aux 18 ans et plus.'); }
+  if(n<3){ n++; return show(); }
+  if(f.pass.value!==f.pass2.value) return say('Les mots de passe sont différents.');
+  const email=f.email.value.trim(), name=f.name.value.trim(), pass=f.pass.value;
+  const draft={name,birth:f.birth.value,gender:f.gender.value,want:f.want.value,looking:f.looking.value};
+  busy=true;
+  try{
+   localStorage.setItem('al_draft_'+email.toLowerCase(),JSON.stringify(draft));
+   const c=await A.createUserWithEmailAndPassword(auth,email,pass);
+   await A.updateProfile(c.user,{displayName:name});
+   await A.sendEmailVerification(c.user);
+  }finally{busy=false}
+ });
+ show();
+}
+
 function legal(back){
  page(`<h2>Conditions d’utilisation</h2><div class="card"><p>Réservé aux adultes de 18 ans et plus. Un seul compte par personne, avec ta vraie photo. Harcèlement, arnaques, demandes d’argent, faux profils et contenus sexuels ou illégaux sont interdits. Un compte signalé peut être suspendu.</p></div>
  <h2>Confidentialité</h2><div class="card"><p>Nous gardons ton email, ta date de naissance, ton profil, ta photo, tes préférences, tes likes et tes messages pour faire fonctionner le service. Ton profil est visible par les membres vérifiés. Les données sont hébergées par Google Firebase et ne sont pas vendues. Tu peux supprimer ton compte, et demander l’effacement du reste à ${esc(CONTACT)}.</p></div>
@@ -114,11 +156,11 @@ const shrink=async file=>{
 const ageOf=d=>{const b=new Date(d),t=new Date(); return t.getFullYear()-b.getFullYear()-(t<new Date(t.getFullYear(),b.getMonth(),b.getDate())?1:0)};
 
 async function editProfile(){
- const u=auth.currentUser, priv=(await F.getDoc(ref('private',u.uid))).data()||{}, p=me||{};
+ const u=auth.currentUser, priv=(await F.getDoc(ref('private',u.uid))).data()||{}, draft=JSON.parse(localStorage.getItem('al_draft_'+u.email)||'{}'), p={...draft,...me};
  const sel=(name,list,v)=>`<select name="${name}" required>${list.map(([a,b])=>`<option value="${a}" ${a===v?'selected':''}>${b}</option>`).join('')}</select>`;
  page(`<h2>Ton profil</h2><form id="f">
  <input name="name" placeholder="Prénom" maxlength="30" value="${esc(p.name||u.displayName)}" required>
- <label>Date de naissance<input name="birth" type="date" value="${esc(priv.birth)}" required></label>
+ <label>Date de naissance<input name="birth" type="date" value="${esc(priv.birth||draft.birth)}" required></label>
  ${sel('gender',[['','Je suis…'],['H','Un homme'],['F','Une femme']],p.gender)}
  ${sel('want',[['','Je veux voir…'],['F','Des femmes'],['H','Des hommes'],['all','Tout le monde']],p.want)}
  ${sel('looking',[['Amour sérieux','Amour sérieux'],['Amitié','Amitié'],['Discuter','Discuter']],p.looking)}
@@ -133,7 +175,7 @@ async function editProfile(){
   const data={name,age,gender:f.gender.value,want:f.want.value,looking:f.looking.value,city:f.city.value.trim(),photo:f.file.files[0]?await shrink(f.file.files[0]):p.photo};
   await F.setDoc(ref('private',u.uid),{birth:f.birth.value});
   await F.setDoc(ref('users',u.uid),data);
-  me=data; await discover();
+  me=data; localStorage.removeItem('al_draft_'+u.email); await discover();
  });
 }
 
