@@ -6,132 +6,234 @@
 <title>AfroLove</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#18012B;color:white}
+body{background:#18012B;color:white;padding-bottom:80px}
+img{max-width:100%}
 #auth{min-height:100vh;padding:20px 18px;display:flex;flex-direction:column;align-items:center}
-#auth img{width:170px;display:block;margin:10px auto 10px}
-#auth h1{text-align:center;font-size:28px;line-height:1.2}
+#auth img{width:170px;margin:10px auto}
+#auth h1{text-align:center;font-size:28px}
 #auth h1 span{color:#FF8C00}
 #auth p{opacity:.8;text-align:center;margin:10px 0 18px;font-size:14px}
 .tabs{display:flex;background:#2A0A4A;border-radius:30px;padding:4px;width:100%;max-width:360px}
 .tabs button{flex:1;border:0;padding:11px;border-radius:25px;background:transparent;color:white;font-weight:bold;cursor:pointer}
 .tabs button.active{background:#FF8C00;color:black}
 .card{background:#2A0A4A;width:100%;max-width:360px;border-radius:18px;padding:18px;margin-top:16px}
-.card h3{margin-bottom:12px}
-.card input{width:100%;padding:13px;border-radius:10px;border:0;background:#18012B;color:white;margin-bottom:10px;outline:none}
-.card input::placeholder{color:#aaa}
-.btn{width:100%;padding:14px;border:0;border-radius:30px;background:#FF8C00;font-weight:bold;font-size:16px;cursor:pointer;margin-top:4px}
-.link{text-align:center;margin-top:12px;font-size:13px;opacity:.8}
-#app{display:none;min-height:100vh;padding:16px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.top b{font-size:20px}
-.top b span{color:#FF8C00}
-.post{background:#2A0A4A;border-radius:16px;padding:14px;margin-bottom:14px}
+.card input,.card textarea,.card select{width:100%;padding:13px;border-radius:10px;border:0;background:#18012B;color:white;margin-bottom:10px;outline:none}
+.btn{width:100%;padding:14px;border:0;border-radius:30px;background:#FF8C00;font-weight:bold;font-size:16px;cursor:pointer}
+.small{text-align:center;margin-top:10px;font-size:13px;opacity:.8}
+/* APP */
+#app,#profileSetup,#discover{display:none;max-width:420px;margin:0 auto;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 2px 14px}
+.top b{font-size:22px}.top b span{color:#FF8C00}
+.stories{display:flex;gap:14px;overflow:auto;padding:6px 2px 14px}
+.story{text-align:center;font-size:11px;min-width:62px}
+.story .c{width:58px;height:58px;border-radius:50%;border:3px solid #FF8C00;display:flex;align-items:center;justify-content:center;font-size:24px;background:#2A0A4A}
+.post{background:#2A0A4A;border-radius:16px;padding:12px;margin-bottom:14px}
 .post .head{display:flex;gap:10px;align-items:center;margin-bottom:10px}
-.avatar{width:42px;height:42px;border-radius:50%;background:#FF8C00;display:flex;align-items:center;justify-content:center;font-weight:bold;color:black}
-.post img{width:100%;border-radius:12px;margin-top:10px}
-.actions{display:flex;gap:18px;margin-top:10px;opacity:.9}
-.logout{background:transparent;border:1px solid #FF8C00;color:#FF8C00;padding:7px 12px;border-radius:20px;cursor:pointer}
+.avatar{width:42px;height:42px;border-radius:50%;background:#FF8C00;display:flex;align-items:center;justify-content:center;font-weight:bold;color:black;font-size:18px}
+.post .photo{border-radius:12px;overflow:hidden;margin:8px 0;background:#FF8C00}
+.post .photo div{height:210px;display:flex;align-items:center;justify-content:center;font-size:70px}
+.actions{display:flex;gap:16px;margin-top:8px;font-size:14px}
+.actions span{cursor:pointer}
+.comment{background:#18012B;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px}
+.create{background:#2A0A4A;border-radius:16px;padding:12px;margin-bottom:14px}
+.create textarea{width:100%;background:#18012B;border:0;border-radius:10px;color:white;padding:10px;outline:none;resize:none}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#12001F;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #333;max-width:420px;margin:0 auto}
+.nav span{font-size:22px;cursor:pointer}
+.nav .on{color:#FF8C00}
+.profileHead{text-align:center;padding:10px}
+.profileHead .big{width:90px;height:90px;border-radius:50%;background:#FF8C00;color:black;font-size:40px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.stats{display:flex;justify-content:space-around;margin:14px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.grid div{height:110px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:36px;background:#2A0A4A}
 </style>
 </head>
 <body>
 
-<!-- CONNEXION / INSCRIPTION -->
+<!-- 1. AUTH -->
 <div id="auth">
   <img src="logo.jpg">
   <h1>Bienvenue sur<br><span>AfroLove</span></h1>
   <p>L'amour commence ici, en Afrique et partout dans le monde.</p>
-
   <div class="tabs">
     <button id="tabLogin" class="active" onclick="switchTab('login')">Connexion</button>
     <button id="tabReg" onclick="switchTab('reg')">Inscription</button>
   </div>
-
-  <!-- CONNEXION -->
   <div id="formLogin" class="card">
     <h3>Se connecter</h3>
     <input id="loginEmail" type="email" placeholder="Email">
     <input id="loginPass" type="password" placeholder="Mot de passe">
     <button class="btn" onclick="doLogin()">Se connecter</button>
-    <div class="link">Pas encore de compte ? Clique sur Inscription en haut</div>
+    <div class="small">Pas de compte ? Clique Inscription</div>
   </div>
-
-  <!-- INSCRIPTION -->
   <div id="formReg" class="card" style="display:none">
     <h3>Créer un compte</h3>
-    <input id="regName" type="text" placeholder="Ton nom complet">
+    <input id="regName" placeholder="Ton nom complet">
     <input id="regEmail" type="email" placeholder="Email">
     <input id="regPass" type="password" placeholder="Mot de passe">
     <button class="btn" onclick="doRegister()">Créer un nouveau compte</button>
-    <div class="link">Ton compte sera gardé dans ton téléphone</div>
+    <div class="small">Ton compte sera gardé dans ton téléphone</div>
   </div>
 </div>
 
-<!-- APP - CACHÉE TANT QUE PAS CONNECTÉ -->
+<!-- 2. COMPLETER PROFIL - COMME INSTAGRAM -->
+<div id="profileSetup">
+  <h2 style="text-align:center;margin:10px 0">Complète ton profil ✨</h2>
+  <p style="text-align:center;opacity:.8;font-size:14px;margin-bottom:16px">Pour que les gens te découvrent, comme sur Instagram</p>
+  <div class="card" style="max-width:100%">
+    <div style="text-align:center;font-size:60px;margin-bottom:10px">📸</div>
+    <select id="myEmoji"><option value="😊">😊 Mon style : Joyeux</option><option value="😎">😎 Cool</option><option value="🥰">🥰 Romantique</option><option value="😇">😇 Sérieux</option><option value="🔥">🔥 Ambitieux</option></select>
+    <input id="myAge" type="number" placeholder="Ton âge, ex : 24">
+    <input id="myCity" placeholder="Ta ville, ex : Bukavu">
+    <textarea id="myBio" rows="3" placeholder="Ta bio : Qui es-tu ? Ce que tu cherches..."></textarea>
+    <input id="myLove" placeholder="Ce que tu cherches : Amitié, Amour sérieux...">
+    <button class="btn" onclick="saveProfile()">Continuer → Découvrir des gens</button>
+  </div>
+</div>
+
+<!-- 3. DECOUVRIR -->
+<div id="discover">
+  <h2 style="margin:10px 0">Découvre des gens près de toi 💕</h2>
+  <p style="opacity:.8;font-size:14px;margin-bottom:14px">Suis 2-3 personnes pour remplir ton fil</p>
+  <div class="post"><div class="head"><div class="avatar">A</div><div><b>Amina • 24 ans</b><br><small>Bukavu • Musique, Lac Kivu</small></div></div><button class="btn" onclick="follow(this)">+ Suivre</button></div>
+  <div class="post"><div class="head"><div class="avatar" style="background:#FFD700">S</div><div><b>Sarah • 22 ans</b><br><small>Goma • Café, Voyage</small></div></div><button class="btn" onclick="follow(this)">+ Suivre</button></div>
+  <div class="post"><div class="head"><div class="avatar" style="background:#fff">K</div><div><b>Kevin • 26 ans</b><br><small>Kinshasa • Foot, Business</small></div></div><button class="btn" onclick="follow(this)">+ Suivre</button></div>
+  <button class="btn" onclick="enterApp()">Entrer dans AfroLove ❤️</button>
+</div>
+
+<!-- 4. APP STYLE INSTAGRAM -->
 <div id="app">
-  <div class="top">
-    <b>Afro<span>Love</span> ❤️</b>
-    <div><span id="userName"></span> <button class="logout" onclick="doLogout()">Quitter</button></div>
+  <div class="top"><b>Afro<span>Love</span> ❤️</b><span>💬 &nbsp; 🔔</span></div>
+  <div class="stories">
+    <div class="story"><div class="c" id="myStory">😊</div>Toi</div>
+    <div class="story"><div class="c">🌸</div>Amina</div>
+    <div class="story"><div class="c">☕</div>Sarah</div>
+    <div class="story"><div class="c">⚽</div>Kevin</div>
+    <div class="story"><div class="c">🎵</div>Grace</div>
+    <div class="story"><div class="c">✈️</div>David</div>
   </div>
 
-  <div class="post">
-    <div class="head"><div class="avatar">A</div><div><b>Amina</b><br><small>Bukavu • 24 ans</small></div></div>
-    <p>Salut ! Nouvelle ici, j'aime la musique et les balades au bord du lac Kivu 💕</p>
+  <div class="create">
+    <textarea id="newPost" rows="2" placeholder="Quoi de neuf, partage avec AfroLove..."></textarea>
+    <button class="btn" style="margin-top:8px" onclick="publish()">Publier ❤️</button>
   </div>
 
-  <div class="post">
-    <div class="head"><div class="avatar" style="background:#FFD700">S</div><div><b>Sarah</b><br><small>Goma • 22 ans</small></div></div>
-    <p>Qui est à Bukavu ce week-end ? On se retrouve pour un café ? ☕</p>
+  <div id="feed"></div>
+
+  <!-- PROFIL -->
+  <div id="myProfile" style="display:none">
+    <div class="profileHead">
+      <div class="big" id="myBigEmoji">😊</div>
+      <h2 id="profileName">Calvin Bamu</h2>
+      <p id="profileBio" style="opacity:.8;font-size:14px;margin-top:6px"></p>
+      <p id="profileCity" style="font-size:13px;margin-top:4px"></p>
+    </div>
+    <div class="stats"><div><b id="countPost">3</b><br><small>Publications</small></div><div><b id="countFollow">0</b><br><small>Suivis</small></div><div><b>12</b><br><small>Abonnés</small></div></div>
+    <button class="btn" onclick="editProfile()">Modifier mon profil</button>
+    <h3 style="margin:16px 0 10px">Mes photos</h3>
+    <div class="grid"><div>🌅</div><div>🎵</div><div>💕</div><div>☕</div><div>🌍</div><div>📸</div></div>
   </div>
 
-  <div class="post">
-    <div class="head"><div class="avatar" style="background:#fff">K</div><div><b>Kevin</b><br><small>Kinshasa • 26 ans</small></div></div>
-    <p>AfroLove c'est vraiment le meilleur endroit pour rencontrer quelqu'un de sérieux.</p>
-    <div class="actions">❤️ J'aime &nbsp; 💬 Commenter &nbsp; ↗️ Partager</div>
+  <div class="nav">
+    <span class="on" onclick="showTab('feed',this)">🏠</span>
+    <span onclick="showTab('search',this)">🔍</span>
+    <span onclick="showTab('create',this)">➕</span>
+    <span onclick="showTab('messages',this)">💬</span>
+    <span onclick="showTab('profile',this)">👤</span>
   </div>
 </div>
 
 <script>
+let currentUser=null;
+let myPosts=[
+ {name:"Amina",city:"Bukavu • 24 ans",emoji:"🌸",text:"Salut ! Nouvelle ici, j'aime la musique et les balades au bord du lac Kivu 💕",likes:24,comments:["Sarah : Bienvenue 😍","Kevin : Belle photo !"]},
+ {name:"Sarah",city:"Goma • 22 ans",emoji:"☕",text:"Qui est à Bukavu ce week-end ? On se retrouve pour un café ? ☕",likes:18,comments:["Amina : Moi je suis là !"]},
+ {name:"Kevin",city:"Kinshasa • 26 ans",emoji:"⚽",text:"AfroLove c'est vraiment le meilleur endroit pour rencontrer quelqu'un de sérieux.",likes:31,comments:[]},
+ {name:"Grace",city:"Bukavu • 23 ans",emoji:"🎵",text:"Nouvelle chanson congolaise que j'écoute en boucle 🎶 Qui connaît ?",likes:42,comments:["David : Envoie-moi le titre !"]},
+ {name:"David",city:"Lubumbashi • 27 ans",emoji:"✈️",text:"Je cherche quelqu'un de sérieux, qui aime voyager et construire ensemble.",likes:15,comments:[]}
+];
 function switchTab(t){
-  document.getElementById('formLogin').style.display = t==='login' ? 'block' : 'none';
-  document.getElementById('formReg').style.display = t==='reg' ? 'block' : 'none';
-  document.getElementById('tabLogin').classList.toggle('active', t==='login');
-  document.getElementById('tabReg').classList.toggle('active', t==='reg');
+  document.getElementById('formLogin').style.display=t==='login'?'block':'none';
+  document.getElementById('formReg').style.display=t==='reg'?'block':'none';
+  document.getElementById('tabLogin').classList.toggle('active',t==='login');
+  document.getElementById('tabReg').classList.toggle('active',t==='reg');
 }
-function getUsers(){ return JSON.parse(localStorage.getItem('afrolove_users') || '[]'); }
-function saveUsers(u){ localStorage.setItem('afrolove_users', JSON.stringify(u)); }
-
+function getUsers(){return JSON.parse(localStorage.getItem('afrolove_users')||'[]')}
+function saveUsers(u){localStorage.setItem('afrolove_users',JSON.stringify(u))}
 function doRegister(){
-  let name = document.getElementById('regName').value.trim();
-  let email = document.getElementById('regEmail').value.trim().toLowerCase();
-  let pass = document.getElementById('regPass').value;
-  if(!name || !email || !pass) return alert("Remplis tout : nom, email, mot de passe");
-  let users = getUsers();
-  if(users.find(u => u.email === email)) return alert("Ce compte existe déjà, connecte-toi");
-  users.push({name, email, pass});
-  saveUsers(users);
-  localStorage.setItem('afrolove_session', email);
-  alert("Compte créé, bienvenue " + name);
-  showApp(name);
+  let name=document.getElementById('regName').value.trim();
+  let email=document.getElementById('regEmail').value.trim().toLowerCase();
+  let pass=document.getElementById('regPass').value;
+  if(!name||!email||!pass) return alert("Remplis tout");
+  let users=getUsers();
+  if(users.find(u=>u.email===email)) return alert("Compte déjà là, connecte-toi");
+  let u={name,email,pass,profile:null};
+  users.push(u); saveUsers(users);
+  localStorage.setItem('afrolove_session',email);
+  currentUser=u;
+  document.getElementById('auth').style.display='none';
+  document.getElementById('profileSetup').style.display='block';
 }
 function doLogin(){
-  let email = document.getElementById('loginEmail').value.trim().toLowerCase();
-  let pass = document.getElementById('loginPass').value;
-  let user = getUsers().find(u => u.email === email && u.pass === pass);
-  if(!user) return alert("Compte introuvable ou mot de passe faux. Inscris-toi d'abord.");
-  localStorage.setItem('afrolove_session', email);
-  showApp(user.name);
+  let email=document.getElementById('loginEmail').value.trim().toLowerCase();
+  let pass=document.getElementById('loginPass').value;
+  let user=getUsers().find(u=>u.email===email&&u.pass===pass);
+  if(!user) return alert("Compte introuvable. Inscris-toi d'abord.");
+  localStorage.setItem('afrolove_session',email); currentUser=user;
+  if(!user.profile){ document.getElementById('auth').style.display='none'; document.getElementById('profileSetup').style.display='block'; }
+  else { enterApp(); }
 }
-function showApp(name){
-  document.getElementById('auth').style.display = 'none';
-  document.getElementById('app').style.display = 'block';
-  document.getElementById('userName').innerText = "Bonjour, " + name;
+function saveProfile(){
+  let age=document.getElementById('myAge').value;
+  let city=document.getElementById('myCity').value;
+  let bio=document.getElementById('myBio').value;
+  let emoji=document.getElementById('myEmoji').value;
+  if(!age||!city) return alert("Mets ton âge et ta ville");
+  currentUser.profile={age,city,bio,emoji};
+  let users=getUsers(); let i=users.findIndex(u=>u.email===currentUser.email); users[i]=currentUser; saveUsers(users);
+  document.getElementById('profileSetup').style.display='none';
+  document.getElementById('discover').style.display='block';
 }
+function follow(btn){ btn.innerText="✓ Suivi"; btn.style.background="#2A0A4A"; btn.style.color="white"; let c=document.getElementById('countFollow'); if(c) c.innerText=parseInt(c.innerText)+1; }
+function enterApp(){
+  document.getElementById('auth').style.display='none';
+  document.getElementById('profileSetup').style.display='none';
+  document.getElementById('discover').style.display='none';
+  document.getElementById('app').style.display='block';
+  if(currentUser){
+    document.getElementById('profileName').innerText=currentUser.name;
+    if(currentUser.profile){
+      document.getElementById('profileBio').innerText=currentUser.profile.bio||"";
+      document.getElementById('profileCity').innerText=currentUser.profile.city+" • "+currentUser.profile.age+" ans";
+      document.getElementById('myBigEmoji').innerText=currentUser.profile.emoji;
+      document.getElementById('myStory').innerText=currentUser.profile.emoji;
+    }
+  }
+  renderFeed();
+}
+function renderFeed(){
+  let html="";
+  myPosts.forEach((p,idx)=>{
+    html+=`<div class="post"><div class="head"><div class="avatar">${p.name[0]}</div><div><b>${p.name}</b><br><small>${p.city}</small></div></div><p>${p.text}</p><div class="photo"><div>${p.emoji}</div></div><div class="actions"><span onclick="like(${idx},this)">❤️ ${p.likes}</span><span onclick="comment(${idx})">💬 Commenter</span><span>↗️ Partager</span></div><div id="c${idx}">${p.comments.map(c=>`<div class="comment">${c}</div>`).join('')}</div></div>`;
+  });
+  document.getElementById('feed').innerHTML=html;
+}
+function like(idx,el){ myPosts[idx].likes++; el.innerText="❤️ "+myPosts[idx].likes; }
+function comment(idx){ let t=prompt("Ton commentaire :"); if(t){ myPosts[idx].comments.push((currentUser?currentUser.name:"Moi")+" : "+t); renderFeed(); } }
+function publish(){ let t=document.getElementById('newPost').value.trim(); if(!t) return; myPosts.unshift({name:currentUser?currentUser.name:"Moi",city:(currentUser&&currentUser.profile?currentUser.profile.city:"Bukavu"),emoji:"💕",text:t,likes:0,comments:[]}); document.getElementById('newPost').value=""; renderFeed(); alert("Publié ❤️"); }
+function showTab(tab,el){
+  document.querySelectorAll('.nav span').forEach(s=>s.classList.remove('on')); el.classList.add('on');
+  if(tab==='profile'){ document.getElementById('feed').style.display='none'; document.getElementById('myProfile').style.display='block'; }
+  else if(tab==='search'){ alert("Recherche : Amina, Sarah, Kevin, Grace, David sont près de toi à Bukavu, Goma, Kinshasa"); }
+  else if(tab==='create'){ document.getElementById('newPost').focus(); window.scrollTo(0,0); }
+  else if(tab==='messages'){ alert("Messages : Amina t'a envoyé : Salut, ça va ? 💕"); }
+  else { document.getElementById('feed').style.display='block'; document.getElementById('myProfile').style.display='none'; }
+}
+function editProfile(){ document.getElementById('app').style.display='none'; document.getElementById('profileSetup').style.display='block'; }
 function doLogout(){ localStorage.removeItem('afrolove_session'); location.reload(); }
-
-window.onload = function(){
-  let session = localStorage.getItem('afrolove_session');
-  let user = getUsers().find(u => u.email === session);
-  if(user) showApp(user.name);
+window.onload=function(){
+  let s=localStorage.getItem('afrolove_session');
+  let u=getUsers().find(x=>x.email===s);
+  if(u){ currentUser=u; if(!u.profile){ document.getElementById('auth').style.display='none'; document.getElementById('profileSetup').style.display='block'; } else enterApp(); }
 }
 </script>
 </body>
