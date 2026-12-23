@@ -142,5 +142,101 @@ function swipe(type){
 function doLogout(){ localStorage.removeItem('afrolove_session'); location.reload(); }
 window.onload=function(){ let s=localStorage.getItem('afrolove_session'); let u=getUsers().find(x=>x.email===s); if(u){ currentUser=u; if(!u.profile) startOnboarding(); else enterApp(); } }
 </script>
+<!-- INSCRIPTION PRO AFROLOVE : coller tout ce bloc juste avant </body> -->
+<style>
+#fR fieldset{border:0}#fR legend{font-size:20px;font-weight:bold;margin-bottom:14px}
+#fR input:not([type=checkbox]),#fR select{width:100%;padding:14px;border-radius:12px;border:1px solid #4a2a6a;background:#18012B;color:white;margin-bottom:10px;font-size:16px}
+#fR label{display:block;font-size:14px;margin:4px 0 8px}
+#regMsg{color:#ffb4b4;text-align:center;min-height:20px;margin:6px 0}
+#regBack{margin-top:8px}
+</style>
+<script>
+(function(){
+const box=document.getElementById('fR');
+box.innerHTML=`<form id="regForm" novalidate>
+<div class="progress"><div id="regBar"></div></div>
+<fieldset><legend>Qui es-tu ?</legend>
+ <input name="name" placeholder="Ton prénom" maxlength="30" autocomplete="given-name" required>
+ <label>Date de naissance<input name="birth" type="date" required></label></fieldset>
+<fieldset><legend>Tes préférences</legend>
+ <select name="gender" required><option value="">Je suis…</option><option>Homme</option><option>Femme</option></select>
+ <select name="want" required><option value="">Je veux voir…</option><option>Des femmes</option><option>Des hommes</option><option>Tout le monde</option></select>
+ <select name="looking"><option>Amour sérieux</option><option>Amitié</option><option>Discuter</option></select></fieldset>
+<fieldset><legend>Ton email</legend>
+ <input name="email" type="email" placeholder="Email" autocomplete="email" required></fieldset>
+<fieldset><legend>Sécurise ton compte</legend>
+ <input name="pass" type="password" placeholder="Mot de passe (8 caractères min.)" minlength="8" autocomplete="new-password" required>
+ <input name="pass2" type="password" placeholder="Confirme le mot de passe" autocomplete="new-password" required>
+ <label><input type="checkbox" id="showPass"> Afficher le mot de passe</label>
+ <label><input type="checkbox" name="terms" required> J'ai 18 ans ou plus et j'accepte les conditions d'utilisation et la politique de confidentialité</label></fieldset>
+<div id="regMsg" role="alert"></div>
+<button class="btn" id="regNext">Continuer</button>
+<button type="button" class="btn btn2" id="regBack">Retour</button>
+</form>`;
+
+const form=document.getElementById('regForm'), sets=form.querySelectorAll('fieldset'), msg=document.getElementById('regMsg');
+const el=form.elements;
+let n=0, busy=false;
+function show(){
+ sets.forEach((s,i)=>s.hidden=i!==n);
+ document.getElementById('regBar').style.width=(n+1)*25+'%';
+ document.getElementById('regNext').textContent=n===3?'Créer mon compte ❤️':'Continuer';
+ document.getElementById('regBack').hidden=n===0;
+ msg.textContent='';
+}
+function age(d){
+ const b=new Date(d), t=new Date();
+ let a=t.getFullYear()-b.getFullYear();
+ if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate())) a--;
+ return a;
+}
+async function hash(pass,salt){
+ const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+pass));
+ return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,'0')).join('');
+}
+const clean=e=>e.trim().toLowerCase();
+const taken=()=>getUsers().some(u=>u.email===clean(el.email.value));
+
+document.getElementById('showPass').onchange=e=>el.pass.type=el.pass2.type=e.target.checked?'text':'password';
+document.getElementById('regBack').onclick=()=>{n--;show()};
+
+form.onsubmit=async e=>{
+ e.preventDefault();
+ if(busy) return;
+ const bad=[...sets[n].querySelectorAll('input,select')].find(i=>!i.checkValidity());
+ if(bad){ bad.focus(); return msg.textContent='Vérifie les champs de cette étape.'; }
+ if(n===0){
+  if(!el.name.value.trim()) return msg.textContent='Écris ton prénom.';
+  const a=age(el.birth.value);
+  if(a<18) return msg.textContent='AfroLove est réservé aux 18 ans et plus.';
+  if(a>100) return msg.textContent='Vérifie ta date de naissance.';
+ }
+ if(n===2&&taken()) return msg.textContent='Cet email a déjà un compte. Connecte-toi.';
+ if(n<3){ n++; return show(); }
+ if(el.pass.value!==el.pass2.value) return msg.textContent='Les mots de passe sont différents.';
+ busy=true;
+ try{
+  const salt=crypto.randomUUID(), users=getUsers();
+  currentUser={name:el.name.value.trim(),email:clean(el.email.value),salt,hash:await hash(el.pass.value,salt),
+   profile:{photo:'😊',birth:el.birth.value,age:age(el.birth.value),gender:el.gender.value,want:el.want.value,looking:el.looking.value}};
+  users.push(currentUser); saveUsers(users);
+  localStorage.setItem('afrolove_session',currentUser.email);
+  form.reset(); n=0; show(); enterApp();
+ }catch(x){ msg.textContent="Inscription impossible. Ouvre le site en HTTPS."; }
+ busy=false;
+};
+
+// La connexion doit lire les mots de passe hachés (les anciens comptes marchent encore)
+window.doLogin=async function(){
+ const email=clean(document.getElementById('loginEmail').value), pass=document.getElementById('loginPass').value;
+ const u=getUsers().find(x=>x.email===email);
+ const ok=u&&(u.hash?await hash(pass,u.salt)===u.hash:u.pass===pass);
+ if(!ok) return alert('Email ou mot de passe incorrect.');
+ currentUser=u; localStorage.setItem('afrolove_session',email);
+ u.profile?enterApp():startOnboarding();
+};
+show();
+})();
+</script>
 </body>
 </html>
