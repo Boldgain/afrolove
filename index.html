@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <script>addEventListener('error',e=>alert(e.message?e.message+' | '+e.filename.split('/').pop()+' ligne '+e.lineno:'Fichier introuvable : '+(e.target.src||e.target.href)),true)</script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AFROLOVE - Le Cœur de l'Afrique</title>
 <style>
@@ -25,130 +24,96 @@ input,select{width:100%;padding:13px;margin:6px 0;border:1.5px solid #ddd;border
 .swipeimg{width:100%;height:360px;object-fit:cover;border-radius:16px}
 .actions{display:flex;justify-content:center;gap:16px;padding:12px}.a-btn{width:58px;height:58px;border-radius:50%;border:none;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.15);font-size:24px}.a-btn.like{width:72px;height:72px;background:#FE3C72;color:#fff;font-size:30px}
 .tabs{display:flex;gap:8px;margin:10px}.tab{flex:1;padding:11px;text-align:center;border-radius:999px;background:#E4E6EB;font-weight:700;cursor:pointer}.tab.on{background:#2D0A4E;color:#fff}
+.muted{font-size:13px;color:#777;margin-top:6px}
 </style>
 </head>
 <body>
 
-<!-- ============ PAGE CONNEXION / INSCRIPTION COMME FACEBOOK ============ -->
 <div id="auth">
-  <div style="background:#2D0A4E;color:#fff;padding:28px 18px;text-align:center">
-    <div style="font-size:38px;font-weight:900">🧡 Afro<span style="color:#F5B301">love</span></div>
-    <p style="margin-top:8px;opacity:.9">Le cœur de l'Afrique bat ici.<br>Rencontre. Discute. Aime. Construis.</p>
-    <div style="display:flex;gap:8px;justify-content:center;margin-top:16px"><span style="background:#ffffff22;padding:6px 12px;border-radius:999px;font-size:12px">🔥 12 480 célibataires</span><span style="background:#ffffff22;padding:6px 12px;border-radius:999px;font-size:12px">📍 Bukavu • Goma • Kinshasa</span></div>
-  </div>
-
+  <div style="color:#2D0A4E;padding:28px 18px;text-align:center;font-size:34px;font-weight:900">🧡 Afrolove</div>
   <div class="card">
     <div class="tabs"><div class="tab on" id="tabCo" onclick="showTab('co')">Se connecter</div><div class="tab" id="tabIn" onclick="showTab('in')">S'inscrire</div></div>
 
-    <!-- CONNEXION -->
     <div id="boxCo">
-      <input id="loginWa" placeholder="Numéro WhatsApp / Email">
+      <input id="loginWa" type="email" placeholder="Adresse e-mail">
       <input type="password" placeholder="Mot de passe">
-      <button class="btn btn-purple" style="width:100%" onclick="entrer()">Se connecter →</button>
+      <button class="btn btn-purple" style="width:100%" onclick="entrer()">Se connecter</button>
       <p style="text-align:center;margin-top:10px;color:#1877F2;font-size:13px">Mot de passe oublié ?</p>
     </div>
 
-    <!-- INSCRIPTION + QUESTIONNAIRE -->
     <div id="boxIn" class="hidden">
       <b>1. Ton profil</b>
-      <input id="prenom" placeholder="Prénom *">
-      <input id="age" type="number" placeholder="Âge *">
+      <input id="prenom" placeholder="Prénom *" maxlength="30">
+      <input id="age" type="number" min="18" placeholder="Âge *">
       <select id="ville"><option>Bukavu</option><option>Goma</option><option>Kinshasa</option><option>Lubumbashi</option><option>Kisangani</option><option>Autre</option></select>
-      <input id="wa" placeholder="WhatsApp : +243 ... *">
       <input type="password" placeholder="Crée un mot de passe *">
       <br><b>2. Questionnaire Smart Match</b>
-      <p style="font-size:13px;margin:6px 0">Tu cherches quoi ?</p>
-      <span class="chip" onclick="sel(this)">💍 Mariage</span><span class="chip on" onclick="sel(this)">❤️ Relation sérieuse</span><span class="chip" onclick="sel(this)">🤝 Amitié</span><span class="chip" onclick="sel(this)">💬 Discuter</span>
-      <p style="font-size:13px;margin:8px 0 4px">Ta façon de communiquer ?</p>
-      <span class="chip" onclick="sel(this)">Messages chaque jour</span><span class="chip on" onclick="sel(this)">Se voir en vrai</span><span class="chip" onclick="sel(this)">Appels</span>
-      <p style="font-size:13px;margin:8px 0 4px">Ta valeur la plus importante ?</p>
-      <span class="chip on" onclick="sel(this)">🙏 La foi</span><span class="chip" onclick="sel(this)">👨‍👩‍👧 La famille</span><span class="chip" onclick="sel(this)">🚀 La réussite</span>
-      <p style="font-size:13px;margin:8px 0 4px">Centres d'intérêt</p>
-      <span class="chip" onclick="sel(this)">🎵 Musique</span><span class="chip on" onclick="sel(this)">🏋️ Sport</span><span class="chip" onclick="sel(this)">✈️ Voyage</span><span class="chip" onclick="sel(this)">🍲 Cuisine</span><span class="chip on" onclick="sel(this)">🎬 Cinéma</span><span class="chip" onclick="sel(this)">💼 Business</span>
-      <label style="font-size:12px;display:block;margin-top:10px"><input type="checkbox" checked style="width:auto"> J'ai 18 ans ou + et j'accepte les règles AFROLOVE.</label>
-      <button class="btn btn-orange" style="width:100%;margin-top:12px" onclick="inscrire()">Créer mon compte GRATUIT →</button>
-      <p style="text-align:center;font-size:11px;color:#888;margin-top:8px">Gratuit • Sans carte • 2 min • Bientôt en APK sur Play Store</p>
+      <p class="muted">Tu cherches quoi ?</p>
+      <span class="chip" onclick="sel(this)">💍 Mariage</span><span class="chip" onclick="sel(this)">❤️ Relation sérieuse</span><span class="chip" onclick="sel(this)">🤝 Amitié</span><span class="chip" onclick="sel(this)">💬 Discuter</span>
+      <p class="muted">Ta façon de communiquer ?</p>
+      <span class="chip" onclick="sel(this)">Messages chaque jour</span><span class="chip" onclick="sel(this)">Se voir en vrai</span><span class="chip" onclick="sel(this)">Appels</span>
+      <p class="muted">Ta valeur la plus importante ?</p>
+      <span class="chip" onclick="sel(this)">🙏 La foi</span><span class="chip" onclick="sel(this)">👨‍👩‍👧 La famille</span><span class="chip" onclick="sel(this)">🚀 La réussite</span>
+      <p class="muted">Centres d'intérêt</p>
+      <span class="chip" onclick="sel(this)">🎵 Musique</span><span class="chip" onclick="sel(this)">🏋️ Sport</span><span class="chip" onclick="sel(this)">✈️ Voyage</span><span class="chip" onclick="sel(this)">🍲 Cuisine</span><span class="chip" onclick="sel(this)">🎬 Cinéma</span><span class="chip" onclick="sel(this)">💼 Business</span>
+      <label style="font-size:13px;display:block;margin-top:10px"><input type="checkbox" style="width:auto"> J'ai 18 ans ou + et j'accepte les règles AFROLOVE.</label>
+      <button class="btn btn-orange" style="width:100%;margin-top:12px" onclick="inscrire()">Créer mon compte GRATUIT</button>
     </div>
   </div>
-  <p style="text-align:center;font-size:12px;color:#888;padding:0 20px">Comme Facebook, Instagram et X, mais 100% Africain et 100% pour les relations sérieuses.</p>
+  <p class="muted" style="text-align:center">Pour les relations sérieuses.</p>
 </div>
 
-<!-- ============ APP APRES INSCRIPTION ============ -->
 <div id="app" class="hidden">
-  <div class="topbar"><div class="logo">🧡 Afro<span>love</span></div><div>🔍 &nbsp; 🔔 &nbsp; 💬</div></div>
+  <div class="topbar"><div class="logo">🧡 Afro<span>love</span></div><div></div></div>
 
-  <!-- ACCUEIL STYLE FACEBOOK / INSTA -->
   <div id="pageHome">
-    <div class="card" style="display:flex;gap:10px;align-items:center"><img id="myAvatar" src="https://i.pravatar.cc/100?img=12" style="width:44px;height:44px;border-radius:50%"><input placeholder="Quoi de neuf, mon ami ? Partage..." onclick="alert('Bientôt : Publie ta photo !')"><span style="font-size:22px">📷</span></div>
-    <div class="storyrow">
-      <div class="story"><img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=200"><br>Amina<br>❤️ 94%</div>
-      <div class="story"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200"><br>Sarah<br>🔥 En ligne</div>
-      <div class="story"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200"><br>David<br>⭐ Nouveau</div>
-      <div class="story"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200"><br>Grace<br>💬</div>
-      <div class="story"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200"><br>Jean<br>📍 Bukavu</div>
-    </div>
-    <div class="card"><b>Amina • Bukavu • 94% compatible</b><p style="font-size:13px;color:#555">Aujourd'hui, j'ai décidé de croire en l'amour vrai. Et toi ? 🙏❤️</p><img class="postimg" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800"><div class="iconrow"><span onclick="like(this)">❤️ <span>128</span> J'aime</span><span>💬 34 Commentaires</span><span>↗️ Partager</span></div><button class="btn btn-pink" style="width:100%;margin-top:10px" onclick="goSwipe()">❤️ Liker son profil</button></div>
-    <div class="card"><b>David • Goma • Entrepreneur</b><p style="font-size:13px;color:#555">Je cherche une femme qui veut construire, pas juste parler. Business + Foi + Famille 💪</p><img class="postimg" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800"><div class="iconrow"><span onclick="like(this)">❤️ <span>89</span> J'aime</span><span>💬 21 Commentaires</span><span>↗️ Partager</span></div></div>
+    <div class="card" style="display:flex;gap:10px;align-items:center"><img id="myAvatar" alt="" src="https://i.pravatar.cc/100?img=12" style="width:44px;height:44px;border-radius:50%"><input placeholder="Quoi de neuf, mon ami ? Partage..." maxlength="1000"><span style="font-size:22px">📷</span></div>
+    <div class="storyrow"></div>
   </div>
 
-  <!-- DECOUVRIR STYLE TINDER -->
   <div id="pageSwipe" class="hidden">
-    <div class="card"><img class="swipeimg" id="photo" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800"><div style="padding:10px 0"><h2><span id="pname">Amina, </span><span id="page">24</span></h2><p id="pcity" style="color:#555">📍 Bukavu • À 2 km</p><p id="pbio" style="font-size:14px;margin-top:6px">Étudiante en droit. Gospel, sport, relations sérieuses.</p><p style="margin-top:8px"><b style="color:#FE3C72">❤️ <span id="compat">94</span>% Smart Match • Expliqué par IA</b></p></div>
-    <div class="actions"><button class="a-btn" onclick="nextP()">✖️</button><button class="a-btn" onclick="nextP()">⭐</button><button class="a-btn like" onclick="doMatch()">❤️</button><button class="a-btn" onclick="doMatch()">💬</button></div>
-    <div id="matchBox" class="hidden" style="text-align:center;background:#FFE4E6;padding:14px;border-radius:12px"><h2>It's a Match ! 🎉</h2><p id="matchTxt"></p><button class="btn btn-pink" style="width:100%;margin-top:10px" onclick="goWA()">💬 Discuter sur WhatsApp</button></div></div>
+    <div class="card">
+      <p class="muted">Profils d'exemple : les vrais membres arrivent bientôt.</p>
+      <img class="swipeimg" id="photo" alt="" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800">
+      <h2 id="pname">Amina, 24</h2><p id="pbio" class="muted">Étudiante en droit. Gospel, sport.</p>
+      <div class="actions"><button class="a-btn" onclick="nextP()">✖️</button><button class="a-btn like" onclick="doMatch()">❤️</button></div>
+    </div>
   </div>
 
-  <!-- MATCHS -->
   <div id="pageMatch" class="hidden">
-    <div class="card"><h2>💬 Tes Matchs</h2><p style="font-size:13px;color:#555">Personne ne voit tes Matchs, c'est privé.</p></div>
-    <div class="card" style="display:flex;gap:12px;align-items:center"><img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=200" style="width:55px;height:55px;border-radius:50%;object-fit:cover"><div style="flex:1"><b>Amina • 94%</b><br><span style="font-size:13px;color:#555">Bonjour, tu vas bien ? 😊</span></div><button class="btn btn-pink" onclick="goWA()">💬</button></div>
-    <div class="card" style="display:flex;gap:12px;align-items:center"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200" style="width:55px;height:55px;border-radius:50%;object-fit:cover"><div style="flex:1"><b>Sarah • 91%</b><br><span style="font-size:13px;color:#555">Tu es à Bukavu ?</span></div><button class="btn btn-pink" onclick="goWA()">💬</button></div>
+    <div class="card"><h2>💬 Tes Matchs</h2><p class="muted">Aucun match pour le moment.</p></div>
   </div>
 
-  <!-- PROFIL -->
   <div id="pageProfil" class="hidden">
-    <div class="card" style="text-align:center"><img id="profilAvatar" src="https://i.pravatar.cc/150?img=12" style="width:90px;height:90px;border-radius:50%"><h2 id="profilNom">Calvin</h2><p style="color:#555" id="profilVille">Bukavu • 24 ans</p><p style="margin-top:8px">❤️ 94% Smart Match • ⭐ Premium</p><button class="btn btn-orange" style="width:100%;margin-top:12px" onclick="alert('Bientôt : Passer Premium 2,99$')">⭐ Passer Premium - 2,99 $/mois</button></div>
-    <div class="card"><b>Mes infos</b><p style="font-size:14px;margin-top:6px">✔️ Profil vérifié<br>✔️ Questionnaire terminé<br>✔️ Prêt pour l'APK Android</p></div>
+    <div class="card" style="text-align:center"><img id="profilAvatar" alt="" src="https://i.pravatar.cc/150?img=12" style="width:90px;height:90px;border-radius:50%"><h2 id="profilNom"></h2><p class="muted" id="profilVille"></p><p class="muted"></p></div>
+    <div class="card"><b>Mes infos</b><p class="muted"></p></div>
   </div>
 
-  <div style="height:70px"></div>
+  <div style="height:90px"></div>
   <div class="nav"><b class="on" id="nHome" onclick="nav('Home')">🏠 Accueil</b><b id="nSwipe" onclick="nav('Swipe')">🔥 Découvrir</b><b id="nMatch" onclick="nav('Match')">💬 Matchs</b><b id="nProfil" onclick="nav('Profil')">👤 Profil</b></div>
 </div>
 
 <script>
+const $=id=>document.getElementById(id);
 function sel(el){el.classList.toggle('on')}
-function showTab(t){document.getElementById('tabCo').classList.toggle('on',t=='co');document.getElementById('tabIn').classList.toggle('on',t=='in');document.getElementById('boxCo').classList.toggle('hidden',t!='co');document.getElementById('boxIn').classList.toggle('hidden',t!='in')}
-function entrer(){let p=document.getElementById('loginWa').value||"Ami";ouvrirApp(p)}
-function inscrire(){let p=document.getElementById('prenom').value;if(!p){alert("Mets ton prénom pour t'inscrire !");return}ouvrirApp(p)}
-function ouvrirApp(nom){document.getElementById('auth').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('profilNom').innerText=nom;window.scrollTo(0,0);alert("Bienvenue "+nom+" ! 🎉 Ton compte AFROLOVE est créé.")}
-function nav(p){['Home','Swipe','Match','Profil'].forEach(x=>{document.getElementById('page'+x).classList.add('hidden');document.getElementById('n'+x).classList.remove('on')});document.getElementById('page'+p).classList.remove('hidden');document.getElementById('n'+p).classList.add('on');window.scrollTo(0,0)}
-function goSwipe(){nav('Swipe')}
-function like(el){let s=el.querySelector('span');s.innerText=parseInt(s.innerText)+1;el.style.color='#FE3C72'}
+function showTab(t){$('tabCo').classList.toggle('on',t=='co');$('tabIn').classList.toggle('on',t=='in');$('boxCo').classList.toggle('hidden',t!='co');$('boxIn').classList.toggle('hidden',t!='in')}
+/* Remplacées par comptes.js une fois chargé */
+function entrer(){alert("Chargement en cours, réessaie dans un instant.")}
+function inscrire(){entrer()}
+function nav(p){['Home','Swipe','Match','Profil'].forEach(x=>{$('page'+x).classList.add('hidden');$('n'+x).classList.remove('on')});$('page'+p).classList.remove('hidden');$('n'+p).classList.add('on');window.scrollTo(0,0)}
 const profils=[
-{name:"Amina",age:24,city:"Bukavu • À 2 km",bio:"Étudiante en droit. Gospel, sport, relations sérieuses.",photo:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800",c:94},
-{name:"Sarah",age:22,city:"Goma • À 5 km",bio:"Entrepreneuse. Je cherche un homme sérieux, ambitieux et qui craint Dieu.",photo:"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800",c:91},
-{name:"Grace",age:26,city:"Kinshasa • À 12 km",bio:"Infirmière. Famille, foi et projets. Je veux construire, pas jouer.",photo:"https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=800",c:89}
+["Amina, 24","Étudiante en droit. Gospel, sport.","photo-1531123897727-8f129e1688ce"],
+["Sarah, 22","Entrepreneuse. Ambitieuse et croyante.","photo-1494790108377-be9c29b29330"],
+["Grace, 26","Infirmière. Famille, foi et projets.","photo-1438761681033-6461ffad8d80"]
 ];let i=0;
-function nextP(){i=(i+1)%profils.length;let p=profils[i];document.getElementById('pname').innerText=p.name+", ";document.getElementById('page').innerText=p.age;document.getElementById('pcity').innerText="📍 "+p.city;document.getElementById('pbio').innerText=p.bio;document.getElementById('photo').src=p.photo;document.getElementById('compat').innerText=p.c;document.getElementById('matchBox').classList.add('hidden')}
-function doMatch(){let p=profils[i];document.getElementById('matchTxt').innerText="Toi et "+p.name+" êtes compatibles à "+p.c+"% !";document.getElementById('matchBox').classList.remove('hidden')}
-function goWA(){window.open('https://wa.me/243895514171?text=Bonjour AFROLOVE, je viens de matcher !','_blank')}
-</script><script>
-// Bloque le message de bienvenue
-const alerteOriginale = window.alert;
-window.alert = m => { if (!/^\s*Bienvenue/i.test(m)) alerteOriginale(m); };
-
-// Retire le message de démonstration
-function retirerDemo(){
-  document.querySelectorAll('body *:not(script):not(style):not(#auth):not(#app):not(.topbar)').forEach(e=>{
-    if(e.textContent.length<200 && /démonstration|mode démo/i.test(e.textContent) && !e.querySelector('input,button')) e.remove();
-  });
-}
-new MutationObserver(retirerDemo).observe(document.body,{childList:true,subtree:true});
-retirerDemo();
+function nextP(){i=(i+1)%profils.length;const [nom,bio,photo]=profils[i];$('pname').textContent=nom;$('pbio').textContent=bio;$('photo').src='https://images.unsplash.com/'+photo+'?w=800'}
+function doMatch(){alert("Ceci est un profil d'exemple.")}
 </script>
 <script src="ajouts.js"></script>
 <script type="module" src="comptes.js"></script>
-  <script type="module" src="parametres.js"></script>
+<script type="module" src="publications.js"></script>
+<script type="module" src="parametres.js"></script>
 <script src="design.js"></script>
+<script src="connexion.js"></script>
 </body>
 </html>
