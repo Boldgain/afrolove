@@ -1,3 +1,4 @@
+
 /* AfroLove : page de connexion sobre */
 (function () {
   const auth = document.getElementById('auth');
@@ -7,6 +8,7 @@
   const style = document.createElement('style');
   style.textContent = `
   #auth{max-width:420px;margin:0 auto;padding:0 18px 32px;min-height:100vh;display:flex;flex-direction:column}
+  #auth.hidden{display:none}
   #auth .card{background:transparent!important;box-shadow:none!important;margin:0;padding:0;flex:1;display:flex;flex-direction:column}
   #auth .tabs{display:none}
   #afLogo{text-align:center;padding:64px 0 44px}
