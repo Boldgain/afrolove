@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Afrolove – Accueil</title>
+<style>
+:root{--o:#ff4d1a;--v:#2e0a4e;--fond:#f0f2f5;--carte:#fff}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Roboto,Arial,sans-serif}
+body{background:var(--fond);color:#111;padding-bottom:110px}
+header{position:sticky;top:0;z-index:5;background:var(--carte);display:flex;align-items:center;justify-content:space-between;padding:14px;box-shadow:0 1px 6px #0002}
+.marque{display:flex;align-items:center;gap:8px;font-size:26px;font-weight:800;color:var(--v)}
+.marque img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.marque b{color:var(--o)}
+.icones button{background:none;border:0;font-size:21px;padding:4px}
+main{max-width:520px;margin:auto}
+.carte{background:var(--carte);border-radius:18px;margin:12px 10px;padding:14px}
+.publier{display:flex;align-items:center;gap:8px}
+.av{width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--v) center/cover;color:#fff;font-size:22px;font-weight:700}
+#texte{flex:1;min-width:0;padding:14px;border:2px solid #ddd;border-radius:12px;font-size:15px}
+.btn{background:var(--o);color:#fff;border:0;border-radius:30px;padding:13px 18px;font-weight:700}
+#camera{font-size:26px;cursor:pointer}
+.stories{display:flex;gap:16px;overflow-x:auto;padding:6px 14px}
+.story{text-align:center;font-size:13px;flex:none}
+.story .av{width:72px;height:72px;border:3px solid var(--o);margin:0 auto 5px}
+.post h3{font-size:18px}
+.post p{color:#555;margin:4px 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.photo{width:100%;aspect-ratio:1;border-radius:14px;background:linear-gradient(150deg,var(--v),var(--o)) center/cover;display:grid;place-items:center;color:#fff;font-size:80px}
+.post img{width:100%;border-radius:14px;display:block}
+.like{width:100%;margin-top:10px;background:#e8336d}
+nav{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:500px;margin:auto;background:var(--v);border-radius:26px;display:flex;padding:8px}
+nav button{flex:1;background:none;border:0;color:#e9dcf5;border-radius:20px;padding:10px 2px;font-size:13px;font-weight:700}
+nav span{display:block;font-size:22px}
+nav .actif{background:var(--o);color:#fff}
+.vide{text-align:center;padding:40px 20px}
+.galerie{position:relative}
+.defile{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px}
+.defile>*{flex:0 0 100%;scroll-snap-align:start}
+.compteur{position:absolute;top:10px;right:10px;background:#0009;color:#fff;border-radius:14px;padding:5px 10px;font-size:13px}
+.points{text-align:center;color:#bbb;letter-spacing:4px;margin-top:6px}
+.points .on{color:var(--o)}
+.ronds{display:flex;justify-content:center;align-items:flex-start;gap:28px;margin:10px 0}
+.ronds button{background:none;border:0;font-size:12px;color:#555}
+.ronds i{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 4px;border-radius:50%;background:#fff;box-shadow:0 3px 12px #0003;font-style:normal;font-size:26px;color:#888}
+.ronds .super i{background:var(--v);color:#fff}
+.ronds .aime i{width:70px;height:70px;background:var(--o);color:#fff;font-size:34px}
+.ronds .choisi i{outline:4px solid #ffb199}
+.barre{display:flex;gap:18px;border-top:1px solid #eee;padding-top:10px}
+.barre button{background:none;border:0;font-size:17px;color:#222}
+.barre .garder{margin-left:auto;filter:grayscale(1);opacity:.5}
+.barre .garder.choisi{filter:none;opacity:1}
+.infos{color:#888;font-size:13px;margin-top:8px}
+.commentaires{margin-top:8px}
+.commentaires div{margin-bottom:6px;overflow-wrap:anywhere}
+.commentaires input{width:100%;padding:11px;border:1px solid #ddd;border-radius:20px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="marque">
+    <img src="logo.png" alt="Logo Afrolove" onerror="this.replaceWith('🧡')">
+    <span><b>Afro</b>love</span>
+  </div>
+  <div class="icones">
+    <button aria-label="Rechercher">🔍</button><button aria-label="Notifications">🔔</button><button aria-label="Messages">💬</button><button aria-label="Réglages">⚙️</button>
+  </div>
+</header>
+
+<main>
+  <section id="accueil">
+    <div class="carte publier">
+      <div class="av">👤</div>
+      <input id="texte" placeholder="Quoi de neuf, mon ami ?">
+      <label id="camera" aria-label="Ajouter une photo">📷<input id="fichier" type="file" accept="image/*" hidden></label>
+      <button class="btn" id="publier">Publier</button>
+    </div>
+    <div class="stories" id="stories"></div>
+    <div id="fil"></div>
+  </section>
+  <section id="autre" class="carte vide" hidden></section>
+</main>
+
+<nav>
+  <button class="actif" data-page="accueil"><span>🏠</span>Accueil</button>
+  <button data-page="Découvrir"><span>🔥</span>Découvrir</button>
+  <button data-page="Matchs"><span>💬</span>Matchs</button>
+  <button data-page="Profil"><span>👤</span>Profil</button>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// Profils affichés
+const stories = [
+  ["Calvin","","calvin.jpg"],["Kabeya","","kabeya.jpg"]
+];
+$("stories").innerHTML = stories.map(([nom,info,img]) =>
+  `<div class="story"><div class="av" style="background-image:url('${img}'),linear-gradient(150deg,#2e0a4e,#ff4d1a)">${nom[0]}</div>${nom}${info ? '<br>'+info : ''}</div>`
+).join("");
+
+function ajouterPost(titre, texte, photos, infos){
+  const post = document.createElement("article");
+  post.className = "carte post";
+  post.innerHTML = `<h3></h3><p></p>`;
+  post.querySelector("h3").textContent = titre;
+  post.querySelector("p").textContent = texte;
+
+  if(photos.length){
+    const g = document.createElement("div");
+    g.className = "galerie";
+    g.innerHTML = `<div class="defile">${photos.map(src =>
+      `<div class="photo" style="background-image:url('${src}'),linear-gradient(150deg,#2e0a4e,#ff4d1a)"></div>`).join("")}</div>`;
+    post.append(g);
+    if(photos.length > 1){
+      g.insertAdjacentHTML("beforeend", `<span class="compteur">1/${photos.length}</span><div class="points">${photos.map((_,i)=>`<span class="${i?'':'on'}">●</span>`).join("")}</div>`);
+      const d = g.querySelector(".defile");
+      d.onscroll = () => {
+        const n = Math.round(d.scrollLeft / d.clientWidth);
+        g.querySelector(".compteur").textContent = `${n+1}/${photos.length}`;
+        g.querySelectorAll(".points span").forEach((p,i)=>p.classList.toggle("on", i===n));
+      };
+    }
+  }
+
+  post.insertAdjacentHTML("beforeend", `
+    <div class="ronds">
+      <button class="passer"><i>✕</i>Passer</button>
+      <button class="super"><i>★</i>Coup de cœur</button>
+      <button class="aime"><i>♥</i>J’aime</button>
+    </div>
+    <div class="barre">
+      <button class="com">💬 <span>0</span></button>
+      <button class="partager">↗ Partager</button>
+      <button class="garder" aria-label="Enregistrer">🔖</button>
+    </div>
+    <div class="commentaires" hidden><section></section><input placeholder="Écrire un commentaire, puis Entrée"></div>
+    <div class="infos"></div>`);
+
+  const q = c => post.querySelector(c);
+  q(".infos").textContent = infos;
+  q(".passer").onclick = () => post.remove();
+  [".super", ".aime", ".garder"].forEach(c => q(c).onclick = () => q(c).classList.toggle("choisi"));
+  q(".com").onclick = () => q(".commentaires").hidden = !q(".commentaires").hidden;
+  q("input").onkeydown = e => {
+    const v = e.target.value.trim();
+    if(e.key !== "Enter" || !v) return;
+    const l = document.createElement("div");
+    l.textContent = "Vous : " + v;
+    q("section").append(l);
+    q(".com span").textContent = q("section").children.length;
+    e.target.value = "";
+  };
+  q(".partager").onclick = () => {
+    if(navigator.share) navigator.share({title:"Afrolove", url:location.href}).catch(()=>{});
+    else q(".infos").textContent = "Le partage n’est pas disponible sur ce navigateur.";
+  };
+  $("fil").prepend(post);
+}
+ajouterPost("Kabeya", "Bienvenue sur Afrolove ❤️", ["kabeya.jpg"], "");
+ajouterPost("Calvin", "Bienvenue sur Afrolove ❤️", ["calvin.jpg"], "");
+
+let photo = null;
+$("fichier").onchange = e => {
+  const f = e.target.files[0];
+  if(f){ photo = URL.createObjectURL(f); $("texte").placeholder = "Photo ajoutée ✅"; }
+};
+$("publier").onclick = () => {
+  const t = $("texte").value.trim();
+  if(!t && !photo) return;
+  ajouterPost("Vous", t, photo ? [photo] : [], "À l’instant");
+  $("texte").value = ""; photo = null; $("fichier").value = "";
+  $("texte").placeholder = "Quoi de neuf, mon ami ?";
+};
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelector("nav .actif").classList.remove("actif");
+  b.classList.add("actif");
+  const p = b.dataset.page;
+  $("accueil").hidden = p !== "accueil";
+  $("autre").hidden = p === "accueil";
+  $("autre").textContent = p + " : bientôt disponible";
+  scrollTo(0,0);
+});
+</script>
+</body>
+</html>
