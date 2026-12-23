@@ -2,241 +2,208 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AfroLove</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#18012B;color:white}
-#auth,#step,#app{max-width:420px;margin:0 auto;padding:18px;min-height:100vh}
-#auth img{width:170px;display:block;margin:10px auto}
-#auth h1{text-align:center;font-size:30px}#auth h1 span{color:#FF8C00}
-#auth p{text-align:center;opacity:.8;margin:10px 0 18px;font-size:14px}
-.tabs{display:flex;background:#2A0A4A;border-radius:30px;padding:4px}
-.tabs button{flex:1;border:0;padding:11px;border-radius:25px;background:transparent;color:white;font-weight:bold}
-.tabs button.active{background:#FF8C00;color:black}
-.card{background:#2A0A4A;border-radius:18px;padding:18px;margin-top:16px}
-.card input{width:100%;padding:14px;border-radius:12px;border:0;background:#18012B;color:white;margin-bottom:10px;outline:none}
-.btn{width:100%;padding:15px;border:0;border-radius:30px;background:#FF8C00;font-weight:bold;font-size:16px;cursor:pointer}
-.btn2{background:#2A0A4A;color:white;border:1px solid #555}
-#step{display:none;text-align:center;padding-top:30px}
-#step h2{font-size:26px;margin-bottom:6px}#step p{opacity:.8;margin-bottom:20px}
-.progress{height:6px;background:#2A0A4A;border-radius:10px;overflow:hidden;margin-bottom:24px}
-.progress div{height:100%;background:#FF8C00;width:20%}
-.bigChoice{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.choice{background:#2A0A4A;border:2px solid transparent;border-radius:18px;padding:22px 10px;cursor:pointer}
-.choice.on{border-color:#FF8C00;background:#3A1A5A}
-.choice b{font-size:32px;display:block}
-.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.chip{background:#2A0A4A;padding:11px 16px;border-radius:30px;cursor:pointer;border:2px solid transparent}
-.chip.on{border-color:#FF8C00;background:#FF8C00;color:black;font-weight:bold}
-.photoGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.photo{height:110px;background:#2A0A4A;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:40px;cursor:pointer;border:2px solid transparent}
-.photo.on{border-color:#FF8C00}
-#app{display:none;padding-bottom:90px}
-.top{display:flex;justify-content:space-between;align-items:center;padding:6px 2px 14px}
-.top b{font-size:22px}.top b span{color:#FF8C00}
-.swipeCard{background:#2A0A4A;border-radius:22px;overflow:hidden}
-.swipeCard .pic{height:380px;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;font-size:90px;text-align:center}
-.swipeCard .info{padding:16px}
-.swipeCard .info h2{font-size:24px}.swipeCard .info p{opacity:.85;margin-top:6px;line-height:1.4}
-.swipeBtns{display:flex;justify-content:center;gap:18px;margin:18px 0}
-.swipeBtns button{width:64px;height:64px;border-radius:50%;border:0;font-size:26px;cursor:pointer}
-.pass{background:#2A0A4A;color:white}.like{background:#FF8C00}.super{background:#00D4FF}
-.match{background:#FF8C00;color:black;border-radius:16px;padding:14px;text-align:center;margin-bottom:14px;font-weight:bold;display:none}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#12001F;display:flex;justify-content:space-around;padding:14px 0;border-top:1px solid #333;max-width:420px;margin:0 auto}
-.nav span{font-size:24px;cursor:pointer}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,Arial,sans-serif}
+body{background:#18012B;color:#fff}
+main{max-width:420px;margin:auto;padding:18px 18px 100px}
+h1,h2{text-align:center;margin:10px 0;color:#FF8C00}
+p{line-height:1.45;margin:8px 0;text-align:center}
+.logo{display:block;width:140px;margin:auto}
+form,.card{background:#2A0A4A;border-radius:18px;padding:16px;margin-top:12px}
+input,select{width:100%;padding:14px;margin-bottom:10px;border-radius:12px;border:1px solid #4a2a6a;background:#18012B;color:#fff;font-size:16px}
+label{display:block;font-size:14px;margin-bottom:10px}label input[type=checkbox]{width:auto;margin-right:8px}
+button{width:100%;margin-top:8px;padding:14px;border:1px solid #4a2a6a;border-radius:30px;background:#2A0A4A;color:#fff;font-weight:700;font-size:15px}
+button.main{background:#FF8C00;color:#000;border:0}
+.err{color:#ffd0a0;min-height:20px;text-align:center;margin-top:8px}
+.photo{width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px}
+.msg{background:#3A1A5A;padding:10px 14px;border-radius:16px;margin:8px auto 0 0;width:fit-content;max-width:80%;overflow-wrap:anywhere}
+.me{background:#FF8C00;color:#000;margin:8px 0 0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:420px;margin:auto;display:flex;gap:6px;background:#12001F;padding:8px}
+nav button{margin:0;padding:10px;font-size:13px}
+[hidden]{display:none}
 </style>
 </head>
 <body>
+<main id="view"><p>Chargement…</p></main>
+<nav id="nav" hidden><button id="n1">🔥 Découvrir</button><button id="n2">💬 Matchs</button><button id="n3">⚙️ Compte</button></nav>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import * as A from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-<div id="auth">
-<img src="logo.jpg">
-<h1>Bienvenue sur<br><span>AfroLove</span></h1>
-<p>Glisse. Match. Discute. L'amour commence ici.</p>
-<div class="tabs"><button id="tL" class="active" onclick="tab('login')">Connexion</button><button id="tR" onclick="tab('reg')">Inscription</button></div>
-<div id="fL" class="card"><input id="loginEmail" type="email" placeholder="Email"><input id="loginPass" type="password" placeholder="Mot de passe"><button class="btn" onclick="doLogin()">Se connecter</button></div>
-<div id="fR" class="card" style="display:none"><input id="regName" placeholder="Ton prénom"><input id="regEmail" type="email" placeholder="Email"><input id="regPass" type="password" placeholder="Mot de passe"><button class="btn" onclick="doRegister()">Créer mon compte ❤️</button></div>
-</div>
+// ▼▼ COLLE ICI LA CONFIGURATION DE TON PROJET FIREBASE ▼▼
+const firebaseConfig={apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"};
+const CONTACT="ton-email@exemple.com";
+// ▲▲
 
-<div id="step">
-<div class="progress"><div id="bar"></div></div>
-<div id="stepContent"></div>
-<button class="btn" onclick="nextStep()">Continuer →</button>
-<button class="btn btn2" style="margin-top:10px" onclick="skipStep()">Passer pour l'instant</button>
-</div>
+const app=initializeApp(firebaseConfig), auth=A.getAuth(app), db=F.getFirestore(app);
+auth.languageCode='fr';
+const $=s=>document.querySelector(s), view=$('#view'), nav=$('#nav');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const img=p=>String(p.photo).startsWith('data:image/jpeg;base64,')?`<img class="photo" src="${esc(p.photo)}" alt="Photo de ${esc(p.name)}">`:'';
+const ref=(...p)=>F.doc(db,...p);
+const exists=async(...p)=>(await F.getDoc(ref(...p))).exists();
+let me=null, stop=null;
+function page(html,menu=false){ if(stop){stop();stop=null} nav.hidden=!menu; view.innerHTML=html+'<div class="err" id="err" role="alert"></div>'; }
+const say=t=>$('#err').textContent=t;
+const ERR={'auth/email-already-in-use':'Cet email a déjà un compte.','auth/invalid-credential':'Email ou mot de passe incorrect.','auth/weak-password':'Mot de passe trop faible.','auth/too-many-requests':'Trop d’essais. Réessaie plus tard.','auth/requires-recent-login':'Déconnecte-toi, reconnecte-toi, puis recommence.'};
+const run=fn=>async e=>{e?.preventDefault(); try{await fn(e)}catch(x){console.error(x);say(ERR[x.code]||'Action impossible. Vérifie ta connexion.')}};
 
-<div id="app">
-<div class="top"><b>Afro<span>Love</span> ❤️</b><span>🔥 &nbsp; 💬 <b>2</b></span></div>
-<div id="matchBox" class="match">🎉 IT'S A MATCH ! Amina a aussi liké ton profil. Envoie-lui un message !</div>
-<div id="cardBox"></div>
-<div class="swipeBtns">
-<button class="pass" onclick="swipe('pass')">✖️</button>
-<button class="super" onclick="swipe('super')">⭐</button>
-<button class="like" onclick="swipe('like')">❤️</button>
-</div>
-<p style="text-align:center;opacity:.7;font-size:13px" id="leftText">Encore 5 personnes près de toi à Bukavu</p>
-<div class="card" style="margin-top:20px"><b>💬 Messages récents</b><p style="margin-top:8px;font-size:14px">Amina : Salut, ça va ? 😍<br>Sarah : Tu es à Bukavu ? ☕</p><button class="btn btn2" style="margin-top:10px" onclick="alert('Chat Amina : Salut, ça va ? Réponds-lui !')">Ouvrir le chat</button></div>
-<div class="nav"><span>🔥</span><span>💬</span><span>❤️</span><span onclick="doLogout()">👤</span></div>
-</div>
+function login(signup=false){
+ page(`<img class="logo" src="logo.jpg" alt=""><h1>AfroLove</h1>
+ <form id="f"><input name="email" type="email" placeholder="Email" autocomplete="email" required>
+ <input name="pass" type="password" placeholder="Mot de passe" minlength="${signup?8:6}" required>
+ ${signup?'<input name="pass2" type="password" placeholder="Confirme le mot de passe" required><label><input type="checkbox" required>J’ai 18 ans ou plus et j’accepte les conditions et la politique de confidentialité</label>':''}
+ <button class="main">${signup?'Créer mon compte':'Se connecter'}</button></form>
+ ${signup?'':'<button id="forgot">Mot de passe oublié ?</button>'}
+ <button id="swap">${signup?'J’ai déjà un compte':'Créer un compte'}</button>
+ <button id="legal">Conditions et confidentialité</button>`);
+ $('#swap').onclick=()=>login(!signup);
+ $('#legal').onclick=()=>legal(()=>login(signup));
+ $('#f').onsubmit=run(async e=>{
+  const f=e.target.elements, email=f.email.value.trim();
+  if(!signup) return A.signInWithEmailAndPassword(auth,email,f.pass.value);
+  if(f.pass.value!==f.pass2.value) return say('Les mots de passe sont différents.');
+  const c=await A.createUserWithEmailAndPassword(auth,email,f.pass.value);
+  await A.sendEmailVerification(c.user);
+ });
+ if(!signup) $('#forgot').onclick=run(async()=>{
+  const email=$('#f').elements.email.value.trim();
+  if(!email) return say('Écris d’abord ton email.');
+  await A.sendPasswordResetEmail(auth,email); say('Si ce compte existe, un email vient d’être envoyé.');
+ });
+}
 
-<script>
-let currentUser=null, step=0, tmp={};
-let profiles=[
- {name:"Amina",age:24,city:"Bukavu • 2 km",emoji:"🌸",bio:"Musique, lac Kivu, rire. Je cherche quelqu'un de sérieux et drôle.",color:"#FF8C00"},
- {name:"Sarah",age:22,city:"Goma • 12 km",emoji:"☕",bio:"Café, voyage, photos. J'aime les gens simples et honnêtes.",color:"#FF4D6D"},
- {name:"Grace",age:23,city:"Bukavu • 4 km",emoji:"🎵",bio:"Chanteuse, je cherche un vrai partenaire pour construire.",color:"#7B2FF7"},
- {name:"Kevin",age:26,city:"Kinshasa",emoji:"⚽",bio:"Foot, business, famille. Je veux du sérieux.",color:"#00D4FF"},
- {name:"David",age:27,city:"Lubumbashi",emoji:"✈️",bio:"Voyage, ambition. Cherche quelqu'un qui rêve grand.",color:"#00C853"}
-];
-let idx=0;
-function tab(t){ document.getElementById('fL').style.display=t==='login'?'block':'none'; document.getElementById('fR').style.display=t==='reg'?'block':'none'; document.getElementById('tL').classList.toggle('active',t==='login'); document.getElementById('tR').classList.toggle('active',t==='reg'); }
-function getUsers(){return JSON.parse(localStorage.getItem('afrolove_users')||'[]')}
-function saveUsers(u){localStorage.setItem('afrolove_users',JSON.stringify(u))}
-function doRegister(){
- let name=document.getElementById('regName').value.trim(), email=document.getElementById('regEmail').value.trim().toLowerCase(), pass=document.getElementById('regPass').value;
- if(!name||!email||!pass) return alert("Mets ton prénom, email et mot de passe");
- let users=getUsers(); if(users.find(u=>u.email===email)) return alert("Compte déjà là, connecte-toi");
- currentUser={name,email,pass,profile:null}; users.push(currentUser); saveUsers(users);
- localStorage.setItem('afrolove_session',email);
- startOnboarding();
+function legal(back){
+ page(`<h2>Conditions d’utilisation</h2><div class="card"><p>Réservé aux adultes de 18 ans et plus. Un seul compte par personne, avec ta vraie photo. Harcèlement, arnaques, demandes d’argent, faux profils et contenus sexuels ou illégaux sont interdits. Un compte signalé peut être suspendu.</p></div>
+ <h2>Confidentialité</h2><div class="card"><p>Nous gardons ton email, ta date de naissance, ton profil, ta photo, tes préférences, tes likes et tes messages pour faire fonctionner le service. Ton profil est visible par les membres vérifiés. Les données sont hébergées par Google Firebase et ne sont pas vendues. Tu peux supprimer ton compte, et demander l’effacement du reste à ${esc(CONTACT)}.</p></div>
+ <button id="back">Retour</button>`);
+ $('#back').onclick=back;
 }
-function doLogin(){
- let email=document.getElementById('loginEmail').value.trim().toLowerCase(), pass=document.getElementById('loginPass').value;
- let u=getUsers().find(x=>x.email===email&&x.pass===pass);
- if(!u) return alert("Compte introuvable. Inscris-toi d'abord.");
- localStorage.setItem('afrolove_session',email); currentUser=u;
- if(!u.profile) startOnboarding(); else enterApp();
-}
-function startOnboarding(){ document.getElementById('auth').style.display='none'; document.getElementById('step').style.display='block'; step=0; tmp={}; renderStep(); }
-function renderStep(){
- document.getElementById('bar').style.width=((step+1)/5*100)+"%";
- let c=document.getElementById('stepContent');
- if(step===0) c.innerHTML=`<h2>Choisis ta photo 👤</h2><p>Comment tu veux apparaître ?</p><div class="photoGrid"><div class="photo" onclick="pick(this,'photo','😎')">😎</div><div class="photo" onclick="pick(this,'photo','😊')">😊</div><div class="photo" onclick="pick(this,'photo','🥰')">🥰</div><div class="photo" onclick="pick(this,'photo','😇')">😇</div><div class="photo" onclick="pick(this,'photo','🔥')">🔥</div><div class="photo" onclick="pick(this,'photo','🌸')">🌸</div></div>`;
- if(step===1) c.innerHTML=`<h2>Ton âge ? 🎂</h2><p>On montre ton âge sur ton profil</p><input id="ageInput" type="number" placeholder="Ex : 24" style="width:100%;padding:16px;border-radius:12px;border:0;background:#2A0A4A;color:white;font-size:18px;text-align:center">`;
- if(step===2) c.innerHTML=`<h2>Tu es ?</h2><p>Pour te montrer les bonnes personnes</p><div class="bigChoice"><div class="choice" onclick="pick(this,'gender','Homme')"><b>👨</b>Homme</div><div class="choice" onclick="pick(this,'gender','Femme')"><b>👩</b>Femme</div></div>`;
- if(step===3) c.innerHTML=`<h2>Tu cherches ? 💕</h2><div class="bigChoice"><div class="choice" onclick="pick(this,'looking','Amour sérieux')"><b>❤️</b>Amour sérieux</div><div class="choice" onclick="pick(this,'looking','Amitié')"><b>🤝</b>Amitié</div><div class="choice" onclick="pick(this,'looking','Discuter')"><b>💬</b>Discuter</div><div class="choice" onclick="pick(this,'looking','Rencontre')"><b>✨</b>Rencontre</div></div>`;
- if(step===4) c.innerHTML=`<h2>Tes passions ?</h2><p>Clique sur ce que tu aimes</p><div class="chips"><span class="chip" onclick="toggleChip(this)">🎵 Musique</span><span class="chip" onclick="toggleChip(this)">⚽ Foot</span><span class="chip" onclick="toggleChip(this)">☕ Café</span><span class="chip" onclick="toggleChip(this)">✈️ Voyage</span><span class="chip" onclick="toggleChip(this)">🍔 Cuisine</span><span class="chip" onclick="toggleChip(this)">📸 Photo</span></div>`;
-}
-function pick(el,key,val){ el.parentElement.querySelectorAll('.choice,.photo').forEach(e=>e.classList.remove('on')); el.classList.add('on'); tmp[key]=val; }
-function toggleChip(el){ el.classList.toggle('on'); }
-function nextStep(){
- if(step===1){ let v=document.getElementById('ageInput').value; if(v) tmp.age=v; }
- if(step<4){ step++; renderStep(); } else finishOnboarding();
-}
-function skipStep(){ if(step<4){ step++; renderStep(); } else finishOnboarding(); }
-function finishOnboarding(){
- currentUser.profile={photo:tmp.photo||"😊",age:tmp.age||"24",gender:tmp.gender||"Homme",looking:tmp.looking||"Amour sérieux"};
- let users=getUsers(); let i=users.findIndex(u=>u.email===currentUser.email); users[i]=currentUser; saveUsers(users);
- document.getElementById('step').style.display='none'; enterApp();
-}
-function enterApp(){ document.getElementById('auth').style.display='none'; document.getElementById('step').style.display='none'; document.getElementById('app').style.display='block'; renderCard(); }
-function renderCard(){
- let p=profiles[idx%profiles.length];
- document.getElementById('cardBox').innerHTML=`<div class="swipeCard"><div class="pic" style="background:linear-gradient(180deg,${p.color},#2A0A4A)">${p.emoji}</div><div class="info"><h2>${p.name}, ${p.age}</h2><p>📍 ${p.city}</p><p>${p.bio}</p></div></div>`;
- document.getElementById('leftText').innerText="Encore "+(profiles.length-(idx%profiles.length))+" personnes près de toi";
-}
-function swipe(type){
- if(type==='like' && idx%profiles.length===0) document.getElementById('matchBox').style.display='block';
- idx++; if(idx>=profiles.length*2) idx=0; renderCard();
-}
-function doLogout(){ localStorage.removeItem('afrolove_session'); location.reload(); }
-window.onload=function(){ let s=localStorage.getItem('afrolove_session'); let u=getUsers().find(x=>x.email===s); if(u){ currentUser=u; if(!u.profile) startOnboarding(); else enterApp(); } }
-</script>
-<!-- INSCRIPTION PRO AFROLOVE : coller tout ce bloc juste avant </body> -->
-<style>
-#fR fieldset{border:0}#fR legend{font-size:20px;font-weight:bold;margin-bottom:14px}
-#fR input:not([type=checkbox]),#fR select{width:100%;padding:14px;border-radius:12px;border:1px solid #4a2a6a;background:#18012B;color:white;margin-bottom:10px;font-size:16px}
-#fR label{display:block;font-size:14px;margin:4px 0 8px}
-#regMsg{color:#ffb4b4;text-align:center;min-height:20px;margin:6px 0}
-#regBack{margin-top:8px}
-</style>
-<script>
-(function(){
-const box=document.getElementById('fR');
-box.innerHTML=`<form id="regForm" novalidate>
-<div class="progress"><div id="regBar"></div></div>
-<fieldset><legend>Qui es-tu ?</legend>
- <input name="name" placeholder="Ton prénom" maxlength="30" autocomplete="given-name" required>
- <label>Date de naissance<input name="birth" type="date" required></label></fieldset>
-<fieldset><legend>Tes préférences</legend>
- <select name="gender" required><option value="">Je suis…</option><option>Homme</option><option>Femme</option></select>
- <select name="want" required><option value="">Je veux voir…</option><option>Des femmes</option><option>Des hommes</option><option>Tout le monde</option></select>
- <select name="looking"><option>Amour sérieux</option><option>Amitié</option><option>Discuter</option></select></fieldset>
-<fieldset><legend>Ton email</legend>
- <input name="email" type="email" placeholder="Email" autocomplete="email" required></fieldset>
-<fieldset><legend>Sécurise ton compte</legend>
- <input name="pass" type="password" placeholder="Mot de passe (8 caractères min.)" minlength="8" autocomplete="new-password" required>
- <input name="pass2" type="password" placeholder="Confirme le mot de passe" autocomplete="new-password" required>
- <label><input type="checkbox" id="showPass"> Afficher le mot de passe</label>
- <label><input type="checkbox" name="terms" required> J'ai 18 ans ou plus et j'accepte les conditions d'utilisation et la politique de confidentialité</label></fieldset>
-<div id="regMsg" role="alert"></div>
-<button class="btn" id="regNext">Continuer</button>
-<button type="button" class="btn btn2" id="regBack">Retour</button>
-</form>`;
 
-const form=document.getElementById('regForm'), sets=form.querySelectorAll('fieldset'), msg=document.getElementById('regMsg');
-const el=form.elements;
-let n=0, busy=false;
-function show(){
- sets.forEach((s,i)=>s.hidden=i!==n);
- document.getElementById('regBar').style.width=(n+1)*25+'%';
- document.getElementById('regNext').textContent=n===3?'Créer mon compte ❤️':'Continuer';
- document.getElementById('regBack').hidden=n===0;
- msg.textContent='';
+function verify(u){
+ page(`<h2>Vérifie ton email</h2><p>Ouvre le lien envoyé à ${esc(u.email)} (regarde aussi les spams).</p>
+ <button class="main" id="done">J’ai vérifié</button><button id="again">Renvoyer l’email</button><button id="out">Se déconnecter</button>`);
+ $('#done').onclick=run(async()=>{await u.reload(); if(!u.emailVerified) return say('Pas encore vérifié.'); await u.getIdToken(true); await enter(u)});
+ $('#again').onclick=run(async()=>{await A.sendEmailVerification(u); say('Email envoyé.')});
+ $('#out').onclick=()=>A.signOut(auth);
 }
-function age(d){
- const b=new Date(d), t=new Date();
- let a=t.getFullYear()-b.getFullYear();
- if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate())) a--;
- return a;
-}
-async function hash(pass,salt){
- const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+pass));
- return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,'0')).join('');
-}
-const clean=e=>e.trim().toLowerCase();
-const taken=()=>getUsers().some(u=>u.email===clean(el.email.value));
 
-document.getElementById('showPass').onchange=e=>el.pass.type=el.pass2.type=e.target.checked?'text':'password';
-document.getElementById('regBack').onclick=()=>{n--;show()};
+const shrink=async file=>{
+ const b=await createImageBitmap(file), c=document.createElement('canvas'), s=Math.min(b.width,b.height);
+ c.width=c.height=600;
+ c.getContext('2d').drawImage(b,(b.width-s)/2,(b.height-s)/2,s,s,0,0,600,600);
+ return c.toDataURL('image/jpeg',.7);
+};
+const ageOf=d=>{const b=new Date(d),t=new Date(); return t.getFullYear()-b.getFullYear()-(t<new Date(t.getFullYear(),b.getMonth(),b.getDate())?1:0)};
 
-form.onsubmit=async e=>{
- e.preventDefault();
- if(busy) return;
- const bad=[...sets[n].querySelectorAll('input,select')].find(i=>!i.checkValidity());
- if(bad){ bad.focus(); return msg.textContent='Vérifie les champs de cette étape.'; }
- if(n===0){
-  if(!el.name.value.trim()) return msg.textContent='Écris ton prénom.';
-  const a=age(el.birth.value);
-  if(a<18) return msg.textContent='AfroLove est réservé aux 18 ans et plus.';
-  if(a>100) return msg.textContent='Vérifie ta date de naissance.';
+async function editProfile(){
+ const u=auth.currentUser, priv=(await F.getDoc(ref('private',u.uid))).data()||{}, p=me||{};
+ const sel=(name,list,v)=>`<select name="${name}" required>${list.map(([a,b])=>`<option value="${a}" ${a===v?'selected':''}>${b}</option>`).join('')}</select>`;
+ page(`<h2>Ton profil</h2><form id="f">
+ <input name="name" placeholder="Prénom" maxlength="30" value="${esc(p.name)}" required>
+ <label>Date de naissance<input name="birth" type="date" value="${esc(priv.birth)}" required></label>
+ ${sel('gender',[['','Je suis…'],['H','Un homme'],['F','Une femme']],p.gender)}
+ ${sel('want',[['','Je veux voir…'],['F','Des femmes'],['H','Des hommes'],['all','Tout le monde']],p.want)}
+ ${sel('looking',[['Amour sérieux','Amour sérieux'],['Amitié','Amitié'],['Discuter','Discuter']],p.looking)}
+ <input name="city" placeholder="Ville" maxlength="40" value="${esc(p.city)}" required>
+ <label>Ta photo<input name="file" type="file" accept="image/*" ${p.photo?'':'required'}></label>
+ <button class="main">Enregistrer</button></form>`);
+ $('#f').onsubmit=run(async e=>{
+  const f=e.target.elements, age=ageOf(f.birth.value), name=f.name.value.trim();
+  if(!name) return say('Écris ton prénom.');
+  if(!(age>=18&&age<100)) return say('AfroLove est réservé aux 18 ans et plus.');
+  say('Enregistrement…');
+  const data={name,age,gender:f.gender.value,want:f.want.value,looking:f.looking.value,city:f.city.value.trim(),photo:f.file.files[0]?await shrink(f.file.files[0]):p.photo};
+  await F.setDoc(ref('private',u.uid),{birth:f.birth.value});
+  await F.setDoc(ref('users',u.uid),data);
+  me=data; await discover();
+ });
+}
+
+async function discover(note=''){
+ page('<h2>AfroLove</h2><p>Recherche…</p>',true);
+ const id=auth.currentUser.uid, col=F.collection(db,'users');
+ const q=me.want==='all'?F.query(col,F.limit(50)):F.query(col,F.where('gender','==',me.want),F.limit(50));
+ let found=null;
+ for(const d of (await F.getDocs(q)).docs){
+  const p=d.data();
+  if(d.id===id||(p.want!=='all'&&p.want!==me.gender)) continue;
+  if(await exists('likes',id+'_'+d.id)||await exists('passes',id+'_'+d.id)||await exists('blocks',id+'_'+d.id)||await exists('blocks',d.id+'_'+id)) continue;
+  found={id:d.id,...p}; break;
  }
- if(n===2&&taken()) return msg.textContent='Cet email a déjà un compte. Connecte-toi.';
- if(n<3){ n++; return show(); }
- if(el.pass.value!==el.pass2.value) return msg.textContent='Les mots de passe sont différents.';
- busy=true;
- try{
-  const salt=crypto.randomUUID(), users=getUsers();
-  currentUser={name:el.name.value.trim(),email:clean(el.email.value),salt,hash:await hash(el.pass.value,salt),
-   profile:{photo:'😊',birth:el.birth.value,age:age(el.birth.value),gender:el.gender.value,want:el.want.value,looking:el.looking.value}};
-  users.push(currentUser); saveUsers(users);
-  localStorage.setItem('afrolove_session',currentUser.email);
-  form.reset(); n=0; show(); enterApp();
- }catch(x){ msg.textContent="Inscription impossible. Ouvre le site en HTTPS."; }
- busy=false;
-};
+ page(`<h2>AfroLove</h2>${note?`<p>${esc(note)}</p>`:''}`+(found?`${img(found)}<h2>${esc(found.name)}, ${esc(found.age)}</h2><p>📍 ${esc(found.city)} · ${esc(found.looking)}</p>
+ <button class="main" id="like">❤️ J’aime</button><button id="pass">✖️ Passer</button>`:'<p>Aucun nouveau profil pour le moment. Reviens bientôt.</p>'),true);
+ if(!found) return;
+ const act=type=>run(async()=>{
+  $('#like').disabled=$('#pass').disabled=true;
+  await F.setDoc(ref(type,id+'_'+found.id),{from:id,to:found.id});
+  const match=type==='likes'&&await exists('likes',found.id+'_'+id);
+  await discover(match?`🎉 Match avec ${found.name} !`:'');
+ });
+ $('#like').onclick=act('likes'); $('#pass').onclick=act('passes');
+}
 
-// La connexion doit lire les mots de passe hachés (les anciens comptes marchent encore)
-window.doLogin=async function(){
- const email=clean(document.getElementById('loginEmail').value), pass=document.getElementById('loginPass').value;
- const u=getUsers().find(x=>x.email===email);
- const ok=u&&(u.hash?await hash(pass,u.salt)===u.hash:u.pass===pass);
- if(!ok) return alert('Email ou mot de passe incorrect.');
- currentUser=u; localStorage.setItem('afrolove_session',email);
- u.profile?enterApp():startOnboarding();
-};
-show();
-})();
+async function matches(){
+ page('<h2>Tes matchs</h2><p>Chargement…</p>',true);
+ const id=auth.currentUser.uid, list=[];
+ const mine=await F.getDocs(F.query(F.collection(db,'likes'),F.where('from','==',id)));
+ for(const d of mine.docs){
+  const to=d.data().to;
+  if(!await exists('likes',to+'_'+id)||await exists('blocks',id+'_'+to)||await exists('blocks',to+'_'+id)) continue;
+  const s=await F.getDoc(ref('users',to)); if(s.exists()) list.push({id:to,...s.data()});
+ }
+ page('<h2>Tes matchs</h2>'+(list.map((p,i)=>`<button data-i="${i}">${esc(p.name)}, ${esc(p.age)}</button>`).join('')||'<p>Pas encore de match.</p>'),true);
+ view.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>chat(list[b.dataset.i]));
+}
+
+function chat(p){
+ const id=auth.currentUser.uid, pair=[id,p.id].sort().join('_'), col=F.collection(db,'chats',pair,'messages');
+ page(`<h2>${esc(p.name)}</h2><div id="msgs"></div><form id="f"><input name="m" placeholder="Ton message" maxlength="500" autocomplete="off" required><button class="main">Envoyer</button></form>
+ <button id="report">Signaler et bloquer</button>`,true);
+ stop=F.onSnapshot(F.query(col,F.orderBy('at'),F.limitToLast(100)),s=>{
+  $('#msgs').innerHTML=s.docs.map(d=>`<div class="msg ${d.data().from===id?'me':''}">${esc(d.data().text)}</div>`).join('');
+ },()=>say('Messages indisponibles.'));
+ $('#f').onsubmit=run(async e=>{
+  const input=e.target.elements.m, text=input.value.trim(); if(!text) return;
+  input.value=''; await F.addDoc(col,{from:id,text,at:F.serverTimestamp()});
+ });
+ $('#report').onclick=run(async()=>{
+  await F.addDoc(F.collection(db,'reports'),{from:id,to:p.id,at:F.serverTimestamp()});
+  await F.setDoc(ref('blocks',id+'_'+p.id),{from:id,to:p.id});
+  await matches();
+ });
+}
+
+function account(){
+ page(`<h2>Mon compte</h2>${img(me)}<p>${esc(me.name)} · ${esc(auth.currentUser.email)}</p>
+ <button id="edit">Modifier mon profil</button><button id="legal">Conditions et confidentialité</button><button id="out">Se déconnecter</button><button id="del">Supprimer mon compte</button>`,true);
+ $('#edit').onclick=run(editProfile);
+ $('#legal').onclick=()=>legal(account);
+ $('#out').onclick=()=>A.signOut(auth);
+ $('#del').onclick=()=>{
+  page(`<h2>Supprimer le compte</h2><form id="f"><input name="pass" type="password" placeholder="Ton mot de passe" required><button class="main">Supprimer définitivement</button></form><button id="back">Annuler</button>`,true);
+  $('#back').onclick=account;
+  $('#f').onsubmit=run(async e=>{
+   const u=auth.currentUser;
+   await A.reauthenticateWithCredential(u,A.EmailAuthProvider.credential(u.email,e.target.elements.pass.value));
+   await F.deleteDoc(ref('users',u.uid)); await F.deleteDoc(ref('private',u.uid)); await A.deleteUser(u);
+  });
+ };
+}
+
+async function enter(u){
+ const s=await F.getDoc(ref('users',u.uid)); const d=s.data(); me=d?(d.want?d:{name:d.prenom}):null;
+ me?.want?await discover():await editProfile();
+}
+$('#n1').onclick=run(()=>discover()); $('#n2').onclick=run(matches); $('#n3').onclick=account;
+A.onAuthStateChanged(auth,run(async u=>{
+ me=null;
+ if(!u) return login();
+ u.emailVerified?await enter(u):verify(u);
+}));
 </script>
 </body>
 </html>
