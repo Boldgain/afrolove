@@ -23,6 +23,16 @@ button.main{background:#FF8C00;color:#000;border:0}
 nav{position:fixed;bottom:0;left:0;right:0;max-width:420px;margin:auto;display:flex;gap:6px;background:#12001F;padding:8px}
 nav button{margin:0;padding:10px;font-size:13px}
 [hidden]{display:none}
+.auth{font-family:Arial,sans-serif}.auth *{font-family:Arial,sans-serif}
+.auth .logo{width:170px;margin:10px auto}
+.auth h1{color:#fff;font-size:30px;margin:0}.auth h1 span{color:#FF8C00}
+.auth .sub{opacity:.8;margin:10px 0 18px;font-size:14px}
+.tabs{display:flex;background:#2A0A4A;border-radius:30px;padding:4px}
+.tabs button{flex:1;margin:0;border:0;padding:11px;border-radius:25px;background:transparent}
+.tabs button.active{background:#FF8C00;color:#000}
+.auth form{padding:18px;margin-top:16px}.auth input{border:0}
+.auth button.main{padding:15px;font-size:16px}
+.auth button.link{border:0;background:none;padding:8px;font-weight:400;font-size:13px;opacity:.75;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -52,21 +62,25 @@ const ERR={'auth/email-already-in-use':'Cet email a déjà un compte.','auth/inv
 const run=fn=>async e=>{e?.preventDefault(); try{await fn(e)}catch(x){console.error(x);say(ERR[x.code]||'Action impossible. Vérifie ta connexion.')}};
 
 function login(signup=false){
- page(`<img class="logo" src="logo.jpg" alt=""><h1>AfroLove</h1>
- <form id="f"><input name="email" type="email" placeholder="Email" autocomplete="email" required>
+ page(`<div class="auth"><img class="logo" src="logo.jpg" alt=""><h1>Bienvenue sur<br><span>AfroLove</span></h1>
+ <p class="sub">Glisse. Match. Discute. L'amour commence ici.</p>
+ <div class="tabs"><button id="tL" class="${signup?'':'active'}">Connexion</button><button id="tR" class="${signup?'active':''}">Inscription</button></div>
+ <form id="f">${signup?'<input name="name" placeholder="Ton prénom" maxlength="30" required>':''}
+ <input name="email" type="email" placeholder="Email" autocomplete="email" required>
  <input name="pass" type="password" placeholder="Mot de passe" minlength="${signup?8:6}" required>
  ${signup?'<input name="pass2" type="password" placeholder="Confirme le mot de passe" required><label><input type="checkbox" required>J’ai 18 ans ou plus et j’accepte les conditions et la politique de confidentialité</label>':''}
- <button class="main">${signup?'Créer mon compte':'Se connecter'}</button></form>
- ${signup?'':'<button id="forgot">Mot de passe oublié ?</button>'}
- <button id="swap">${signup?'J’ai déjà un compte':'Créer un compte'}</button>
- <button id="legal">Conditions et confidentialité</button>`);
- $('#swap').onclick=()=>login(!signup);
+ <button class="main">${signup?'Créer mon compte ❤️':'Se connecter'}</button></form>
+ ${signup?'':'<button class="link" id="forgot">Mot de passe oublié ?</button>'}
+ <button class="link" id="legal">Conditions et confidentialité</button></div>`);
+ $('#tL').onclick=()=>login(false);
+ $('#tR').onclick=()=>login(true);
  $('#legal').onclick=()=>legal(()=>login(signup));
  $('#f').onsubmit=run(async e=>{
   const f=e.target.elements, email=f.email.value.trim();
   if(!signup) return A.signInWithEmailAndPassword(auth,email,f.pass.value);
   if(f.pass.value!==f.pass2.value) return say('Les mots de passe sont différents.');
   const c=await A.createUserWithEmailAndPassword(auth,email,f.pass.value);
+  await A.updateProfile(c.user,{displayName:f.name.value.trim()});
   await A.sendEmailVerification(c.user);
  });
  if(!signup) $('#forgot').onclick=run(async()=>{
@@ -103,7 +117,7 @@ async function editProfile(){
  const u=auth.currentUser, priv=(await F.getDoc(ref('private',u.uid))).data()||{}, p=me||{};
  const sel=(name,list,v)=>`<select name="${name}" required>${list.map(([a,b])=>`<option value="${a}" ${a===v?'selected':''}>${b}</option>`).join('')}</select>`;
  page(`<h2>Ton profil</h2><form id="f">
- <input name="name" placeholder="Prénom" maxlength="30" value="${esc(p.name)}" required>
+ <input name="name" placeholder="Prénom" maxlength="30" value="${esc(p.name||u.displayName)}" required>
  <label>Date de naissance<input name="birth" type="date" value="${esc(priv.birth)}" required></label>
  ${sel('gender',[['','Je suis…'],['H','Un homme'],['F','Une femme']],p.gender)}
  ${sel('want',[['','Je veux voir…'],['F','Des femmes'],['H','Des hommes'],['all','Tout le monde']],p.want)}
