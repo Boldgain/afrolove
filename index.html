@@ -29,47 +29,24 @@ input,select{width:100%;padding:13px;margin:6px 0;border:1.5px solid #ddd;border
 <body>
 
 <!-- ============ PAGE CONNEXION / INSCRIPTION COMME FACEBOOK ============ -->
-<div id="auth">
-  <div style="background:#2D0A4E;color:#fff;padding:28px 18px;text-align:center">
-    <div style="font-size:38px;font-weight:900">🧡 Afro<span style="color:#F5B301">love</span></div>
-    <p style="margin-top:8px;opacity:.9">Le cœur de l'Afrique bat ici.<br>Rencontre. Discute. Aime. Construis.</p>
-    <div style="display:flex;gap:8px;justify-content:center;margin-top:16px"><span style="background:#ffffff22;padding:6px 12px;border-radius:999px;font-size:12px">🔥 12 480 célibataires</span><span style="background:#ffffff22;padding:6px 12px;border-radius:999px;font-size:12px">📍 Bukavu • Goma • Kinshasa</span></div>
+<!-- ÉTAPE 1 : PAGE CONNEXION COMME FACEBOOK, MAIS AFROLOVE -->
+<div id="auth" style="background:#1A052E;min-height:100vh;padding:20px 18px;display:flex;flex-direction:column">
+  <div style="text-align:center;padding:50px 0 30px">
+    <div style="width:85px;height:85px;background:#FF4D1A;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:42px">🧡</div>
+    <div style="font-size:36px;font-weight:900;color:#fff;margin-top:12px">Afro<span style="color:#F5B301">love</span></div>
+    <p style="color:#ffffff99;font-size:13px;margin-top:6px">Le cœur de l'Afrique bat ici.</p>
   </div>
 
-  <div class="card">
-    <div class="tabs"><div class="tab on" id="tabCo" onclick="showTab('co')">Se connecter</div><div class="tab" id="tabIn" onclick="showTab('in')">S'inscrire</div></div>
+  <input id="loginWa" placeholder="Numéro WhatsApp ou adresse e-mail" style="background:#ffffff12;color:#fff;border:1.5px solid #ffffff33;border-radius:14px;padding:17px">
+  <input type="password" placeholder="Mot de passe" style="background:#ffffff12;color:#fff;border:1.5px solid #ffffff33;border-radius:14px;padding:17px">
+  
+  <button class="btn" style="width:100%;background:#FF4D1A;color:#fff;padding:16px;margin-top:8px;font-size:17px" onclick="entrer()">Se connecter</button>
+  <p style="text-align:center;margin-top:16px;color:#fff;font-size:14px">Mot de passe oublié ?</p>
 
-    <!-- CONNEXION -->
-    <div id="boxCo">
-      <input id="loginWa" placeholder="Numéro WhatsApp / Email">
-      <input type="password" placeholder="Mot de passe">
-      <button class="btn btn-purple" style="width:100%" onclick="entrer()">Se connecter →</button>
-      <p style="text-align:center;margin-top:10px;color:#1877F2;font-size:13px">Mot de passe oublié ?</p>
-    </div>
+  <div style="flex:1"></div>
 
-    <!-- INSCRIPTION + QUESTIONNAIRE -->
-    <div id="boxIn" class="hidden">
-      <b>1. Ton profil</b>
-      <input id="prenom" placeholder="Prénom *">
-      <input id="age" type="number" placeholder="Âge *">
-      <select id="ville"><option>Bukavu</option><option>Goma</option><option>Kinshasa</option><option>Lubumbashi</option><option>Kisangani</option><option>Autre</option></select>
-      <input id="wa" placeholder="WhatsApp : +243 ... *">
-      <input type="password" placeholder="Crée un mot de passe *">
-      <br><b>2. Questionnaire Smart Match</b>
-      <p style="font-size:13px;margin:6px 0">Tu cherches quoi ?</p>
-      <span class="chip" onclick="sel(this)">💍 Mariage</span><span class="chip on" onclick="sel(this)">❤️ Relation sérieuse</span><span class="chip" onclick="sel(this)">🤝 Amitié</span><span class="chip" onclick="sel(this)">💬 Discuter</span>
-      <p style="font-size:13px;margin:8px 0 4px">Ta façon de communiquer ?</p>
-      <span class="chip" onclick="sel(this)">Messages chaque jour</span><span class="chip on" onclick="sel(this)">Se voir en vrai</span><span class="chip" onclick="sel(this)">Appels</span>
-      <p style="font-size:13px;margin:8px 0 4px">Ta valeur la plus importante ?</p>
-      <span class="chip on" onclick="sel(this)">🙏 La foi</span><span class="chip" onclick="sel(this)">👨‍👩‍👧 La famille</span><span class="chip" onclick="sel(this)">🚀 La réussite</span>
-      <p style="font-size:13px;margin:8px 0 4px">Centres d'intérêt</p>
-      <span class="chip" onclick="sel(this)">🎵 Musique</span><span class="chip on" onclick="sel(this)">🏋️ Sport</span><span class="chip" onclick="sel(this)">✈️ Voyage</span><span class="chip" onclick="sel(this)">🍲 Cuisine</span><span class="chip on" onclick="sel(this)">🎬 Cinéma</span><span class="chip" onclick="sel(this)">💼 Business</span>
-      <label style="font-size:12px;display:block;margin-top:10px"><input type="checkbox" checked style="width:auto"> J'ai 18 ans ou + et j'accepte les règles AFROLOVE.</label>
-      <button class="btn btn-orange" style="width:100%;margin-top:12px" onclick="inscrire()">Créer mon compte GRATUIT →</button>
-      <p style="text-align:center;font-size:11px;color:#888;margin-top:8px">Gratuit • Sans carte • 2 min • Bientôt en APK sur Play Store</p>
-    </div>
-  </div>
-  <p style="text-align:center;font-size:12px;color:#888;padding:0 20px">Comme Facebook, Instagram et X, mais 100% Africain et 100% pour les relations sérieuses.</p>
+  <button class="btn" style="width:100%;background:transparent;color:#FF8A5C;border:1.5px solid #FF4D1A;padding:15px;font-size:16px" onclick="showTab('in')">Créer un nouveau compte</button>
+  <p style="text-align:center;color:#ffffff88;font-size:13px;margin-top:16px">🧡 <b style="color:#fff">AFROLOVE</b> • 100% Africain</p>
 </div>
 
 <!-- ============ APP APRES INSCRIPTION ============ -->
