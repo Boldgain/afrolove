@@ -431,7 +431,7 @@ async function enter(u){
  const go={'#decouvrir':()=>discover(),'#matchs':matches,'#compte':account}[location.hash];
  if(go) await go(); else location.replace('accueil.html');
 }
-$('#n0').onclick=home; $('#n4').onclick=()=>location.href='salon.html'; $('#n1').onclick=run(()=>discover()); $('#n2').onclick=run(matches); $('#n3').onclick=account;
+$('#n0').onclick=home; $('#n4').onclick=()=>location.href='salon.html'; $('#n1').onclick=()=>location.href='membres.html'; $('#n2').onclick=run(matches); $('#n3').onclick=account;
 A.onAuthStateChanged(auth,run(async u=>{
  me=null;
  if(!u){ localStorage.removeItem('al_direct'); return login(); }
