@@ -18,6 +18,11 @@ main{max-width:520px;margin:auto}
 .publier{display:flex;align-items:center;gap:8px}
 .av{width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--v) center/cover;color:#fff;font-size:22px;font-weight:700}
 #texte{flex:1;min-width:0;padding:14px;border:2px solid #ddd;border-radius:12px;font-size:15px}
+.publier{padding:8px 10px}
+.publier .av{width:36px;height:36px;font-size:16px}
+.publier #texte{padding:8px 12px;border-width:1px;border-radius:20px;font-size:14px}
+.publier .btn{padding:8px 12px;font-size:13px}
+.publier #camera{font-size:20px}
 .btn{background:var(--o);color:#fff;border:0;border-radius:30px;padding:13px 18px;font-weight:700}
 #camera{font-size:26px;cursor:pointer}
 .stories{display:flex;gap:16px;overflow-x:auto;padding:6px 14px}
@@ -39,16 +44,13 @@ nav .actif{background:var(--o);color:#fff}
 .compteur{position:absolute;top:10px;right:10px;background:#0009;color:#fff;border-radius:14px;padding:5px 10px;font-size:13px}
 .points{text-align:center;color:#bbb;letter-spacing:4px;margin-top:6px}
 .points .on{color:var(--o)}
-.ronds{display:flex;justify-content:center;align-items:flex-start;gap:28px;margin:10px 0}
-.ronds button{background:none;border:0;font-size:12px;color:#555}
-.ronds i{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 4px;border-radius:50%;background:#fff;box-shadow:0 3px 12px #0003;font-style:normal;font-size:26px;color:#888}
-.ronds .super i{background:var(--v);color:#fff}
-.ronds .aime i{width:70px;height:70px;background:var(--o);color:#fff;font-size:34px}
-.ronds .choisi i{outline:4px solid #ffb199}
-.barre{display:flex;gap:18px;border-top:1px solid #eee;padding-top:10px}
-.barre button{background:none;border:0;font-size:17px;color:#222}
-.barre .garder{margin-left:auto;filter:grayscale(1);opacity:.5}
-.barre .garder.choisi{filter:none;opacity:1}
+.actions{display:flex;align-items:center;gap:16px;margin-top:8px}
+.actions button{background:none;border:0;color:#111;display:flex;align-items:center;gap:4px;font-size:13px}
+.actions svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.actions .aime.choisi{color:#e8336d}
+.actions .super.choisi{color:var(--o)}
+.actions .choisi svg{fill:currentColor}
+.actions .garder{margin-left:auto}
 .infos{color:#888;font-size:13px;margin-top:8px}
 .commentaires{margin-top:8px}
 .commentaires div{margin-bottom:6px;overflow-wrap:anywhere}
@@ -59,11 +61,8 @@ nav .actif{background:var(--o);color:#fff}
 <body>
 <header>
   <div class="marque">
-    <img src="logo.png" alt="Logo Afrolove" onerror="this.replaceWith('🧡')">
+    <img src="logo.jpg" alt="Logo Afrolove" onerror="this.replaceWith('🧡')">
     <span><b>Afro</b>love</span>
-  </div>
-  <div class="icones">
-    <button aria-label="Rechercher">🔍</button><button aria-label="Notifications">🔔</button><button aria-label="Messages">💬</button><button aria-label="Réglages">⚙️</button>
   </div>
 </header>
 
@@ -79,6 +78,7 @@ nav .actif{background:var(--o);color:#fff}
     <div id="fil"></div>
   </section>
   <section id="autre" class="carte vide" hidden></section>
+  
 </main>
 
 <nav>
@@ -124,15 +124,13 @@ function ajouterPost(titre, texte, photos, infos){
   }
 
   post.insertAdjacentHTML("beforeend", `
-    <div class="ronds">
-      <button class="passer"><i>✕</i>Passer</button>
-      <button class="super"><i>★</i>Coup de cœur</button>
-      <button class="aime"><i>♥</i>J’aime</button>
-    </div>
-    <div class="barre">
-      <button class="com">💬 <span>0</span></button>
-      <button class="partager">↗ Partager</button>
-      <button class="garder" aria-label="Enregistrer">🔖</button>
+    <div class="actions">
+      <button class="aime" aria-label="J’aime"><svg viewBox="0 0 24 24"><path d="M12 20S3 14.5 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.5C21 14.5 12 20 12 20z"/></svg></button>
+      <button class="com" aria-label="Commenter"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 10-4 7.5L21 21l-1.2-4.2A9 9 0 0021 12z"/></svg><span>0</span></button>
+      <button class="partager" aria-label="Partager"><svg viewBox="0 0 24 24"><path d="M22 3L2 10l8 4 4 8zM10 14L22 3"/></svg></button>
+      <button class="super" aria-label="Coup de cœur"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg></button>
+      <button class="passer" aria-label="Passer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="garder" aria-label="Enregistrer"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg></button>
     </div>
     <div class="commentaires" hidden><section></section><input placeholder="Écrire un commentaire, puis Entrée"></div>
     <div class="infos"></div>`);
