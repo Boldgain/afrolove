@@ -2,8 +2,13 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<script>try{ if(!location.hash && localStorage.getItem('al_direct')) location.replace('accueil.html'); }catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AfroLove</title>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
+<link rel="preload" as="image" href="logo.jpg">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,Arial,sans-serif}
 body{background:#18012B;color:#fff}
@@ -45,7 +50,11 @@ nav button{margin:0;padding:10px 4px;font-size:13px}
 </style>
 </head>
 <body>
-<main id="view"><p>Chargement…</p></main>
+<main id="view"><p id="attente">Chargement…</p></main>
+<script>
+setTimeout(()=>{ const p=document.getElementById('attente'); if(!p) return;
+ p.innerHTML='La connexion est lente ou coupée. Vérifie ton réseau.<br><button class="main" onclick="location.reload()">Réessayer</button>'; },10000);
+</script>
 <nav id="nav" hidden><button id="n0">🏠 Accueil</button><button id="n1">🔥 Découvrir</button><button id="n2">💬 Matchs</button><button id="n3">⚙️ Compte</button></nav>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -191,12 +200,12 @@ async function discover(note=''){
  const id=auth.currentUser.uid, col=F.collection(db,'users');
  const q=me.want==='all'?F.query(col,F.limit(50)):F.query(col,F.where('gender','==',me.want),F.limit(50));
  let tous=[];
- for(const d of (await F.getDocs(q)).docs){
+ await Promise.all((await F.getDocs(q)).docs.map(async d=>{
   const p=d.data();
-  if(d.id===id||(p.want!=='all'&&p.want!==me.gender)) continue;
+  if(d.id===id||(p.want!=='all'&&p.want!==me.gender)) return;
   const vus=await Promise.all([exists('likes',id+'_'+d.id),exists('passes',id+'_'+d.id),exists('blocks',id+'_'+d.id),exists('blocks',d.id+'_'+id)]);
   if(!vus.includes(true)) tous.push({id:d.id,...p});
- }
+ }));
  page(`<h2>Découvrir</h2>${note?`<p>${esc(note)}</p>`:''}
  <div class="filtres"><input id="min" type="number" placeholder="Âge min." value="${esc(filtres.min)}"><input id="max" type="number" placeholder="Âge max." value="${esc(filtres.max)}"><input id="ville" placeholder="Ville" value="${esc(filtres.ville)}"></div>
  <div id="zone"></div>
@@ -315,16 +324,19 @@ function account(){
 }
 
 async function enter(u){
+ const cle='al_ok_'+u.uid;
+ if(!location.hash&&localStorage.getItem(cle)){ localStorage.setItem('al_direct','1'); return location.replace('accueil.html'); }
  const d=(await F.getDoc(ref('users',u.uid))).data();
  me=d?(d.want?d:{name:d.prenom}):null;
  if(!me?.want) return editProfile();
+ localStorage.setItem(cle,'1'); localStorage.setItem('al_direct','1');
  const go={'#decouvrir':()=>discover(),'#matchs':matches,'#compte':account}[location.hash];
  if(go) await go(); else location.replace('accueil.html');
 }
 $('#n0').onclick=home; $('#n1').onclick=run(()=>discover()); $('#n2').onclick=run(matches); $('#n3').onclick=account;
 A.onAuthStateChanged(auth,run(async u=>{
  me=null;
- if(!u) return login();
+ if(!u){ localStorage.removeItem('al_direct'); return login(); }
  u.emailVerified?await enter(u):verify(u);
 }));
 </script>
