@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AfroLove – Membres</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Roboto,Arial,sans-serif}
+body{background:#f6f3f8;color:#1c1028;padding-bottom:30px}
+header{position:sticky;top:0;z-index:2;background:linear-gradient(#ffe3d6,#f6f3f8);padding:calc(10px + env(safe-area-inset-top,0px)) 14px 8px}
+header a{color:#2e0a4e;text-decoration:none;font-weight:700;font-size:14px}
+.haut{display:flex;justify-content:space-between}
+.onglets{display:flex;gap:20px;margin-top:12px;max-width:520px}
+.onglets button{background:none;border:0;border-bottom:3px solid transparent;padding:4px 0;font-size:17px;color:#85758f}
+.onglets .actif{color:#1c1028;font-weight:800;font-size:20px;border-color:#ff4d1a}
+main{max-width:520px;margin:auto;padding:0 10px}
+.membre{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px;margin-top:10px}
+.av{position:relative;width:64px;height:64px;flex:none;border-radius:50%;background:#2e0a4e center/cover}
+.en-ligne::after{content:"";position:absolute;right:1px;top:3px;width:14px;height:14px;border-radius:50%;background:#1fc46a;border:2px solid #fff}
+.infos{flex:1;min-width:0}
+.infos b,.infos p{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.infos b{font-size:18px}
+.age{display:inline-block;background:#e8336d;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700;margin:3px 0}
+.infos p{color:#85758f;font-size:13px}
+.salut{flex:none;border:0;border-radius:24px;background:#ffe1ec;color:#c8215a;font-weight:800;padding:11px 16px;font-size:15px}
+.salut:disabled{background:#eee;color:#777}
+#msg{text-align:center;padding:24px 14px;color:#5b4a66;line-height:1.5}
+#position{display:block;margin:12px auto 0;border:0;border-radius:24px;background:#ff4d1a;color:#fff;font-weight:700;padding:12px 18px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="haut"><a href="accueil.html">← Accueil</a><a href="index.html#matchs">💬 Mes matchs</a><a href="index.html#decouvrir">🔥 Glisser</a></div>
+  <div class="onglets">
+    <button class="actif" data-o="tous">Recommandés</button>
+    <button data-o="proches">À proximité</button>
+    <button data-o="ligne">En ligne</button>
+  </div>
+</header>
+<main>
+  <button id="position" hidden>Activer ma position approximative</button>
+  <div id="liste"></div>
+  <p id="msg">Chargement…</p>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"});
+const db = F.getFirestore(app), $ = id => document.getElementById(id);
+const ref = (...p) => F.doc(db, ...p);
+const existe = async (...p) => (await F.getDoc(ref(...p))).exists();
+let uid, moi, membres = [], onglet = "tous";
+
+// Distance en km entre deux positions
+function km(a, b){
+  if(a?.lat == null || b?.lat == null) return null;
+  const r = Math.PI / 180;
+  const x = Math.sin((b.lat-a.lat)*r/2)**2 + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lng-a.lng)*r/2)**2;
+  return Math.round(12742 * Math.asin(Math.sqrt(x)));
+}
+const enLigne = p => p.vu && Date.now() - p.vu.toMillis() < 5*60000;
+
+// Ajoute des champs à mon profil (présence, position)
+async function noter(champs){
+  try{ await F.updateDoc(ref("users", uid), champs); return true; }
+  catch(e){ console.error(e); return false; }
+}
+
+function afficher(){
+  let l = [...membres];
+  if(onglet === "ligne") l = l.filter(enLigne);
+  if(onglet === "proches") l = l.filter(p => p.km !== null).sort((a,b) => a.km - b.km);
+  if(onglet === "tous") l.sort((a,b) => enLigne(b) ? (enLigne(a) ? 0 : 1) : (enLigne(a) ? -1 : 0));
+  $("position").hidden = !(onglet === "proches" && moi.lat == null);
+  $("liste").replaceChildren(...l.map(carte));
+  $("msg").textContent = l.length ? "" : "Personne à afficher pour le moment.";
+}
+
+function carte(p){
+  const c = document.createElement("article");
+  c.className = "membre";
+  c.innerHTML = `<div class="av"></div><div class="infos"><b></b><span class="age"></span><p></p></div><button class="salut"></button>`;
+  const av = c.querySelector(".av"), b = c.querySelector(".salut");
+  if(String(p.photo).startsWith("data:image/jpeg;base64,")) av.style.backgroundImage = `url("${p.photo}")`;
+  av.classList.toggle("en-ligne", !!enLigne(p));
+  c.querySelector("b").textContent = p.name;
+  c.querySelector(".age").textContent = (p.gender === "F" ? "♀ " : "♂ ") + p.age;
+  c.querySelector("p").textContent = [p.km !== null ? (p.km < 15 ? "à moins de 15 km" : "environ " + p.km + " km") : p.city, p.looking].filter(Boolean).join(" · ");
+  const peindre = () => { b.textContent = p.aime ? "Envoyé ✓" : "♥ Salut"; b.disabled = p.aime; };
+  b.onclick = async () => {
+    b.disabled = true;
+    try{
+      await F.setDoc(ref("likes", uid+"_"+p.id), {from:uid, to:p.id});
+      p.aime = true; peindre();
+      if(await existe("likes", p.id+"_"+uid)) $("msg").textContent = "🎉 Match avec " + p.name + " ! Ouvrez « Mes matchs ».";
+    }catch(e){ b.disabled = false; b.textContent = "Réessayer"; }
+  };
+  peindre();
+  return c;
+}
+
+async function charger(){
+  const col = F.collection(db, "users");
+  const q = moi.want === "all" ? F.query(col, F.limit(50)) : F.query(col, F.where("gender","==",moi.want), F.limit(50));
+  const docs = (await F.getDocs(q)).docs;
+  membres = (await Promise.all(docs.map(async d => {
+    const p = d.data();
+    if(d.id === uid || !p.name || (p.want !== "all" && p.want !== moi.gender)) return null;
+    const [bloque, bloqueMoi, aime] = await Promise.all([existe("blocks",uid+"_"+d.id), existe("blocks",d.id+"_"+uid), existe("likes",uid+"_"+d.id)]);
+    return bloque || bloqueMoi ? null : {...p, id:d.id, aime, km:km(moi,p)};
+  }))).filter(Boolean);
+  afficher();
+}
+
+document.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
+  document.querySelector(".actif").classList.remove("actif");
+  b.classList.add("actif");
+  onglet = b.dataset.o;
+  if(moi) afficher();
+});
+
+$("position").onclick = () => navigator.geolocation.getCurrentPosition(async g => {
+  // Arrondi à environ 11 km pour ne pas révéler l'adresse
+  const pos = {lat: Math.round(g.coords.latitude*10)/10, lng: Math.round(g.coords.longitude*10)/10};
+  if(!await noter(pos)) return $("msg").textContent = "Position refusée par les règles Firestore.";
+  Object.assign(moi, pos);
+  membres.forEach(p => p.km = km(moi, p));
+  afficher();
+}, () => $("msg").textContent = "Position non autorisée sur ce téléphone.");
+
+onAuthStateChanged(getAuth(app), async u => {
+  if(!u || !u.emailVerified) return location.replace("index.html");
+  uid = u.uid;
+  try{
+    moi = (await F.getDoc(ref("users", uid))).data();
+    if(!moi?.want) return location.replace("index.html#compte");
+    noter({vu: F.serverTimestamp()});
+    setInterval(() => noter({vu: F.serverTimestamp()}), 4*60000);
+    await charger();
+  }catch(e){ console.error(e); $("msg").textContent = "Chargement impossible. Vérifiez la connexion. " + (e.code || ""); }
+});
+</script>
+</body>
+</html>
