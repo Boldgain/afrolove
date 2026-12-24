@@ -3,7 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Afrolove – Accueil</title>
+<title>Afrolove – Accueil</title>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
+<link rel="preload" as="image" href="logo.jpg">
 <style>
 :root{--o:#ff4d1a;--v:#2e0a4e;--fond:#f0f2f5;--carte:#fff}
 *{box-sizing:border-box;margin:0;padding:0;font-family:Roboto,Arial,sans-serif}
@@ -29,6 +33,7 @@ main{max-width:520px;margin:auto}
 .stories{display:flex;gap:16px;overflow-x:auto;padding:6px 14px}
 .story{text-align:center;font-size:13px;flex:none}
 .story .av{width:70px;height:70px;border:2px solid #fff;box-shadow:0 0 0 2px var(--o);margin:3px auto 8px}
+.post{content-visibility:auto;contain-intrinsic-size:auto 500px}
 .post h3{font-size:18px}
 .post p{color:#555;margin:4px 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .photo{width:100%;aspect-ratio:1;border-radius:14px;background:linear-gradient(150deg,var(--v),var(--o)) center/cover;display:grid;place-items:center;color:#fff;font-size:80px}
@@ -328,19 +333,26 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"}), db = getFirestore(app);
+const moi = document.getElementById("moi");
+const montrer = photo => { moi.textContent = ""; moi.style.backgroundImage = `url(${photo})`; };
+let garde = null;
+try{ garde = JSON.parse(localStorage.getItem("al_moi")); }catch(e){}
+if(garde?.photo) montrer(garde.photo);
 onAuthStateChanged(getAuth(app), async u => {
-  if(!u) return;
+  if(!u){ try{ localStorage.removeItem("al_moi"); }catch(e){} return; }
   window.monNom = u.displayName;
-  const moi = document.getElementById("moi");
+  if(garde?.uid === u.uid && Date.now() - garde.t < 3600000) return;
+  moi.style.backgroundImage = "";
   moi.textContent = (u.displayName || "👤").charAt(0).toUpperCase();
   try{
     const photo = (await getDoc(doc(db,"users",u.uid))).data()?.photo;
     if(photo?.startsWith("data:image/jpeg;base64,")){
-      moi.textContent = "";
-      moi.style.backgroundImage = `url(${photo})`;
+      montrer(photo);
+      localStorage.setItem("al_moi", JSON.stringify({uid:u.uid, photo, t:Date.now()}));
     }
   }catch(e){ console.error(e); }
 });
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
