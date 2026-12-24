@@ -2,375 +2,117 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Afrolove – Accueil</title>
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="preload" as="image" href="logo.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AfroLove – Découvrir</title>
 <style>
-:root{--o:#ff4d1a;--v:#2e0a4e;--fond:#f0f2f5;--carte:#fff}
+:root{--rose:#F8C8DC;--pale:#FFF5F9;--v:#2e0a4e;--o:#ff4d1a}
 *{box-sizing:border-box;margin:0;padding:0;font-family:Roboto,Arial,sans-serif}
-body{background:var(--fond);color:#111;padding-bottom:110px}
-header{position:sticky;top:0;z-index:5;background:var(--carte);display:flex;align-items:center;justify-content:space-between;padding:9px 14px;box-shadow:0 1px 6px #0002}
-.marque{display:flex;align-items:center;gap:8px;font-size:23px;font-weight:800;color:var(--v)}
-.logo{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none}
-.logo img{width:100%;height:100%;object-fit:cover;transform:scale(1.6);display:block}
-.marque b{color:var(--o)}
-.icones button{background:none;border:0;font-size:21px;padding:4px}
-main{max-width:520px;margin:auto}
-.carte{background:var(--carte);border-radius:18px;margin:12px 10px;padding:14px}
-.publier{display:flex;align-items:center;gap:8px}
-.av{width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--v) center/cover;color:#fff;font-size:22px;font-weight:700}
-#texte{flex:1;min-width:0;padding:14px;border:2px solid #ddd;border-radius:12px;font-size:15px}
-.publier{padding:8px 10px}
-.publier .av{width:36px;height:36px;font-size:16px}
-.publier #texte{padding:8px 12px;border-width:1px;border-radius:20px;font-size:14px}
-.publier .btn{padding:8px 12px;font-size:13px}
-.publier #camera{font-size:20px}
-.btn{background:var(--o);color:#fff;border:0;border-radius:30px;padding:13px 18px;font-weight:700}
-#camera{font-size:26px;cursor:pointer}
-.stories{display:flex;gap:16px;overflow-x:auto;padding:6px 14px}
-.story{text-align:center;font-size:13px;flex:none}
-.story .av{width:70px;height:70px;border:2px solid #fff;box-shadow:0 0 0 2px var(--o);margin:3px auto 8px}
-.post{content-visibility:auto;contain-intrinsic-size:auto 500px}
-.post h3{font-size:18px}
-.post p{color:#555;margin:4px 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
-.photo{width:100%;aspect-ratio:1;border-radius:14px;background:linear-gradient(150deg,var(--v),var(--o)) center/cover;display:grid;place-items:center;color:#fff;font-size:80px}
-.post img{width:100%;border-radius:14px;display:block}
-.like{width:100%;margin-top:10px;background:#e8336d}
+body{background:var(--pale);color:#241235;padding-bottom:110px}
+header{position:sticky;top:0;z-index:2;background:var(--rose);padding:14px 16px 0;border-radius:0 0 28px 28px}
+h1{font-size:22px;color:var(--v)}
+.onglets{display:flex;gap:24px;margin-top:8px}
+.onglets button{border:0;background:none;padding:8px 0 12px;font-size:18px;color:#7a4f6b;border-bottom:4px solid transparent}
+.onglets .actif{color:var(--v);font-weight:800;border-color:var(--o)}
+main{max-width:520px;margin:auto;padding:6px 10px}
+article{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:12px;margin-top:10px}
+.av{width:66px;height:66px;flex:none;border-radius:50%;background:var(--v) center/cover;color:#fff;display:grid;place-items:center;font-size:26px}
+.info{flex:1;min-width:0}
+h2{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info p{color:#77687f;font-size:14px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.age{display:inline-block;background:#c2246b;color:#fff;border-radius:12px;padding:2px 10px;font-size:12px;margin-top:4px}
+.hi{border:0;background:var(--rose);color:#8A1C55;border-radius:24px;padding:12px 18px;font-weight:800;font-size:16px}
+.hi[aria-pressed=true]{background:var(--v);color:#fff}
+.vide{text-align:center;padding:40px 16px;color:#77687f}
 nav{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:500px;margin:auto;background:var(--v);border-radius:26px;display:flex;padding:8px}
-nav button{flex:1;background:none;border:0;color:#e9dcf5;border-radius:20px;padding:10px 2px;font-size:13px;font-weight:700}
+nav a{flex:1;text-align:center;text-decoration:none;color:#e9dcf5;font-size:13px;font-weight:700;border-radius:20px;padding:8px 0}
 nav span{display:block;font-size:22px}
 nav .actif{background:var(--o);color:#fff}
-.vide{text-align:center;padding:40px 20px}
-.galerie{position:relative}
-.defile{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px}
-.defile>*{flex:0 0 100%;scroll-snap-align:start}
-.compteur{position:absolute;top:10px;right:10px;background:#0009;color:#fff;border-radius:14px;padding:5px 10px;font-size:13px}
-.points{text-align:center;color:#bbb;letter-spacing:4px;margin-top:6px}
-.points .on{color:var(--o)}
-.actions{display:flex;align-items:center;gap:12px;margin-top:10px}
-.actions button{background:none;border:0;color:#111;display:flex;align-items:center;gap:4px;font-size:13px}
-.actions svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.actions .aime.choisi{color:#e8336d}
-.actions .super.choisi{color:var(--o)}
-.actions .choisi svg{fill:currentColor}
-.actions .match{margin-left:auto;background:var(--o);color:#fff;border-radius:18px;padding:7px 14px;font-weight:700}
-.actions .match.choisi{background:#f1ecf5;color:var(--v)}
-.infos{color:#888;font-size:13px;margin-top:8px}
-.commentaires{margin-top:8px}
-.commentaires div{margin-bottom:6px;overflow-wrap:anywhere}
-.commentaires input{width:100%;padding:11px;border:1px solid #ddd;border-radius:20px}
-.post .photo,.post img{cursor:pointer}
-#visionneuse{position:fixed;inset:0;z-index:20;background:#000;display:flex;align-items:center;justify-content:center}
-#visionneuse img{max-width:100%;max-height:100%;object-fit:contain}
-#actions-photo{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);display:flex;justify-content:space-around;padding:12px;background:#000b}
-#actions-photo button{background:none;border:0;color:#fff;font-weight:700;font-size:14px;padding:8px}
-#actions-photo .choisi{color:var(--o)}
-#feuille{position:fixed;inset:0;z-index:30;background:#0007;display:flex;align-items:flex-end}
-.panneau{width:100%;max-width:520px;margin:auto auto 0;height:75%;background:#fff;border-radius:18px 18px 0 0;display:flex;flex-direction:column}
-.tete{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #eee}
-.tete button{border:0;background:none;font-size:20px}
-#liste{flex:1;overflow-y:auto;padding:12px}
-.aucun{text-align:center;color:#888;margin-top:30px}
-.com-ligne{display:flex;gap:8px;margin-bottom:10px}
-.com-ligne.sous{margin-left:42px}
-.com-av{width:34px;height:34px;flex:none;border-radius:50%;background:var(--v);color:#fff;display:grid;place-items:center;font-weight:700}
-.com-corps{min-width:0}
-.bulle{background:#f0f2f5;border-radius:16px;padding:8px 12px;font-size:14px;overflow-wrap:anywhere}
-.com-bas{display:flex;gap:14px;padding:4px 12px;font-size:12px;color:#666}
-.com-bas button{border:0;background:none;font-weight:700;color:#666;font-size:12px}
-.com-bas .choisi{color:var(--o)}
-#envoi{display:flex;gap:8px;padding:10px;border-top:1px solid #eee}
-#saisie{flex:1;min-width:0;border:0;background:#f0f2f5;border-radius:20px;padding:11px 14px;font-size:15px}
-#envoi button{border:0;background:var(--o);color:#fff;border-radius:20px;padding:0 16px;font-weight:700}
-#fermer{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;width:40px;height:40px;border:0;border-radius:50%;background:#fff3;color:#fff;font-size:20px}
-#story{position:fixed;inset:0;z-index:40;background:#000;display:flex;align-items:center;justify-content:center}
-#story img{width:100%;height:100%;object-fit:contain}
-#story div{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;color:#fff;font-weight:700}
-#temps{display:block;height:3px;background:#fff;margin-bottom:8px;animation:temps 5s linear}
-@keyframes temps{from{width:0}to{width:100%}}
-[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header>
-  <div class="marque">
-    <i class="logo"><img src="logo.jpg" alt="Logo Afrolove" onerror="this.parentNode.replaceWith('🧡')"></i>
-    <span><b>Afro</b>love</span>
+  <h1>AfroLove</h1>
+  <div class="onglets">
+    <button class="actif" data-f="tous">Recommandés</button>
+    <button data-f="nouveaux">Nouveaux</button>
+    <button data-f="hi">Mes « Hi »</button>
   </div>
 </header>
-
-<main>
-  <section id="accueil">
-    <div class="carte publier">
-      <div class="av" id="moi">👤</div>
-      <input id="texte" placeholder="Quoi de neuf ?">
-      <label id="camera" aria-label="Ajouter une photo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/></svg><input id="fichier" type="file" accept="image/*" hidden></label>
-      <button class="btn" id="publier">Publier</button>
-    </div>
-    <div class="stories" id="stories"></div>
-    <div id="fil"></div>
-  </section>
-  <section id="autre" class="carte vide" hidden></section>
-  
-</main>
-
-<div id="visionneuse" hidden><button id="fermer" aria-label="Fermer">✕</button><img id="grande" alt="Photo en grand"><div id="actions-photo"><button data-c=".aime">♥ J’aime</button><button data-c=".com">💬 Commenter</button><button data-c=".partager">↗ Partager</button><button data-c=".match">Match</button></div></div>
-
-<div id="feuille" hidden><div class="panneau">
-  <div class="tete"><b>Commentaires</b><button id="fermer-com" aria-label="Fermer">✕</button></div>
-  <div id="liste"></div>
-  <form id="envoi"><input id="saisie" autocomplete="off" maxlength="500"><button>Envoyer</button></form>
-</div></div>
-
-<div id="story" hidden><img id="story-img" alt=""><div><span id="temps"></span><span id="story-nom"></span></div></div>
-
+<main id="liste"><p class="vide">Chargement des profils…</p></main>
 <nav>
-  <button class="actif" data-page="accueil"><span>🏠</span>Accueil</button>
-  <button data-page="salon"><span>👑</span>Salon</button>
-  <button data-page="Découvrir"><span>🔥</span>Découvrir</button>
-  <button data-page="Matchs"><span>💬</span>Matchs</button>
-  <button data-page="Profil"><span>👤</span>Compte</button>
+  <a href="accueil.html"><span>🏠</span>Accueil</a>
+  <a href="salon.html"><span>👑</span>Salon</a>
+  <a class="actif" href="decouvrir.html"><span>🔥</span>Découvrir</a>
+  <a href="index.html#matchs"><span>💬</span>Matchs</a>
+  <a href="index.html#compte"><span>👤</span>Compte</a>
 </nav>
-
-<script>
-const $ = id => document.getElementById(id);
-
-// Profils affichés
-const stories = [
-  ["Calvin","","calvin.jpg"],["Kabeya","","kabeya.jpg"]
-];
-$("stories").innerHTML = stories.map(([nom,info,img]) =>
-  `<div class="story"><div class="av" style="background-image:url('${img}'),linear-gradient(150deg,#2e0a4e,#ff4d1a)"></div>${nom}${info ? '<br>'+info : ''}</div>`
-).join("");
-
-let donnees = {};
-try{ donnees = JSON.parse(localStorage.getItem("al_actions")) || {}; }catch(e){}
-const sauver = () => { try{ localStorage.setItem("al_actions", JSON.stringify(donnees)); }catch(e){} };
-const fiche = id => donnees[id] ||= {com:[]};
-const total = d => d.com.reduce((n,c) => n + 1 + c.rep.length, 0);
-const age = t => { const m = Math.floor((Date.now()-t)/60000); return m < 1 ? "à l’instant" : m < 60 ? m+" min" : m < 1440 ? Math.floor(m/60)+" h" : Math.floor(m/1440)+" j"; };
-let courant = null, reponse = null;
-
-function el(tag, classe, texte){
-  const e = document.createElement(tag);
-  e.className = classe || "";
-  if(texte) e.textContent = texte;
-  return e;
-}
-function ligne(c, parent){
-  const l = el("div", parent ? "com-ligne sous" : "com-ligne");
-  const av = el("div", "com-av", c.nom.charAt(0));
-  const corps = el("div", "com-corps"), bulle = el("div", "bulle"), bas = el("div", "com-bas");
-  bulle.append(el("b", "", c.nom), el("div", "", c.texte));
-  const j = el("button", c.aime ? "choisi" : "", c.aime ? "J’aime · 1" : "J’aime");
-  j.onclick = () => { c.aime = !c.aime; sauver(); dessiner(); };
-  const r = el("button", "", "Répondre");
-  r.onclick = () => { reponse = parent || c; $("saisie").placeholder = "Répondre à " + c.nom; $("saisie").focus(); };
-  bas.append(el("span", "", age(c.t)), j, r);
-  corps.append(bulle, bas);
-  l.append(av, corps);
-  return l;
-}
-function dessiner(){
-  const d = fiche(courant.dataset.id);
-  $("liste").replaceChildren();
-  if(!d.com.length) $("liste").append(el("p", "aucun", "Aucun commentaire. Écrivez le premier."));
-  d.com.forEach(c => { $("liste").append(ligne(c)); c.rep.forEach(r => $("liste").append(ligne(r, c))); });
-}
-function ouvrirCommentaires(post){
-  courant = post; reponse = null;
-  $("saisie").value = ""; $("saisie").placeholder = "Écrire un commentaire…";
-  dessiner();
-  $("feuille").hidden = false;
-  history.pushState({com:true}, "");
-}
-
-function ajouterPost(titre, texte, photos, infos){
-  const post = document.createElement("article");
-  post.className = "carte post";
-  post.innerHTML = `<h3></h3><p></p>`;
-  post.querySelector("h3").textContent = titre;
-  post.querySelector("p").textContent = texte;
-
-  if(photos.length){
-    const g = document.createElement("div");
-    g.className = "galerie";
-    g.innerHTML = `<div class="defile">${photos.map(src =>
-      `<div class="photo" data-src="${src}" style="background-image:url('${src}'),linear-gradient(150deg,#2e0a4e,#ff4d1a)"></div>`).join("")}</div>`;
-    post.append(g);
-    if(photos.length > 1){
-      g.insertAdjacentHTML("beforeend", `<span class="compteur">1/${photos.length}</span><div class="points">${photos.map((_,i)=>`<span class="${i?'':'on'}">●</span>`).join("")}</div>`);
-      const d = g.querySelector(".defile");
-      d.onscroll = () => {
-        const n = Math.round(d.scrollLeft / d.clientWidth);
-        g.querySelector(".compteur").textContent = `${n+1}/${photos.length}`;
-        g.querySelectorAll(".points span").forEach((p,i)=>p.classList.toggle("on", i===n));
-      };
-    }
-  }
-
-  post.insertAdjacentHTML("beforeend", `
-    <div class="actions">
-      <button class="aime" aria-label="J’aime"><svg viewBox="0 0 24 24"><path d="M12 20S3 14.5 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.5C21 14.5 12 20 12 20z"/></svg><span></span></button>
-      <button class="com" aria-label="Commenter"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 10-4 7.5L21 21l-1.2-4.2A9 9 0 0021 12z"/></svg><span></span></button>
-      <button class="partager" aria-label="Partager"><svg viewBox="0 0 24 24"><path d="M22 3L2 10l8 4 4 8zM10 14L22 3"/></svg></button>
-      <button class="super" aria-label="Coup de cœur"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg></button>
-      <button class="passer" aria-label="Passer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <button class="match">Match</button>
-      <button class="garder" aria-label="Enregistrer"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg></button>
-    </div>
-    <div class="infos"></div>`);
-
-  const q = c => post.querySelector(c);
-  const id = titre === "Vous" ? "vous-" + Date.now() : titre;
-  post.dataset.id = id;
-  const d = fiche(id);
-  q(".infos").textContent = infos;
-  const peindre = () => {
-    ["aime","super","garder","match"].forEach(k => q("."+k).classList.toggle("choisi", !!d[k]));
-    q(".aime span").textContent = d.aime ? 1 : "";
-    q(".match").textContent = d.match ? "Demandé ✓" : "Match";
-    q(".com span").textContent = total(d) || "";
-  };
-  post.peindre = peindre;
-  ["aime","super","garder","match"].forEach(k => q("."+k).onclick = () => { d[k] = !d[k]; sauver(); peindre(); });
-  q(".passer").onclick = () => post.remove();
-  q(".com").onclick = () => ouvrirCommentaires(post);
-  q(".partager").onclick = async () => {
-    try{
-      if(navigator.share) await navigator.share({title:"Afrolove", url:location.href});
-      else { await navigator.clipboard.writeText(location.href); q(".infos").textContent = "Lien copié ✓"; }
-    }catch(e){}
-  };
-  peindre();
-  $("fil").prepend(post);
-}
-ajouterPost("Kabeya", "Bienvenue sur Afrolove ❤️", ["kabeya.jpg"], "");
-ajouterPost("Calvin", "Bienvenue sur Afrolove ❤️", ["calvin.jpg"], "");
-
-let photo = null;
-// Compresse la photo sur le téléphone : 1080 pixels maximum, JPEG
-async function compresser(fichier){
-  const image = await createImageBitmap(fichier);
-  const echelle = Math.min(1, 1080 / Math.max(image.width, image.height));
-  const toile = document.createElement("canvas");
-  toile.width = Math.round(image.width * echelle);
-  toile.height = Math.round(image.height * echelle);
-  const ctx = toile.getContext("2d");
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, toile.width, toile.height);
-  ctx.drawImage(image, 0, 0, toile.width, toile.height);
-  return toile.toDataURL("image/jpeg", .75);
-}
-$("fichier").onchange = async e => {
-  const f = e.target.files[0];
-  if(!f) return;
-  $("publier").disabled = true;
-  $("texte").placeholder = "Préparation de la photo…";
-  try{ photo = await compresser(f); $("texte").placeholder = "Photo ajoutée ✅"; }
-  catch(x){ photo = null; $("texte").placeholder = "Image illisible, choisissez-en une autre"; }
-  $("publier").disabled = false;
-};
-$("publier").onclick = () => {
-  const t = $("texte").value.trim();
-  if(!t && !photo) return;
-  ajouterPost("Vous", t, photo ? [photo] : [], "À l’instant");
-  $("texte").value = ""; photo = null; $("fichier").value = "";
-  $("texte").placeholder = "Quoi de neuf ?";
-};
-
-let vu = null;
-const synchro = () => document.querySelectorAll("#actions-photo button").forEach(b =>
-  b.classList.toggle("choisi", vu.querySelector(b.dataset.c).classList.contains("choisi")));
-$("fil").addEventListener("click", e => {
-  const cible = e.target.closest(".photo, .post img");
-  if(!cible) return;
-  vu = cible.closest(".post");
-  $("grande").src = cible.dataset.src || cible.src;
-  $("visionneuse").hidden = false;
-  synchro();
-  history.pushState({photo:true}, "");
-});
-document.querySelectorAll("#actions-photo button").forEach(b => b.onclick = () => { vu.querySelector(b.dataset.c).click(); synchro(); });
-$("fermer").onclick = $("fermer-com").onclick = () => history.back();
-addEventListener("popstate", () => {
-  if(!$("feuille").hidden) $("feuille").hidden = true;
-  else $("visionneuse").hidden = true;
-});
-$("envoi").onsubmit = e => {
-  e.preventDefault();
-  const texte = $("saisie").value.trim();
-  if(!texte) return;
-  const c = {nom: window.monNom || "Vous", texte, t: Date.now(), rep: []};
-  (reponse ? reponse.rep : fiche(courant.dataset.id).com).push(c);
-  reponse = null;
-  $("saisie").value = ""; $("saisie").placeholder = "Écrire un commentaire…";
-  sauver(); dessiner(); courant.peindre();
-};
-
-let rang = 0, minuteur;
-function montrerStory(i){
-  clearTimeout(minuteur);
-  rang = i;
-  const [nom,,img] = stories[i];
-  $("story-img").src = img;
-  $("story-nom").textContent = nom;
-  $("temps").replaceWith($("temps").cloneNode());
-  minuteur = setTimeout(suivante, 5000);
-}
-const suivante = () => rang + 1 < stories.length ? montrerStory(rang+1) : history.back();
-$("stories").onclick = e => {
-  const c = e.target.closest(".story");
-  if(!c) return;
-  $("story").hidden = false;
-  history.pushState({story:true}, "");
-  montrerStory([...$("stories").children].indexOf(c));
-};
-$("story").onclick = () => { clearTimeout(minuteur); suivante(); };
-addEventListener("popstate", () => { clearTimeout(minuteur); $("story").hidden = true; });
-
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
-  document.querySelector("nav .actif").classList.remove("actif");
-  b.classList.add("actif");
-  const p = b.dataset.page;
-  if(p === "salon"){ location.href = "salon.html"; return; }
-  if(p === "Découvrir"){ location.href = "index.html#decouvrir"; return; }
-  if(p === "Matchs"){ location.href = "index.html#matchs"; return; }
-  if(p === "Profil"){ location.href = "index.html#compte"; return; }
-  $("accueil").hidden = p !== "accueil";
-  $("autre").hidden = p === "accueil";
-  $("autre").textContent = p + " : bientôt disponible";
-  scrollTo(0,0);
-});
-</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"}), db = getFirestore(app);
-const moi = document.getElementById("moi");
-const montrer = photo => { moi.textContent = ""; moi.style.backgroundImage = `url(${photo})`; };
-let garde = null;
-try{ garde = JSON.parse(localStorage.getItem("al_moi")); }catch(e){}
-if(garde?.photo) montrer(garde.photo);
-onAuthStateChanged(getAuth(app), async u => {
-  if(!u){ try{ localStorage.removeItem("al_moi"); localStorage.removeItem("al_direct"); }catch(e){} location.replace("index.html"); return; }
-  window.monNom = u.displayName;
-  if(garde?.uid === u.uid && Date.now() - garde.t < 3600000) return;
-  moi.style.backgroundImage = "";
-  moi.textContent = (u.displayName || "👤").charAt(0).toUpperCase();
-  try{
-    const photo = (await getDoc(doc(db,"users",u.uid))).data()?.photo;
-    if(photo?.startsWith("data:image/jpeg;base64,")){
-      montrer(photo);
-      localStorage.setItem("al_moi", JSON.stringify({uid:u.uid, photo, t:Date.now()}));
-    }
-  }catch(e){ console.error(e); }
+import {getFirestore,collection,getDocs,query,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"});
+const db = getFirestore(app), liste = document.getElementById("liste");
+let profils = [], filtre = "tous", moi = "";
+let hi = [];
+try{ hi = JSON.parse(localStorage.getItem("al_hi")) || []; }catch(e){}
+
+function el(tag, classe, texte){
+  const e = document.createElement(tag);
+  if(classe) e.className = classe;
+  if(texte) e.textContent = texte;
+  return e;
+}
+function message(t){ liste.replaceChildren(el("p","vide",t)); }
+
+function afficher(){
+  let l = [...profils];
+  if(filtre === "nouveaux") l.sort((a,b) => (b.creeLe?.seconds||0) - (a.creeLe?.seconds||0));
+  if(filtre === "hi") l = l.filter(p => hi.includes(p.id));
+  if(!l.length) return message(filtre === "hi" ? "Touchez « Hi » sur un profil pour le retrouver ici." : "Aucun autre membre pour le moment. Invitez vos amis à s’inscrire.");
+  liste.replaceChildren(...l.map(p => {
+    const nom = p.nom || p.name || p.displayName || "Membre";
+    const carte = el("article"), av = el("div","av"), info = el("div","info");
+    if(p.photo?.startsWith("data:image/jpeg;base64,")) av.style.backgroundImage = `url(${p.photo})`;
+    else av.textContent = nom.charAt(0).toUpperCase();
+    info.append(el("h2","",nom));
+    if(p.age) info.append(el("span","age",p.age + " ans"));
+    info.append(el("p","",p.bio || p.ville || "Sur AfroLove"));
+    const b = el("button","hi");
+    const peindre = () => {
+      const ok = hi.includes(p.id);
+      b.textContent = ok ? "Hi ✓" : "♥ Hi";
+      b.setAttribute("aria-pressed", ok);
+    };
+    b.onclick = () => {
+      hi = hi.includes(p.id) ? hi.filter(x => x !== p.id) : [...hi, p.id];
+      try{ localStorage.setItem("al_hi", JSON.stringify(hi)); }catch(e){}
+      filtre === "hi" ? afficher() : peindre();
+    };
+    peindre();
+    carte.append(av, info, b);
+    return carte;
+  }));
+}
+
+document.querySelectorAll(".onglets button").forEach(b => b.onclick = () => {
+  document.querySelector(".onglets .actif").classList.remove("actif");
+  b.classList.add("actif");
+  filtre = b.dataset.f;
+  afficher();
 });
-if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+onAuthStateChanged(getAuth(app), async u => {
+  if(!u){ location.replace("index.html"); return; }
+  moi = u.uid;
+  try{
+    const r = await getDocs(query(collection(db,"users"), limit(30)));
+    profils = r.docs.filter(d => d.id !== moi).map(d => ({...d.data(), id:d.id}));
+    afficher();
+  }catch(e){
+    console.error(e);
+    message("Impossible de charger les profils. Vérifiez la connexion et les règles Firestore.");
+  }
+});
 </script>
 </body>
 </html>
