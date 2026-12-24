@@ -252,9 +252,27 @@ ajouterPost("Kabeya", "Bienvenue sur Afrolove ❤️", ["kabeya.jpg"], "");
 ajouterPost("Calvin", "Bienvenue sur Afrolove ❤️", ["calvin.jpg"], "");
 
 let photo = null;
-$("fichier").onchange = e => {
+// Compresse la photo sur le téléphone : 1080 pixels maximum, JPEG
+async function compresser(fichier){
+  const image = await createImageBitmap(fichier);
+  const echelle = Math.min(1, 1080 / Math.max(image.width, image.height));
+  const toile = document.createElement("canvas");
+  toile.width = Math.round(image.width * echelle);
+  toile.height = Math.round(image.height * echelle);
+  const ctx = toile.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, toile.width, toile.height);
+  ctx.drawImage(image, 0, 0, toile.width, toile.height);
+  return toile.toDataURL("image/jpeg", .75);
+}
+$("fichier").onchange = async e => {
   const f = e.target.files[0];
-  if(f){ photo = URL.createObjectURL(f); $("texte").placeholder = "Photo ajoutée ✅"; }
+  if(!f) return;
+  $("publier").disabled = true;
+  $("texte").placeholder = "Préparation de la photo…";
+  try{ photo = await compresser(f); $("texte").placeholder = "Photo ajoutée ✅"; }
+  catch(x){ photo = null; $("texte").placeholder = "Image illisible, choisissez-en une autre"; }
+  $("publier").disabled = false;
 };
 $("publier").onclick = () => {
   const t = $("texte").value.trim();
