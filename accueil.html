@@ -327,7 +327,7 @@ $("stories").onclick = e => {
   if(!c) return;
   $("story").hidden = false;
   history.pushState({story:true}, "");
-  montrerStory([...$("stories").children].indexOf(c));
+  montrerStory([...$("stories").querySelectorAll(".story:not(.nv)")].indexOf(c));
 };
 $("story").onclick = () => { clearTimeout(minuteur); suivante(); };
 addEventListener("popstate", () => { clearTimeout(minuteur); $("story").hidden = true; });
@@ -372,5 +372,6 @@ onAuthStateChanged(getAuth(app), async u => {
 });
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
+<script type="module" src="nouveau.js?v=2"></script>
 </body>
 </html>
