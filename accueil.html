@@ -357,7 +357,7 @@ let garde = null;
 try{ garde = JSON.parse(localStorage.getItem("al_moi")); }catch(e){}
 if(garde?.photo) montrer(garde.photo);
 onAuthStateChanged(getAuth(app), async u => {
-  if(!u){ try{ localStorage.removeItem("al_moi"); }catch(e){} return; }
+  if(!u){ try{ localStorage.removeItem("al_moi"); localStorage.removeItem("al_direct"); }catch(e){} location.replace("index.html"); return; }
   window.monNom = u.displayName;
   if(garde?.uid === u.uid && Date.now() - garde.t < 3600000) return;
   moi.style.backgroundImage = "";
