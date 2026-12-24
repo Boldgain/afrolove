@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AfroLove – Discussion</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Roboto,Arial,sans-serif}
+html,body{height:100%}
+body{background:#f6f3f8;color:#1c1028;display:flex;flex-direction:column;max-width:520px;margin:auto;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px}
+header a{font-size:26px;color:#1c1028;text-decoration:none}
+header b{flex:1;text-align:center;font-size:19px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.en-ligne::before{content:"● ";color:#1fc46a}
+header button{border:0;background:none;font-size:20px}
+#fil{flex:1;overflow-y:auto;padding:0 12px}
+.fiche{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:14px;margin-bottom:12px}
+.fiche img{width:76px;height:76px;border-radius:14px;object-fit:cover}
+.fiche p{color:#85758f;font-size:14px;margin-top:4px}
+.coeur{margin-left:auto;text-align:center;color:#e8336d;font-size:28px;font-size:26px}
+.coeur small{display:block;font-size:12px;font-weight:700}
+.msg{width:fit-content;max-width:80%;background:#fff;border-radius:18px;padding:10px 14px;margin:8px auto 0 0;overflow-wrap:anywhere}
+.moi{margin:8px 0 0 auto;background:#ff4d1a;color:#fff}
+.rangee{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;flex:none}
+.rangee button{flex:none;border:1px solid #e2dbe8;background:#fff;border-radius:20px;padding:8px 14px;font-size:14px;color:#1c1028}
+form{display:flex;gap:8px;padding:8px 12px 12px}
+input{flex:1;min-width:0;border:0;border-radius:24px;padding:13px 16px;font-size:16px;background:#fff}
+form button{border:0;border-radius:24px;padding:0 18px;font-weight:700;background:#2e0a4e;color:#fff}
+#erreur{text-align:center;color:#b3261e;font-size:13px}
+</style>
+</head>
+<body>
+<header><a href="index.html#matchs" aria-label="Retour">‹</a><b id="nom">Chargement…</b><button id="bloquer" aria-label="Signaler et bloquer">⚑</button></header>
+<div id="fil"><div class="fiche" id="fiche"></div><div id="messages"></div></div>
+<p id="erreur"></p>
+<div class="rangee" id="rapides"></div>
+<div class="rangee" id="emojis"></div>
+<form id="envoi"><input id="saisie" placeholder="Dis quelque chose" maxlength="500" autocomplete="off"><button>Envoyer</button></form>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"});
+const db = F.getFirestore(app), $ = id => document.getElementById(id);
+const ref = (...p) => F.doc(db, ...p);
+const existe = async (...p) => (await F.getDoc(ref(...p))).exists();
+const autre = new URLSearchParams(location.search).get("avec");
+let uid, col, pret = false;
+
+async function envoyer(texte){
+  if(!pret || !texte) return false;
+  try{ F.addDoc(col, {from:uid, text:texte, at:F.serverTimestamp()}).catch(() => $("erreur").textContent = "Message non envoyé."); return true; }
+  catch(e){ $("erreur").textContent = "Message non envoyé."; return false; }
+}
+function rangee(id, liste, action){
+  liste.forEach(t => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = t; b.onclick = () => action(t);
+    $(id).append(b);
+  });
+}
+rangee("rapides", ["Salut, comment ça va ?","Enchanté de te rencontrer","Que fais-tu ?","Joyeuses fêtes !"], envoyer);
+rangee("emojis", ["😊","😍","😘","🥰","😂","❤️","🌹","👋"], t => $("saisie").value += t);
+$("envoi").onsubmit = async e => {
+  e.preventDefault();
+  if(await envoyer($("saisie").value.trim())) $("saisie").value = "";
+};
+
+onAuthStateChanged(getAuth(app), async u => {
+  if(!u || !u.emailVerified) return location.replace("index.html");
+  if(!autre) return location.replace("index.html#matchs");
+  uid = u.uid;
+  try{
+    const [aime, aimeMoi, b1, b2, fiche] = await Promise.all([
+      existe("likes",uid+"_"+autre), existe("likes",autre+"_"+uid),
+      existe("blocks",uid+"_"+autre), existe("blocks",autre+"_"+uid),
+      F.getDoc(ref("users",autre))
+    ]);
+    const p = fiche.data();
+    if(!aime || !aimeMoi || b1 || b2 || !p) return $("nom").textContent = "Discussion indisponible";
+    $("nom").textContent = p.name;
+    $("nom").classList.toggle("en-ligne", !!p.vu && Date.now() - p.vu.toMillis() < 5*60000);
+    $("fiche").innerHTML = `<img alt=""><div><b></b><p></p></div><div class="coeur">♥<small id="niveau">Niveau 0</small></div>`;
+    if(String(p.photo).startsWith("data:image/jpeg;base64,")) $("fiche").querySelector("img").src = p.photo;
+    $("fiche").querySelector("b").textContent = p.name + ", " + p.age;
+    $("fiche").querySelector("p").textContent = [p.city, p.looking].filter(Boolean).join(" · ");
+    col = F.collection(db,"chats",[uid,autre].sort().join("_"),"messages");
+    pret = true;
+    F.onSnapshot(F.query(col, F.orderBy("at"), F.limitToLast(100)), s => {
+      const tous = s.docs.map(d => d.data());
+      $("messages").replaceChildren(...tous.map(m => {
+        const e = document.createElement("div");
+        e.className = m.from === uid ? "msg moi" : "msg";
+        e.textContent = m.text;
+        return e;
+      }));
+      // Le niveau monte seulement quand les deux personnes écrivent
+      const miens = tous.filter(m => m.from === uid).length;
+      const echanges = Math.min(miens, tous.length - miens);
+      $("niveau").textContent = "Niveau " + [3,10,25].filter(n => echanges >= n).length;
+      $("fil").scrollTop = $("fil").scrollHeight;
+    }, () => $("erreur").textContent = "Messages indisponibles.");
+    $("bloquer").onclick = async () => {
+      if(!confirm("Signaler et bloquer " + p.name + " ?")) return;
+      try{
+        await F.addDoc(F.collection(db,"reports"), {from:uid, to:autre, at:F.serverTimestamp()});
+        await F.setDoc(ref("blocks",uid+"_"+autre), {from:uid, to:autre});
+        location.replace("index.html#matchs");
+      }catch(e){ $("erreur").textContent = "Blocage impossible."; }
+    };
+  }catch(e){ console.error(e); $("erreur").textContent = "Chargement impossible. " + (e.code || ""); }
+});
+</script>
+</body>
+</html>
