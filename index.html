@@ -42,6 +42,7 @@ nav button{margin:0;padding:10px 4px;font-size:13px}
 .ligne{display:flex;align-items:center;gap:12px;margin:0 0 2px;border:0;border-radius:4px;text-align:left;font-weight:500;padding:14px}
 .ligne:first-of-type{border-radius:16px 16px 4px 4px}.ligne:last-of-type{border-radius:4px 4px 16px 16px}
 .ligne::after{content:'›';margin-left:auto;font-size:22px;opacity:.5}
+.ligne:only-of-type{border-radius:16px}
 .danger{color:#ff7b7b}
 .auth{font-family:Arial,sans-serif}.auth *{font-family:Arial,sans-serif}
 .auth .logo{width:170px;margin:10px auto}
@@ -359,9 +360,15 @@ const reculer=()=>history.back();
 function account(){
  actif('n3');
  pile.length=0;
+ const ligne=(id,icone,texte,classe='')=>`<button class="ligne ${classe}" id="${id}"><span>${icone}</span><span>${texte}</span></button>`;
+ const groupe=(titre,lignes)=>`<div class="groupe"><h3>${titre}</h3>${lignes}</div>`;
  page(`<h2>Profil</h2>
- <div class="tete-profil">${img(me)}<div><p><b>${esc(me.name)}</b></p><p>${esc(auth.currentUser.email)}</p></div></div>
- <div class="groupe"><h3>Compte</h3><button class="ligne" id="param"><span>⚙️</span><span>Paramètres</span></button></div>`,true);
+ <div class="tete-profil">${img(me)}<div><p><b>${esc(me.name)}</b></p><p>${esc(auth.currentUser.email)}</p></div></div>`
+ +groupe('Compte',ligne('edit','👤','Modifier mon profil')+ligne('video','🎬','Ma vidéo')+ligne('mdp','🔑','Changer le mot de passe'))
+ +groupe('Paramètres',ligne('param','⚙️','Paramètres')),true);
+ $('#edit').onclick=()=>ouvrir(run(editProfile),account);
+ $('#video').onclick=()=>ouvrir(maVideo,account);
+ $('#mdp').onclick=run(async()=>{ await A.sendPasswordResetEmail(auth,auth.currentUser.email); say('Un email de changement de mot de passe vient d’être envoyé.'); });
  $('#param').onclick=()=>ouvrir(parametres,account);
 }
 
@@ -372,13 +379,9 @@ function parametres(){
  const groupe=(titre,lignes)=>`<div class="groupe"><h3>${titre}</h3>${lignes}</div>`;
  page(`<h2>Paramètres</h2>
  <div class="tete-profil">${img(me)}<div><p><b>${esc(me.name)}</b></p><p>${esc(u.email)}</p></div></div>`
- +groupe('Compte',ligne('edit','👤','Modifier mon profil')+ligne('video','🎬','Ma vidéo')+ligne('mdp','🔑','Changer le mot de passe'))
  +groupe('Préférences',ligne('langue','🌍','Langue'))
  +groupe('Application',ligne('maj','🔄','Mise à jour')+ligne('legal','🔒','Conditions et confidentialité'))
  +groupe('Session',ligne('out','🚪','Se déconnecter')+ligne('del','🗑️','Supprimer mon compte','danger')),true);
- $('#edit').onclick=()=>ouvrir(run(editProfile),parametres);
- $('#video').onclick=()=>ouvrir(maVideo,parametres);
- $('#mdp').onclick=run(async()=>{ await A.sendPasswordResetEmail(auth,u.email); say('Un email de changement de mot de passe vient d’être envoyé.'); });
  $('#langue').onclick=()=>ouvrir(choixLangue,parametres);
  $('#maj').onclick=run(async()=>{
   say('Recherche de la mise à jour…');
