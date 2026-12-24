@@ -100,15 +100,6 @@ nav .actif{background:var(--o);color:#fff}
     <i class="logo"><img src="logo.jpg" alt="Logo Afrolove" onerror="this.parentNode.replaceWith('🧡')"></i>
     <span><b>Afro</b>love</span>
   </div>
-  <header>
-  <div class="marque">
-    <i class="logo"><img src="logo.jpg" alt="Logo Afrolove" onerror="this.parentNode.replaceWith('🧡')"></i>
-    <span><b>Afro</b>love</span>
-  </div>
-  <div class="icones">
-    <button onclick="location.href='index.html#matchs'" aria-label="Messages">💬</button>
-  </div>
-  </header>
 </header>
 
 <main>
@@ -336,7 +327,7 @@ $("stories").onclick = e => {
   if(!c) return;
   $("story").hidden = false;
   history.pushState({story:true}, "");
-  montrerStory([...$("stories").querySelectorAll(".story:not(.nv)")].indexOf(c));
+  montrerStory([...$("stories").children].indexOf(c));
 };
 $("story").onclick = () => { clearTimeout(minuteur); suivante(); };
 addEventListener("popstate", () => { clearTimeout(minuteur); $("story").hidden = true; });
@@ -381,6 +372,5 @@ onAuthStateChanged(getAuth(app), async u => {
 });
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
-<script type="module" src="nouveau.js?v=2"></script>
 </body>
 </html>
