@@ -60,6 +60,26 @@ nav .actif{background:var(--o);color:#fff}
 .post .photo,.post img{cursor:pointer}
 #visionneuse{position:fixed;inset:0;z-index:20;background:#000;display:flex;align-items:center;justify-content:center}
 #visionneuse img{max-width:100%;max-height:100%;object-fit:contain}
+#actions-photo{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);display:flex;justify-content:space-around;padding:12px;background:#000b}
+#actions-photo button{background:none;border:0;color:#fff;font-weight:700;font-size:14px;padding:8px}
+#actions-photo .choisi{color:var(--o)}
+#feuille{position:fixed;inset:0;z-index:30;background:#0007;display:flex;align-items:flex-end}
+.panneau{width:100%;max-width:520px;margin:auto auto 0;height:75%;background:#fff;border-radius:18px 18px 0 0;display:flex;flex-direction:column}
+.tete{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #eee}
+.tete button{border:0;background:none;font-size:20px}
+#liste{flex:1;overflow-y:auto;padding:12px}
+.aucun{text-align:center;color:#888;margin-top:30px}
+.com-ligne{display:flex;gap:8px;margin-bottom:10px}
+.com-ligne.sous{margin-left:42px}
+.com-av{width:34px;height:34px;flex:none;border-radius:50%;background:var(--v);color:#fff;display:grid;place-items:center;font-weight:700}
+.com-corps{min-width:0}
+.bulle{background:#f0f2f5;border-radius:16px;padding:8px 12px;font-size:14px;overflow-wrap:anywhere}
+.com-bas{display:flex;gap:14px;padding:4px 12px;font-size:12px;color:#666}
+.com-bas button{border:0;background:none;font-weight:700;color:#666;font-size:12px}
+.com-bas .choisi{color:var(--o)}
+#envoi{display:flex;gap:8px;padding:10px;border-top:1px solid #eee}
+#saisie{flex:1;min-width:0;border:0;background:#f0f2f5;border-radius:20px;padding:11px 14px;font-size:15px}
+#envoi button{border:0;background:var(--o);color:#fff;border-radius:20px;padding:0 16px;font-weight:700}
 #fermer{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;width:40px;height:40px;border:0;border-radius:50%;background:#fff3;color:#fff;font-size:20px}
 [hidden]{display:none!important}
 </style>
@@ -87,7 +107,13 @@ nav .actif{background:var(--o);color:#fff}
   
 </main>
 
-<div id="visionneuse" hidden><button id="fermer" aria-label="Fermer">✕</button><img id="grande" alt="Photo en grand"></div>
+<div id="visionneuse" hidden><button id="fermer" aria-label="Fermer">✕</button><img id="grande" alt="Photo en grand"><div id="actions-photo"><button data-c=".aime">♥ J’aime</button><button data-c=".com">💬 Commenter</button><button data-c=".partager">↗ Partager</button><button data-c=".match">Match</button></div></div>
+
+<div id="feuille" hidden><div class="panneau">
+  <div class="tete"><b>Commentaires</b><button id="fermer-com" aria-label="Fermer">✕</button></div>
+  <div id="liste"></div>
+  <form id="envoi"><input id="saisie" autocomplete="off" maxlength="500"><button>Envoyer</button></form>
+</div></div>
 
 <nav>
   <button class="actif" data-page="accueil"><span>🏠</span>Accueil</button>
@@ -106,6 +132,48 @@ const stories = [
 $("stories").innerHTML = stories.map(([nom,info,img]) =>
   `<div class="story"><div class="av" style="background-image:url('${img}'),linear-gradient(150deg,#2e0a4e,#ff4d1a)"></div>${nom}${info ? '<br>'+info : ''}</div>`
 ).join("");
+
+let donnees = {};
+try{ donnees = JSON.parse(localStorage.getItem("al_actions")) || {}; }catch(e){}
+const sauver = () => { try{ localStorage.setItem("al_actions", JSON.stringify(donnees)); }catch(e){} };
+const fiche = id => donnees[id] ||= {com:[]};
+const total = d => d.com.reduce((n,c) => n + 1 + c.rep.length, 0);
+const age = t => { const m = Math.floor((Date.now()-t)/60000); return m < 1 ? "à l’instant" : m < 60 ? m+" min" : m < 1440 ? Math.floor(m/60)+" h" : Math.floor(m/1440)+" j"; };
+let courant = null, reponse = null;
+
+function el(tag, classe, texte){
+  const e = document.createElement(tag);
+  e.className = classe || "";
+  if(texte) e.textContent = texte;
+  return e;
+}
+function ligne(c, parent){
+  const l = el("div", parent ? "com-ligne sous" : "com-ligne");
+  const av = el("div", "com-av", c.nom.charAt(0));
+  const corps = el("div", "com-corps"), bulle = el("div", "bulle"), bas = el("div", "com-bas");
+  bulle.append(el("b", "", c.nom), el("div", "", c.texte));
+  const j = el("button", c.aime ? "choisi" : "", c.aime ? "J’aime · 1" : "J’aime");
+  j.onclick = () => { c.aime = !c.aime; sauver(); dessiner(); };
+  const r = el("button", "", "Répondre");
+  r.onclick = () => { reponse = parent || c; $("saisie").placeholder = "Répondre à " + c.nom; $("saisie").focus(); };
+  bas.append(el("span", "", age(c.t)), j, r);
+  corps.append(bulle, bas);
+  l.append(av, corps);
+  return l;
+}
+function dessiner(){
+  const d = fiche(courant.dataset.id);
+  $("liste").replaceChildren();
+  if(!d.com.length) $("liste").append(el("p", "aucun", "Aucun commentaire. Écrivez le premier."));
+  d.com.forEach(c => { $("liste").append(ligne(c)); c.rep.forEach(r => $("liste").append(ligne(r, c))); });
+}
+function ouvrirCommentaires(post){
+  courant = post; reponse = null;
+  $("saisie").value = ""; $("saisie").placeholder = "Écrire un commentaire…";
+  dessiner();
+  $("feuille").hidden = false;
+  history.pushState({com:true}, "");
+}
 
 function ajouterPost(titre, texte, photos, infos){
   const post = document.createElement("article");
@@ -133,39 +201,38 @@ function ajouterPost(titre, texte, photos, infos){
 
   post.insertAdjacentHTML("beforeend", `
     <div class="actions">
-      <button class="aime" aria-label="J’aime"><svg viewBox="0 0 24 24"><path d="M12 20S3 14.5 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.5C21 14.5 12 20 12 20z"/></svg></button>
-      <button class="com" aria-label="Commenter"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 10-4 7.5L21 21l-1.2-4.2A9 9 0 0021 12z"/></svg><span>0</span></button>
+      <button class="aime" aria-label="J’aime"><svg viewBox="0 0 24 24"><path d="M12 20S3 14.5 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.5C21 14.5 12 20 12 20z"/></svg><span></span></button>
+      <button class="com" aria-label="Commenter"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 10-4 7.5L21 21l-1.2-4.2A9 9 0 0021 12z"/></svg><span></span></button>
       <button class="partager" aria-label="Partager"><svg viewBox="0 0 24 24"><path d="M22 3L2 10l8 4 4 8zM10 14L22 3"/></svg></button>
       <button class="super" aria-label="Coup de cœur"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg></button>
       <button class="passer" aria-label="Passer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <button class="match">Match</button>
       <button class="garder" aria-label="Enregistrer"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg></button>
     </div>
-    <div class="commentaires" hidden><section></section><input placeholder="Écrire un commentaire, puis Entrée"></div>
     <div class="infos"></div>`);
 
   const q = c => post.querySelector(c);
+  const id = titre === "Vous" ? "vous-" + Date.now() : titre;
+  post.dataset.id = id;
+  const d = fiche(id);
   q(".infos").textContent = infos;
+  const peindre = () => {
+    ["aime","super","garder","match"].forEach(k => q("."+k).classList.toggle("choisi", !!d[k]));
+    q(".aime span").textContent = d.aime ? 1 : "";
+    q(".match").textContent = d.match ? "Demandé ✓" : "Match";
+    q(".com span").textContent = total(d) || "";
+  };
+  post.peindre = peindre;
+  ["aime","super","garder","match"].forEach(k => q("."+k).onclick = () => { d[k] = !d[k]; sauver(); peindre(); });
   q(".passer").onclick = () => post.remove();
-  q(".match").onclick = () => {
-    const envoye = q(".match").classList.toggle("choisi");
-    q(".match").textContent = envoye ? "Demandé ✓" : "Match";
+  q(".com").onclick = () => ouvrirCommentaires(post);
+  q(".partager").onclick = async () => {
+    try{
+      if(navigator.share) await navigator.share({title:"Afrolove", url:location.href});
+      else { await navigator.clipboard.writeText(location.href); q(".infos").textContent = "Lien copié ✓"; }
+    }catch(e){}
   };
-  [".super", ".aime", ".garder"].forEach(c => q(c).onclick = () => q(c).classList.toggle("choisi"));
-  q(".com").onclick = () => q(".commentaires").hidden = !q(".commentaires").hidden;
-  q("input").onkeydown = e => {
-    const v = e.target.value.trim();
-    if(e.key !== "Enter" || !v) return;
-    const l = document.createElement("div");
-    l.textContent = "Vous : " + v;
-    q("section").append(l);
-    q(".com span").textContent = q("section").children.length;
-    e.target.value = "";
-  };
-  q(".partager").onclick = () => {
-    if(navigator.share) navigator.share({title:"Afrolove", url:location.href}).catch(()=>{});
-    else q(".infos").textContent = "Le partage n’est pas disponible sur ce navigateur.";
-  };
+  peindre();
   $("fil").prepend(post);
 }
 ajouterPost("Kabeya", "Bienvenue sur Afrolove ❤️", ["kabeya.jpg"], "");
@@ -184,15 +251,34 @@ $("publier").onclick = () => {
   $("texte").placeholder = "Quoi de neuf ?";
 };
 
+let vu = null;
+const synchro = () => document.querySelectorAll("#actions-photo button").forEach(b =>
+  b.classList.toggle("choisi", vu.querySelector(b.dataset.c).classList.contains("choisi")));
 $("fil").addEventListener("click", e => {
   const cible = e.target.closest(".photo, .post img");
   if(!cible) return;
+  vu = cible.closest(".post");
   $("grande").src = cible.dataset.src || cible.src;
   $("visionneuse").hidden = false;
+  synchro();
   history.pushState({photo:true}, "");
 });
-$("fermer").onclick = () => history.back();
-addEventListener("popstate", () => $("visionneuse").hidden = true);
+document.querySelectorAll("#actions-photo button").forEach(b => b.onclick = () => { vu.querySelector(b.dataset.c).click(); synchro(); });
+$("fermer").onclick = $("fermer-com").onclick = () => history.back();
+addEventListener("popstate", () => {
+  if(!$("feuille").hidden) $("feuille").hidden = true;
+  else $("visionneuse").hidden = true;
+});
+$("envoi").onsubmit = e => {
+  e.preventDefault();
+  const texte = $("saisie").value.trim();
+  if(!texte) return;
+  const c = {nom: window.monNom || "Vous", texte, t: Date.now(), rep: []};
+  (reponse ? reponse.rep : fiche(courant.dataset.id).com).push(c);
+  reponse = null;
+  $("saisie").value = ""; $("saisie").placeholder = "Écrire un commentaire…";
+  sauver(); dessiner(); courant.peindre();
+};
 
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelector("nav .actif").classList.remove("actif");
@@ -211,6 +297,7 @@ import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.
 const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"}), db = getFirestore(app);
 onAuthStateChanged(getAuth(app), async u => {
   if(!u) return;
+  window.monNom = u.displayName;
   const moi = document.getElementById("moi");
   moi.textContent = (u.displayName || "👤").charAt(0).toUpperCase();
   try{
