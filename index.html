@@ -22,7 +22,14 @@ button.main{background:#FF8C00;color:#000;border:0}
 .me{background:#FF8C00;color:#000;margin:8px 0 0 auto}
 nav{position:fixed;bottom:0;left:0;right:0;max-width:420px;margin:auto;display:flex;gap:6px;background:#12001F;padding:8px}
 nav button{margin:0;padding:10px 4px;font-size:13px}
-[hidden]{display:none}
+[hidden]{display:none!important}
+.tc{position:relative;height:62vh;border-radius:20px;overflow:hidden;background:#2A0A4A center/cover;touch-action:none;user-select:none}
+.tc div{position:absolute;left:0;right:0;bottom:0;padding:50px 16px 12px;background:linear-gradient(transparent,#000d)}
+.tc div h2,.tc div p{text-align:left;color:#fff}
+.filtres{display:flex;gap:6px}.filtres input{margin:0;padding:10px;min-width:0}
+.tc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.tc button{position:absolute;top:10px;right:10px;width:44px;margin:0;padding:10px;background:#0008}
+.choix{display:flex;gap:8px}.choix #report{flex:0 0 64px}
 .auth{font-family:Arial,sans-serif}.auth *{font-family:Arial,sans-serif}
 .auth .logo{width:170px;margin:10px auto}
 .auth h1{color:#fff;font-size:30px;margin:0}.auth h1 span{color:#FF8C00}
@@ -47,6 +54,8 @@ import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestor
 
 const firebaseConfig={apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"};
 const CONTACT="ton-email@exemple.com";
+const CLOUD_NAME=""; // Cloudinary : nom du cloud
+const CLOUD_PRESET=""; // Cloudinary : preset « unsigned »
 
 const app=initializeApp(firebaseConfig), auth=A.getAuth(app), db=F.getFirestore(app);
 auth.languageCode='fr';
@@ -131,7 +140,7 @@ function register(){
 
 function legal(back){
  page(`<h2>Conditions d’utilisation</h2><div class="card"><p>Réservé aux adultes de 18 ans et plus. Un seul compte par personne, avec ta vraie photo. Harcèlement, arnaques, demandes d’argent, faux profils et contenus sexuels ou illégaux sont interdits. Un compte signalé peut être suspendu.</p></div>
- <h2>Confidentialité</h2><div class="card"><p>Nous gardons ton email, ta date de naissance, ton profil, ta photo, tes préférences, tes likes et tes messages pour faire fonctionner le service. Ton profil est visible par les membres vérifiés. Les données sont hébergées par Google Firebase et ne sont pas vendues. Tu peux supprimer ton compte, et demander l’effacement du reste à ${esc(CONTACT)}.</p></div>
+ <h2>Confidentialité</h2><div class="card"><p>Nous gardons ton email, ta date de naissance, ton profil, ta photo, ta vidéo, tes préférences, tes likes et tes messages pour faire fonctionner le service. Ton profil est visible par les membres vérifiés. Les données sont hébergées par Google Firebase et ne sont pas vendues. Tu peux supprimer ton compte, et demander l’effacement du reste à ${esc(CONTACT)}.</p></div>
  <button id="back">Retour</button>`);
  $('#back').onclick=back;
 }
@@ -176,27 +185,84 @@ async function editProfile(){
  });
 }
 
+const filtres={min:'',max:'',ville:''};
 async function discover(note=''){
- page('<h2>AfroLove</h2><p>Recherche…</p>',true);
+ page('<h2>Découvrir</h2><p>Recherche…</p>',true);
  const id=auth.currentUser.uid, col=F.collection(db,'users');
  const q=me.want==='all'?F.query(col,F.limit(50)):F.query(col,F.where('gender','==',me.want),F.limit(50));
- let found=null;
+ let tous=[];
  for(const d of (await F.getDocs(q)).docs){
   const p=d.data();
   if(d.id===id||(p.want!=='all'&&p.want!==me.gender)) continue;
-  if(await exists('likes',id+'_'+d.id)||await exists('passes',id+'_'+d.id)||await exists('blocks',id+'_'+d.id)||await exists('blocks',d.id+'_'+id)) continue;
-  found={id:d.id,...p}; break;
+  const vus=await Promise.all([exists('likes',id+'_'+d.id),exists('passes',id+'_'+d.id),exists('blocks',id+'_'+d.id),exists('blocks',d.id+'_'+id)]);
+  if(!vus.includes(true)) tous.push({id:d.id,...p});
  }
- page(`<h2>AfroLove</h2>${note?`<p>${esc(note)}</p>`:''}`+(found?`${img(found)}<h2>${esc(found.name)}, ${esc(found.age)}</h2><p>📍 ${esc(found.city)} · ${esc(found.looking)}</p>
- <button class="main" id="like">❤️ J’aime</button><button id="pass">✖️ Passer</button>`:'<p>Aucun nouveau profil pour le moment. Reviens bientôt.</p>'),true);
- if(!found) return;
+ page(`<h2>Découvrir</h2>${note?`<p>${esc(note)}</p>`:''}
+ <div class="filtres"><input id="min" type="number" placeholder="Âge min." value="${esc(filtres.min)}"><input id="max" type="number" placeholder="Âge max." value="${esc(filtres.max)}"><input id="ville" placeholder="Ville" value="${esc(filtres.ville)}"></div>
+ <div id="zone"></div>
+ <div class="choix" id="choix"><button id="pass">✕ Passer</button><button class="main" id="like">♥ J’aime</button><button id="report" aria-label="Signaler et bloquer">⚑</button></div>`,true);
+ let found=null, busy=false;
  const act=type=>run(async()=>{
-  $('#like').disabled=$('#pass').disabled=true;
-  await F.setDoc(ref(type,id+'_'+found.id),{from:id,to:found.id});
-  const match=type==='likes'&&await exists('likes',found.id+'_'+id);
-  await discover(match?`🎉 Match avec ${found.name} !`:'');
+  if(!found||busy) return;
+  if(type==='blocks'&&!confirm('Signaler et bloquer '+found.name+' ?')) return show();
+  busy=true;
+  const p=found;
+  try{
+   if(type==='blocks') await F.addDoc(F.collection(db,'reports'),{from:id,to:p.id,at:F.serverTimestamp()});
+   await F.setDoc(ref(type,id+'_'+p.id),{from:id,to:p.id});
+   const match=type==='likes'&&await exists('likes',p.id+'_'+id);
+   tous=tous.filter(x=>x.id!==p.id);
+   show();
+   if(match) say(`🎉 Match avec ${p.name} ! Va dans Matchs pour discuter.`);
+  }finally{busy=false}
  });
- $('#like').onclick=act('likes'); $('#pass').onclick=act('passes');
+ function show(){
+  found=tous.find(p=>p.age>=(+filtres.min||18)&&p.age<=(+filtres.max||99)&&String(p.city||'').toLowerCase().includes(filtres.ville.trim().toLowerCase()));
+  $('#choix').hidden=!found;
+  say('');
+  if(!found){ $('#zone').innerHTML='<p>Aucun nouveau profil pour le moment. Reviens bientôt.</p>'; return; }
+  $('#zone').innerHTML=`<div class="tc"><div><h2>${esc(found.name)}, ${esc(found.age)}</h2><p>📍 ${esc(found.city)} · ${esc(found.looking)}</p></div></div>`;
+  const carte=$('.tc');
+  if(String(found.photo).startsWith('data:image/jpeg;base64,')) carte.style.backgroundImage=`url("${found.photo}")`;
+  F.getDoc(ref('videos',found.id)).then(d=>{
+   const url=d.data()?.url;
+   if(!carte.isConnected||!String(url).startsWith('https://res.cloudinary.com/')) return;
+   const v=document.createElement('video'), son=document.createElement('button');
+   v.src=url; v.muted=v.loop=v.autoplay=v.playsInline=true;
+   son.textContent='🔇';
+   son.onpointerdown=e=>e.stopPropagation();
+   son.onclick=()=>{v.muted=!v.muted; son.textContent=v.muted?'🔇':'🔊'};
+   carte.prepend(v); carte.append(son);
+  }).catch(()=>{});
+  let depart=null, dx=0;
+  carte.onpointerdown=e=>{depart=e.clientX; dx=0; carte.setPointerCapture(e.pointerId)};
+  carte.onpointermove=e=>{ if(depart===null) return; dx=e.clientX-depart; carte.style.transform=`translateX(${dx}px) rotate(${dx/20}deg)`; };
+  carte.onpointerup=()=>{depart=null; carte.style.transform=''; if(Math.abs(dx)>100) act(dx>0?'likes':'passes')()};
+  carte.onpointercancel=()=>{depart=null; carte.style.transform=''};
+ }
+ ['min','max','ville'].forEach(k=>$('#'+k).oninput=e=>{filtres[k]=e.target.value; show()});
+ $('#like').onclick=act('likes'); $('#pass').onclick=act('passes'); $('#report').onclick=act('blocks');
+ show();
+}
+
+function maVideo(){
+ const id=auth.currentUser.uid;
+ page(`<h2>Ma vidéo</h2><p>15 secondes maximum, 15 Mo maximum. Elle sera visible par les membres.</p><input id="vid" type="file" accept="video/*"><button id="suppr">Supprimer ma vidéo</button><button id="back">Retour</button>`,true);
+ $('#back').onclick=account;
+ $('#suppr').onclick=run(async()=>{await F.deleteDoc(ref('videos',id)); say('Vidéo retirée.')});
+ $('#vid').onchange=run(async e=>{
+  const file=e.target.files[0]; if(!file) return;
+  if(!CLOUD_NAME||!CLOUD_PRESET) return say('Les vidéos seront bientôt disponibles.');
+  if(file.size>15*1024*1024) return say('Vidéo trop lourde (15 Mo maximum).');
+  const duree=await new Promise((ok,non)=>{const v=document.createElement('video'); v.preload='metadata'; v.onloadedmetadata=()=>ok(v.duration); v.onerror=()=>non(new Error('video')); v.src=URL.createObjectURL(file)});
+  if(!(duree<=16)) return say('Vidéo trop longue (15 secondes maximum).');
+  say('Envoi en cours…');
+  const data=new FormData(); data.append('file',file); data.append('upload_preset',CLOUD_PRESET);
+  const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`,{method:'POST',body:data});
+  if(!r.ok) throw new Error('envoi');
+  await F.setDoc(ref('videos',id),{url:(await r.json()).secure_url});
+  say('Vidéo enregistrée ✓');
+ });
 }
 
 async function matches(){
@@ -232,8 +298,9 @@ function chat(p){
 
 function account(){
  page(`<h2>Mon compte</h2>${img(me)}<p>${esc(me.name)} · ${esc(auth.currentUser.email)}</p>
- <button id="edit">Modifier mon profil</button><button id="legal">Conditions et confidentialité</button><button id="out">Se déconnecter</button><button id="del">Supprimer mon compte</button>`,true);
+ <button id="edit">Modifier mon profil</button><button id="video">🎬 Ma vidéo</button><button id="legal">Conditions et confidentialité</button><button id="out">Se déconnecter</button><button id="del">Supprimer mon compte</button>`,true);
  $('#edit').onclick=run(editProfile);
+ $('#video').onclick=maVideo;
  $('#legal').onclick=()=>legal(account);
  $('#out').onclick=()=>A.signOut(auth);
  $('#del').onclick=()=>{
@@ -242,7 +309,7 @@ function account(){
   $('#f').onsubmit=run(async e=>{
    const u=auth.currentUser;
    await A.reauthenticateWithCredential(u,A.EmailAuthProvider.credential(u.email,e.target.elements.pass.value));
-   await F.deleteDoc(ref('users',u.uid)); await F.deleteDoc(ref('private',u.uid)); await A.deleteUser(u);
+   await F.deleteDoc(ref('videos',u.uid)); await F.deleteDoc(ref('users',u.uid)); await F.deleteDoc(ref('private',u.uid)); await A.deleteUser(u);
   });
  };
 }
