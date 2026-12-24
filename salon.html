@@ -20,6 +20,7 @@ button{border:0;border-radius:14px;padding:13px;font-weight:700;background:#e9c4
 .moi{margin:8px 0 0 auto;background:#e9c46a;color:#160322}
 form{display:flex;gap:8px;margin-top:14px}
 input{flex:1;min-width:0;border:0;border-radius:14px;padding:12px;font-size:16px}
+body{background:#ffd6e7;color:#3a0a2a}a,h1{color:#a3124f}p{color:#5a2a45}.offre{background:#fff;color:#3a0a2a;border-color:#e75a8d}.offre b{color:#a3124f}.ligne,.msg{background:#fff;color:#3a0a2a}.moi{background:#e75a8d;color:#fff}button{background:#e75a8d;color:#fff}input{border:1px solid #e75a8d}
 </style>
 </head>
 <body>
@@ -100,5 +101,6 @@ onAuthStateChanged(getAuth(app), async u => {
   liste().catch(() => vue.replaceChildren(el("p","Impossible de charger vos matchs.")));
 });
 </script>
+<script type="module" src="nouveau.js?v=2"></script>
 </body>
 </html>
