@@ -314,6 +314,9 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   b.classList.add("actif");
   const p = b.dataset.page;
   if(p === "salon"){ location.href = "salon.html"; return; }
+  if(p === "Découvrir"){ location.href = "index.html#decouvrir"; return; }
+  if(p === "Matchs"){ location.href = "index.html#matchs"; return; }
+  if(p === "Profil"){ location.href = "index.html#compte"; return; }
   $("accueil").hidden = p !== "accueil";
   $("autre").hidden = p === "accueil";
   $("autre").textContent = p + " : bientôt disponible";
