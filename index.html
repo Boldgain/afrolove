@@ -117,7 +117,7 @@ const img=p=>String(p.photo).startsWith('data:image/jpeg;base64,')?`<img class="
 const ref=(...p)=>F.doc(db,...p);
 const exists=async(...p)=>(await F.getDoc(ref(...p))).exists();
 let me=null, stop=null;
-function page(html,menu=false){ if(stop){stop();stop=null} nav.hidden=!menu; document.body.classList.toggle('clair',menu||!!me); view.innerHTML=html+'<div class="err" id="err" role="alert"></div>'; }
+function page(html,menu=false){ if(stop){stop();stop=null} nav.hidden=!menu; document.body.classList.toggle('clair',menu||!!me); view.innerHTML=html+'<div class="err" id="err" role="alert"></div>'; scrollTo(0,0); }
 const say=t=>{
  let el=$('#err');
  if(!el){ el=document.createElement('div'); el.id='err'; el.className='err'; view.append(el); }
@@ -351,12 +351,21 @@ function chat(p){
  });
 }
 
-let retour=null;
-function ouvrir(ecran,precedent){ history.pushState({sous:1},''); retour=precedent; ecran(); }
-addEventListener('popstate',()=>{ const r=retour; retour=null; if(r&&me) r(); });
+const pile=[];
+function ouvrir(ecran,precedent){ history.pushState({sous:pile.length+1},''); pile.push(precedent); ecran(); }
+addEventListener('popstate',()=>{ const r=pile.pop(); if(r&&me) r(); });
 const reculer=()=>history.back();
 
 function account(){
+ actif('n3');
+ pile.length=0;
+ page(`<h2>Profil</h2>
+ <div class="tete-profil">${img(me)}<div><p><b>${esc(me.name)}</b></p><p>${esc(auth.currentUser.email)}</p></div></div>
+ <div class="groupe"><h3>Compte</h3><button class="ligne" id="param"><span>⚙️</span><span>Paramètres</span></button></div>`,true);
+ $('#param').onclick=()=>ouvrir(parametres,account);
+}
+
+function parametres(){
  actif('n3');
  const u=auth.currentUser;
  const ligne=(id,icone,texte,classe='')=>`<button class="ligne ${classe}" id="${id}"><span>${icone}</span><span>${texte}</span></button>`;
@@ -367,19 +376,19 @@ function account(){
  +groupe('Préférences',ligne('langue','🌍','Langue'))
  +groupe('Application',ligne('maj','🔄','Mise à jour')+ligne('legal','🔒','Conditions et confidentialité'))
  +groupe('Session',ligne('out','🚪','Se déconnecter')+ligne('del','🗑️','Supprimer mon compte','danger')),true);
- $('#edit').onclick=()=>ouvrir(run(editProfile),account);
- $('#video').onclick=()=>ouvrir(maVideo,account);
+ $('#edit').onclick=()=>ouvrir(run(editProfile),parametres);
+ $('#video').onclick=()=>ouvrir(maVideo,parametres);
  $('#mdp').onclick=run(async()=>{ await A.sendPasswordResetEmail(auth,u.email); say('Un email de changement de mot de passe vient d’être envoyé.'); });
- $('#langue').onclick=()=>ouvrir(choixLangue,account);
+ $('#langue').onclick=()=>ouvrir(choixLangue,parametres);
  $('#maj').onclick=run(async()=>{
   say('Recherche de la mise à jour…');
   await (await navigator.serviceWorker?.getRegistration())?.update();
   if(window.caches) await Promise.all((await caches.keys()).map(k=>caches.delete(k)));
   location.reload();
  });
- $('#legal').onclick=()=>ouvrir(()=>legal(reculer),account);
+ $('#legal').onclick=()=>ouvrir(()=>legal(reculer),parametres);
  $('#out').onclick=()=>{ if(confirm('Se déconnecter ?')) A.signOut(auth); };
- $('#del').onclick=()=>ouvrir(suppression,account);
+ $('#del').onclick=()=>ouvrir(suppression,parametres);
 }
 
 function choixLangue(){
