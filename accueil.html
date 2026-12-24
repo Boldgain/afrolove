@@ -8,9 +8,10 @@
 :root{--o:#ff4d1a;--v:#2e0a4e;--fond:#f0f2f5;--carte:#fff}
 *{box-sizing:border-box;margin:0;padding:0;font-family:Roboto,Arial,sans-serif}
 body{background:var(--fond);color:#111;padding-bottom:110px}
-header{position:sticky;top:0;z-index:5;background:var(--carte);display:flex;align-items:center;justify-content:space-between;padding:14px;box-shadow:0 1px 6px #0002}
-.marque{display:flex;align-items:center;gap:8px;font-size:26px;font-weight:800;color:var(--v)}
-.marque img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+header{position:sticky;top:0;z-index:5;background:var(--carte);display:flex;align-items:center;justify-content:space-between;padding:9px 14px;box-shadow:0 1px 6px #0002}
+.marque{display:flex;align-items:center;gap:8px;font-size:23px;font-weight:800;color:var(--v)}
+.logo{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none}
+.logo img{width:100%;height:100%;object-fit:cover;transform:scale(1.6);display:block}
 .marque b{color:var(--o)}
 .icones button{background:none;border:0;font-size:21px;padding:4px}
 main{max-width:520px;margin:auto}
@@ -27,7 +28,7 @@ main{max-width:520px;margin:auto}
 #camera{font-size:26px;cursor:pointer}
 .stories{display:flex;gap:16px;overflow-x:auto;padding:6px 14px}
 .story{text-align:center;font-size:13px;flex:none}
-.story .av{width:72px;height:72px;border:3px solid var(--o);margin:0 auto 5px}
+.story .av{width:70px;height:70px;border:2px solid #fff;box-shadow:0 0 0 2px var(--o);margin:3px auto 8px}
 .post h3{font-size:18px}
 .post p{color:#555;margin:4px 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .photo{width:100%;aspect-ratio:1;border-radius:14px;background:linear-gradient(150deg,var(--v),var(--o)) center/cover;display:grid;place-items:center;color:#fff;font-size:80px}
@@ -44,24 +45,29 @@ nav .actif{background:var(--o);color:#fff}
 .compteur{position:absolute;top:10px;right:10px;background:#0009;color:#fff;border-radius:14px;padding:5px 10px;font-size:13px}
 .points{text-align:center;color:#bbb;letter-spacing:4px;margin-top:6px}
 .points .on{color:var(--o)}
-.actions{display:flex;align-items:center;gap:16px;margin-top:8px}
+.actions{display:flex;align-items:center;gap:12px;margin-top:10px}
 .actions button{background:none;border:0;color:#111;display:flex;align-items:center;gap:4px;font-size:13px}
 .actions svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .actions .aime.choisi{color:#e8336d}
 .actions .super.choisi{color:var(--o)}
 .actions .choisi svg{fill:currentColor}
-.actions .garder{margin-left:auto}
+.actions .match{margin-left:auto;background:var(--o);color:#fff;border-radius:18px;padding:7px 14px;font-weight:700}
+.actions .match.choisi{background:#f1ecf5;color:var(--v)}
 .infos{color:#888;font-size:13px;margin-top:8px}
 .commentaires{margin-top:8px}
 .commentaires div{margin-bottom:6px;overflow-wrap:anywhere}
 .commentaires input{width:100%;padding:11px;border:1px solid #ddd;border-radius:20px}
+.post .photo,.post img{cursor:pointer}
+#visionneuse{position:fixed;inset:0;z-index:20;background:#000;display:flex;align-items:center;justify-content:center}
+#visionneuse img{max-width:100%;max-height:100%;object-fit:contain}
+#fermer{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;width:40px;height:40px;border:0;border-radius:50%;background:#fff3;color:#fff;font-size:20px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header>
   <div class="marque">
-    <img src="logo.jpg" alt="Logo Afrolove" onerror="this.replaceWith('🧡')">
+    <i class="logo"><img src="logo.jpg" alt="Logo Afrolove" onerror="this.parentNode.replaceWith('🧡')"></i>
     <span><b>Afro</b>love</span>
   </div>
 </header>
@@ -69,9 +75,9 @@ nav .actif{background:var(--o);color:#fff}
 <main>
   <section id="accueil">
     <div class="carte publier">
-      <div class="av">👤</div>
-      <input id="texte" placeholder="Quoi de neuf, mon ami ?">
-      <label id="camera" aria-label="Ajouter une photo">📷<input id="fichier" type="file" accept="image/*" hidden></label>
+      <div class="av" id="moi">👤</div>
+      <input id="texte" placeholder="Quoi de neuf ?">
+      <label id="camera" aria-label="Ajouter une photo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/></svg><input id="fichier" type="file" accept="image/*" hidden></label>
       <button class="btn" id="publier">Publier</button>
     </div>
     <div class="stories" id="stories"></div>
@@ -80,6 +86,8 @@ nav .actif{background:var(--o);color:#fff}
   <section id="autre" class="carte vide" hidden></section>
   
 </main>
+
+<div id="visionneuse" hidden><button id="fermer" aria-label="Fermer">✕</button><img id="grande" alt="Photo en grand"></div>
 
 <nav>
   <button class="actif" data-page="accueil"><span>🏠</span>Accueil</button>
@@ -96,7 +104,7 @@ const stories = [
   ["Calvin","","calvin.jpg"],["Kabeya","","kabeya.jpg"]
 ];
 $("stories").innerHTML = stories.map(([nom,info,img]) =>
-  `<div class="story"><div class="av" style="background-image:url('${img}'),linear-gradient(150deg,#2e0a4e,#ff4d1a)">${nom[0]}</div>${nom}${info ? '<br>'+info : ''}</div>`
+  `<div class="story"><div class="av" style="background-image:url('${img}'),linear-gradient(150deg,#2e0a4e,#ff4d1a)"></div>${nom}${info ? '<br>'+info : ''}</div>`
 ).join("");
 
 function ajouterPost(titre, texte, photos, infos){
@@ -110,7 +118,7 @@ function ajouterPost(titre, texte, photos, infos){
     const g = document.createElement("div");
     g.className = "galerie";
     g.innerHTML = `<div class="defile">${photos.map(src =>
-      `<div class="photo" style="background-image:url('${src}'),linear-gradient(150deg,#2e0a4e,#ff4d1a)"></div>`).join("")}</div>`;
+      `<div class="photo" data-src="${src}" style="background-image:url('${src}'),linear-gradient(150deg,#2e0a4e,#ff4d1a)"></div>`).join("")}</div>`;
     post.append(g);
     if(photos.length > 1){
       g.insertAdjacentHTML("beforeend", `<span class="compteur">1/${photos.length}</span><div class="points">${photos.map((_,i)=>`<span class="${i?'':'on'}">●</span>`).join("")}</div>`);
@@ -130,6 +138,7 @@ function ajouterPost(titre, texte, photos, infos){
       <button class="partager" aria-label="Partager"><svg viewBox="0 0 24 24"><path d="M22 3L2 10l8 4 4 8zM10 14L22 3"/></svg></button>
       <button class="super" aria-label="Coup de cœur"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg></button>
       <button class="passer" aria-label="Passer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="match">Match</button>
       <button class="garder" aria-label="Enregistrer"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg></button>
     </div>
     <div class="commentaires" hidden><section></section><input placeholder="Écrire un commentaire, puis Entrée"></div>
@@ -138,6 +147,10 @@ function ajouterPost(titre, texte, photos, infos){
   const q = c => post.querySelector(c);
   q(".infos").textContent = infos;
   q(".passer").onclick = () => post.remove();
+  q(".match").onclick = () => {
+    const envoye = q(".match").classList.toggle("choisi");
+    q(".match").textContent = envoye ? "Demandé ✓" : "Match";
+  };
   [".super", ".aime", ".garder"].forEach(c => q(c).onclick = () => q(c).classList.toggle("choisi"));
   q(".com").onclick = () => q(".commentaires").hidden = !q(".commentaires").hidden;
   q("input").onkeydown = e => {
@@ -168,8 +181,18 @@ $("publier").onclick = () => {
   if(!t && !photo) return;
   ajouterPost("Vous", t, photo ? [photo] : [], "À l’instant");
   $("texte").value = ""; photo = null; $("fichier").value = "";
-  $("texte").placeholder = "Quoi de neuf, mon ami ?";
+  $("texte").placeholder = "Quoi de neuf ?";
 };
+
+$("fil").addEventListener("click", e => {
+  const cible = e.target.closest(".photo, .post img");
+  if(!cible) return;
+  $("grande").src = cible.dataset.src || cible.src;
+  $("visionneuse").hidden = false;
+  history.pushState({photo:true}, "");
+});
+$("fermer").onclick = () => history.back();
+addEventListener("popstate", () => $("visionneuse").hidden = true);
 
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelector("nav .actif").classList.remove("actif");
@@ -179,6 +202,24 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   $("autre").hidden = p === "accueil";
   $("autre").textContent = p + " : bientôt disponible";
   scrollTo(0,0);
+});
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"}), db = getFirestore(app);
+onAuthStateChanged(getAuth(app), async u => {
+  if(!u) return;
+  const moi = document.getElementById("moi");
+  moi.textContent = (u.displayName || "👤").charAt(0).toUpperCase();
+  try{
+    const photo = (await getDoc(doc(db,"users",u.uid))).data()?.photo;
+    if(photo?.startsWith("data:image/jpeg;base64,")){
+      moi.textContent = "";
+      moi.style.backgroundImage = `url(${photo})`;
+    }
+  }catch(e){ console.error(e); }
 });
 </script>
 </body>
