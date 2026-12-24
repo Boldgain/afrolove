@@ -331,7 +331,7 @@ async function matches(){
   const s=await F.getDoc(ref('users',to)); if(s.exists()) list.push({id:to,...s.data()});
  }
  page('<h2>Tes matchs</h2>'+(list.map((p,i)=>`<button data-i="${i}">${esc(p.name)}, ${esc(p.age)}</button>`).join('')||'<p>Pas encore de match.</p>'),true);
- view.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>ouvrir(()=>chat(list[b.dataset.i]),matches));
+view.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>location.href='discussion.html?avec='+list[b.dataset.i].id);
 }
 
 function chat(p){
