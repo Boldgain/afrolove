@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afrolove – Salon VIP</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Roboto,Arial,sans-serif}
+body{background:#160322;color:#fff}
+main{max-width:480px;margin:auto;padding:16px}
+a{color:#e9c46a;text-decoration:none}
+h1{text-align:center;color:#e9c46a;margin:12px 0 4px}
+p{text-align:center;line-height:1.5;margin:8px 0;color:#d9cbe3}
+button{border:0;border-radius:14px;padding:13px;font-weight:700;background:#e9c46a;color:#160322}
+.offre{display:flex;justify-content:space-between;width:100%;margin-top:10px;background:#2a0a4a;color:#fff;border:1px solid #e9c46a;font-size:16px}
+.offre b{color:#e9c46a}
+.ligne{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#2a0a4a;border-radius:14px;padding:10px;margin-top:10px}
+.ligne span{flex:1}
+.msg{background:#3a1a5a;border-radius:16px;padding:10px 14px;margin:8px auto 0 0;width:fit-content;max-width:80%;overflow-wrap:anywhere}
+.moi{margin:8px 0 0 auto;background:#e9c46a;color:#160322}
+form{display:flex;gap:8px;margin-top:14px}
+input{flex:1;min-width:0;border:0;border-radius:14px;padding:12px;font-size:16px}
+</style>
+</head>
+<body>
+<main><a href="accueil.html">← Accueil</a><h1>👑 Salon VIP</h1><div id="vue"><p>Chargement…</p></div></main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const NUMERO_PAIEMENT = ""; // votre numéro Mobile Money, ex. "+243 ..."
+const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"});
+const db = F.getFirestore(app), vue = document.getElementById("vue");
+const el = (tag, texte, classe) => { const e = document.createElement(tag); if(texte) e.textContent = texte; if(classe) e.className = classe; return e; };
+let moi;
+
+function offres(){
+  vue.replaceChildren(el("p","Un espace privé pour les personnes qui ont un match. Choisissez votre abonnement :"));
+  const info = el("p");
+  [["1 semaine","0,50 $"],["1 mois","1,50 $"],["6 mois","3 $"],["1 an","6 $"]].forEach(([duree,prix]) => {
+    const b = el("button","","offre");
+    b.append(el("span",duree), el("b",prix));
+    b.onclick = () => info.textContent = NUMERO_PAIEMENT
+      ? `Envoyez ${prix} par Mobile Money au ${NUMERO_PAIEMENT}, puis transmettez la référence et votre email (${moi.email}). L’accès est activé après vérification.`
+      : "Le paiement sera bientôt disponible.";
+    vue.append(b);
+  });
+  vue.append(info);
+}
+
+async function liste(){
+  vue.replaceChildren(el("p","Recherche de vos matchs…"));
+  const mes = await F.getDocs(F.query(F.collection(db,"likes"), F.where("from","==",moi.uid)));
+  const lignes = [];
+  for(const d of mes.docs){
+    const autre = d.data().to;
+    if(!(await F.getDoc(F.doc(db,"likes",autre+"_"+moi.uid))).exists()) continue;
+    if((await F.getDoc(F.doc(db,"blocks",moi.uid+"_"+autre))).exists() || (await F.getDoc(F.doc(db,"blocks",autre+"_"+moi.uid))).exists()) continue;
+    const p = (await F.getDoc(F.doc(db,"users",autre))).data();
+    if(!p) continue;
+    const l = el("div","","ligne"), inviter = el("button","Inviter"), entrer = el("button","Entrer");
+    const col = F.collection(db,"chats",[moi.uid,autre].sort().join("_"),"messages");
+    inviter.onclick = async () => {
+      inviter.disabled = true;
+      try{ await F.addDoc(col,{from:moi.uid,text:"👑 Je t’invite dans le Salon VIP.",at:F.serverTimestamp()}); inviter.textContent = "Invité ✓"; }
+      catch(e){ inviter.disabled = false; inviter.textContent = "Réessayer"; }
+    };
+    entrer.onclick = () => salon(p.name, col);
+    l.append(el("span",p.name), inviter, entrer);
+    lignes.push(l);
+  }
+  vue.replaceChildren(...(lignes.length ? lignes : [el("p","Pas encore de match. Aimez des profils dans « Découvrir ».")]));
+}
+
+function salon(nom, col){
+  const fil = el("div"), form = el("form"), champ = el("input"), erreur = el("p");
+  champ.placeholder = "Votre message"; champ.maxLength = 500;
+  form.append(champ, el("button","Envoyer"));
+  vue.replaceChildren(el("p","Salon privé avec " + nom), fil, form, erreur);
+  F.onSnapshot(F.query(col,F.orderBy("at"),F.limitToLast(100)),
+    s => fil.replaceChildren(...s.docs.map(d => el("div", d.data().text, d.data().from === moi.uid ? "msg moi" : "msg"))),
+    () => erreur.textContent = "Messages indisponibles.");
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const text = champ.value.trim();
+    if(!text) return;
+    champ.value = "";
+    try{ await F.addDoc(col,{from:moi.uid,text,at:F.serverTimestamp()}); }
+    catch(x){ champ.value = text; erreur.textContent = "Envoi impossible."; }
+  };
+}
+
+onAuthStateChanged(getAuth(app), async u => {
+  if(!u || !u.emailVerified) return location.replace("index.html");
+  moi = u;
+  let fin = 0;
+  try{ fin = (await F.getDoc(F.doc(db,"vip",u.uid))).data()?.jusqua?.toMillis() || 0; }catch(e){ console.error(e); }
+  if(fin <= Date.now()) return offres();
+  liste().catch(() => vue.replaceChildren(el("p","Impossible de charger vos matchs.")));
+});
+</script>
+</body>
+</html>
