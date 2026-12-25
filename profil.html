@@ -20,7 +20,14 @@ body{padding-bottom:90px}
 #onglets{display:flex;background:#fff;position:sticky;top:0}
 #onglets button{flex:1;color:#555;font-weight:700;padding:13px;border-bottom:3px solid transparent}
 #onglets button.on{color:#ff4d1a;border-color:#ff4d1a}
-#galerie{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.grille{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.dossiers{display:flex;gap:6px;padding:8px}
+.dossiers button{flex:1;background:#fff;color:#2e0a4e;border-radius:12px;padding:14px 4px}
+.dossiers button.on{background:#ff4d1a;color:#fff}
+.qui{display:flex;gap:10px;align-items:center}
+.post .qui img{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#2e0a4e}
+.barre{display:flex;justify-content:space-between}
+.barre button{color:#333;font-size:16px}
 #galerie img{width:100%;aspect-ratio:1;object-fit:cover}
 #apropos{background:#fff;margin:10px;padding:14px;border-radius:16px}
 #apropos p{white-space:pre-wrap}
@@ -49,7 +56,8 @@ nav span{display:block;font-size:20px}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,deleteDoc,collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,deleteDoc,updateDoc,arrayUnion,arrayRemove,collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {commentaires} from "./com.js";
 const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"});
 const db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})});
 const $ = id => document.getElementById(id);
@@ -88,7 +96,13 @@ function choixLangues(titre, valeur){
       return l;
     }));
   cherche.oninput = dessiner;
-  ajouter.onclick = () => { const n = cherche.value.trim(); if(n){ choisies.add(n); cherche.value = ""; maj(); dessiner(); } };
+  ajouter.onclick = () => {
+    const n = cherche.value.trim().replaceAll(",", "");
+    if(!n){ cherche.placeholder = "Écrivez d’abord la langue ici"; cherche.focus(); return; }
+    choisies.add(langues.find(x => x.toLowerCase() === n.toLowerCase()) || n);
+    cherche.value = ""; maj(); dessiner(); liste.scrollTop = 0;
+  };
+  cherche.onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); ajouter.click(); } };
   bloc.append(el("div", titre), resume, cherche, liste, ajouter, total);
   maj(); dessiner();
   return bloc;
@@ -106,28 +120,62 @@ onAuthStateChanged(getAuth(app), async u => {
   const uid = new URLSearchParams(location.search).get("u") || u.uid;
   if(uid !== u.uid) document.querySelector('a[href="index.html#compte"]').parentElement.hidden = true;
 
+  let membre = {}, photosPublications = [], dossier = "";
+  const blocs = new Map();
+  const vignette = src => { const i = el("img"); i.src = src; i.onclick = () => { $("grande").firstElementChild.src = src; $("grande").hidden = false; }; return i; };
+
+  // Publication avec photo de profil, nom, date et heure, J’aime et commentaires
+  function carte(p){
+    const c = el("article"); c.className = "post";
+    const tete = el("div"), av = el("img"), qui = el("div");
+    tete.className = "qui"; if(bonne(membre.photo)) av.src = membre.photo;
+    qui.append(el("b", p.nom), el("br"), el("small", p.at.toDate().toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})));
+    tete.append(av, qui); c.append(tete, el("p", p.texte));
+    if(bonne(p.photo)){ const i = el("img"); i.src = p.photo; c.append(i); }
+    const barre = el("div"), aime = (p.likes || []).includes(u.uid);
+    barre.className = "barre";
+    const j = el("button", (aime ? "❤️ " : "🤍 ") + (p.likes?.length || 0));
+    j.onclick = () => updateDoc(p.ref, {likes: aime ? arrayRemove(u.uid) : arrayUnion(u.uid)}).catch(e => alert(e.code));
+    if(!blocs.has(p.ref.id)){
+      const b = el("button", "💬");
+      blocs.set(p.ref.id, {b, com:commentaires(p.ref, u, n => b.textContent = "💬 " + n)});
+    }
+    const {b, com} = blocs.get(p.ref.id);
+    b.onclick = com.basculer;
+    barre.append(j, b);
+    if(uid === u.uid){
+      const x = el("button", "Supprimer");
+      x.onclick = () => { if(confirm("Supprimer cette publication ?")) deleteDoc(p.ref).catch(e => alert(e.code)); };
+      barre.append(x);
+    }
+    c.append(barre, com.bloc);
+    return c;
+  }
+
+  // Onglet Photos : trois dossiers
+  function galerie(){
+    const dossiers = {"Profil": bonne(membre.photo) ? [membre.photo] : [], "Salon": [], "Publications": photosPublications};
+    const rang = el("div"), grille = el("div");
+    rang.className = "dossiers"; grille.className = "grille";
+    rang.append(...Object.entries(dossiers).map(([nom, photos]) => {
+      const b = el("button", "📁 " + nom + " (" + photos.length + ")");
+      b.onclick = () => { dossier = nom; galerie(); };
+      if(nom === dossier) b.className = "on";
+      return b;
+    }));
+    if(dossier) grille.append(...dossiers[dossier].map(vignette));
+    $("galerie").replaceChildren(rang, grille);
+    if(dossier === "Salon") $("galerie").append(el("p", "L’envoi de photos et vidéos dans le salon arrive bientôt."));
+  }
+
   // Toutes les publications de ce membre, la plus récente en haut
   onSnapshot(query(collection(db,"posts"), where("uid","==",uid)), s => {
     const liste = s.docs.map(d => ({ref:d.ref, ...d.data({serverTimestamps:"estimate"})}))
       .sort((a,b) => b.at.toMillis() - a.at.toMillis());
     $("total").textContent = liste.length + " publication(s) · " + liste.filter(p => p.photo).length + " photo(s) · " + liste.reduce((n,p) => n + (p.likes?.length || 0), 0) + " J’aime";
-    $("fil").replaceChildren(...liste.map(p => {
-      const c = el("article"); c.className = "post";
-      c.append(el("small", p.at.toDate().toLocaleDateString("fr-FR")), el("p", p.texte));
-      if(bonne(p.photo)){ const i = el("img"); i.src = p.photo; c.append(i); }
-      c.append(el("small", "❤️ " + (p.likes?.length || 0) + " J’aime"));
-      if(uid === u.uid){
-        const b = el("button", "Supprimer");
-        b.onclick = () => { if(confirm("Supprimer cette publication ?")) deleteDoc(p.ref).catch(e => alert(e.code)); };
-        c.append(b);
-      }
-      return c;
-    }));
-    $("galerie").replaceChildren(...liste.filter(p => bonne(p.photo)).map(p => {
-      const i = el("img"); i.src = p.photo;
-      i.onclick = () => { $("grande").firstElementChild.src = p.photo; $("grande").hidden = false; };
-      return i;
-    }));
+    $("fil").replaceChildren(...liste.map(carte));
+    photosPublications = liste.map(p => p.photo).filter(bonne);
+    galerie();
     if(!liste.length) $("fil").append(el("p", "Aucune publication."));
   }, e => { $("fil").textContent = "Publications illisibles : " + e.code; });
 
@@ -160,6 +208,8 @@ onAuthStateChanged(getAuth(app), async u => {
 
   try{
     const m = (await getDoc(doc(db,"users",uid))).data() || {};
+    membre = m; galerie();
+    document.querySelectorAll(".qui img").forEach(i => { if(bonne(m.photo)) i.src = m.photo; });
     $("nom").textContent = m.name || (uid === u.uid && u.displayName) || "Membre";
     $("infos").textContent = [m.age && m.age + " ans", m.city].filter(Boolean).join(" · ");
     if(bonne(m.photo)){ $("photo").src = m.photo; $("photo").hidden = false; }
