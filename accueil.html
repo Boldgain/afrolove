@@ -343,6 +343,7 @@ if(p === "Découvrir"){ location.href = "membres.html"; return; }
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,updateDoc,arrayUnion,arrayRemove,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {commentaires} from "./com.js";
 const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"}), db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})});
 const moi = document.getElementById("moi");
 moi.onclick = () => location.href = "profil.html";
@@ -375,8 +376,12 @@ function habiller(post, ref, p){
   photoDe(p.uid).then(src => { if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(src)){ av.textContent = ""; av.style.backgroundImage = `url(${src})`; } });
   const base = post.peindre, bouton = post.querySelector(".aime"), moiUid = getAuth(app).currentUser.uid;
   post.likes = p.likes || [];
+  const com = commentaires(ref, getAuth(app).currentUser, n => { post.nb = n; post.querySelector(".com span").textContent = n || ""; });
+  post.append(com.bloc);
+  post.querySelector(".com").onclick = () => { if(!$("visionneuse").hidden) history.back(); com.basculer(); };
   post.peindre = () => {
     base();
+    post.querySelector(".com span").textContent = post.nb || "";
     bouton.classList.toggle("choisi", post.likes.includes(moiUid));
     bouton.querySelector("span").textContent = post.likes.length || "";
   };
