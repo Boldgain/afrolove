@@ -188,7 +188,7 @@ function ouvrirCommentaires(post){
   history.pushState({com:true}, "");
 }
 
-function ajouterPost(titre, texte, photos, infos){
+function ajouterPost(titre, texte, photos, infos, cle){
   const post = document.createElement("article");
   post.className = "carte post";
   post.innerHTML = `<h3></h3><p></p>`;
@@ -225,7 +225,7 @@ function ajouterPost(titre, texte, photos, infos){
     <div class="infos"></div>`);
 
   const q = c => post.querySelector(c);
-  const id = titre === "Vous" ? "vous-" + Date.now() : titre;
+  const id = cle || titre;
   post.dataset.id = id;
   const d = fiche(id);
   q(".infos").textContent = infos;
@@ -247,6 +247,7 @@ function ajouterPost(titre, texte, photos, infos){
   };
   peindre();
   $("fil").prepend(post);
+  return post;
 }
 ajouterPost("Kabeya", "Bienvenue sur Afrolove ❤️", ["kabeya.jpg"], "");
 ajouterPost("Calvin", "Bienvenue sur Afrolove ❤️", ["calvin.jpg"], "");
@@ -274,14 +275,6 @@ $("fichier").onchange = async e => {
   catch(x){ photo = null; $("texte").placeholder = "Image illisible, choisissez-en une autre"; }
   $("publier").disabled = false;
 };
-$("publier").onclick = () => {
-  const t = $("texte").value.trim();
-  if(!t && !photo) return;
-  ajouterPost("Vous", t, photo ? [photo] : [], "À l’instant");
-  $("texte").value = ""; photo = null; $("fichier").value = "";
-  $("texte").placeholder = "Quoi de neuf ?";
-};
-
 let vu = null;
 const synchro = () => document.querySelectorAll("#actions-photo button").forEach(b =>
   b.classList.toggle("choisi", vu.querySelector(b.dataset.c).classList.contains("choisi")));
@@ -349,16 +342,44 @@ if(p === "Découvrir"){ location.href = "membres.html"; return; }
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"}), db = getFirestore(app);
 const moi = document.getElementById("moi");
 const montrer = photo => { moi.textContent = ""; moi.style.backgroundImage = `url(${photo})`; };
 let garde = null;
 try{ garde = JSON.parse(localStorage.getItem("al_moi")); }catch(e){}
 if(garde?.photo) montrer(garde.photo);
+// Publications : enregistrées dans Firestore, elles restent après actualisation
+const posts = collection(db,"posts"), affiches = new Map();
+let ecoute = false;
+function ecouterPosts(){
+  if(ecoute) return;
+  ecoute = true;
+  onSnapshot(query(posts, orderBy("at","desc"), limit(20)), s => {
+    s.docChanges().reverse().forEach(c => {
+      if(c.type === "removed"){ affiches.get(c.doc.id)?.remove(); affiches.delete(c.doc.id); return; }
+      if(c.type !== "added") return;
+      const p = c.doc.data({serverTimestamps:"estimate"});
+      const ok = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p.photo);
+      affiches.set(c.doc.id, ajouterPost(p.nom, p.texte, ok ? [p.photo] : [], age(p.at.toMillis()), c.doc.id));
+    });
+  }, e => { console.error(e); ecoute = false; alert("Publications illisibles : " + e.code); });
+}
+$("publier").onclick = async () => {
+  const u = getAuth(app).currentUser, texte = $("texte").value.trim(), image = photo || "";
+  if(!u || (!texte && !image)) return;
+  $("publier").disabled = true;
+  try{
+    await addDoc(posts, {uid:u.uid, nom:u.displayName || "Membre", texte, photo:image, at:serverTimestamp()});
+    $("texte").value = ""; photo = null; $("fichier").value = "";
+    $("texte").placeholder = "Quoi de neuf ?";
+  }catch(e){ console.error(e); alert("Publication refusée : " + e.code); }
+  $("publier").disabled = false;
+};
 onAuthStateChanged(getAuth(app), async u => {
-  if(!u){ try{ localStorage.removeItem("al_moi"); localStorage.removeItem("al_direct"); }catch(e){} location.replace("index.html"); return; }
+  if(!u || !u.emailVerified){ try{ localStorage.removeItem("al_moi"); localStorage.removeItem("al_direct"); }catch(e){} location.replace("index.html"); return; }
   window.monNom = u.displayName;
+  ecouterPosts();
   if(garde?.uid === u.uid && Date.now() - garde.t < 3600000) return;
   moi.style.backgroundImage = "";
   moi.textContent = (u.displayName || "👤").charAt(0).toUpperCase();
