@@ -41,6 +41,9 @@ nav{position:fixed;left:8px;right:8px;bottom:8px;display:flex;background:#2e0a4e
 nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-size:12px;padding:6px 0;border-radius:22px}
 nav span{display:block;font-size:20px}
 </style>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 </head>
 <body>
 <header><a href="accueil.html">← Accueil</a></header>
@@ -53,6 +56,18 @@ nav span{display:block;font-size:20px}
 <section id="apropos" hidden><div id="fiche"></div><form id="form" hidden><h3>Mes informations (facultatif, visibles par les membres)</h3></form></section>
 <div id="grande" hidden><img alt=""></div>
 <nav><a href="accueil.html"><span>🏠</span>Accueil</a><a href="salon.html"><span>👑</span>Salon</a><a href="membres.html"><span>🔥</span>Découvrir</a><a href="index.html#matchs"><span>💬</span>Matchs</a><a href="profil.html" style="background:#ff4d1a"><span>👤</span>Compte</a></nav>
+<script>
+// Affiche le profil déjà vu sans attendre le réseau
+try{
+  const v = JSON.parse(localStorage.getItem("al_profil" + location.search));
+  if(v){
+    document.getElementById("nom").textContent = v.nom;
+    document.getElementById("infos").textContent = v.infos;
+    if(v.photo){ const p = document.getElementById("photo"); p.src = v.photo; p.hidden = false; }
+  }
+}catch(e){}
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -114,7 +129,7 @@ $("grande").onclick = () => $("grande").hidden = true;
 const champs = [["bio","Description",300],["ville","Ville",60],["religion","Religion",60],["langues","Langues parlées",100],["metier","Profession",80],["etudes","Études",80],["preferences","Mes préférences",300]];
 
 onAuthStateChanged(getAuth(app), async u => {
-  if(!u || !u.emailVerified) return location.replace("index.html");
+  if(!u || !u.emailVerified) { try{ localStorage.removeItem("al_profil" + location.search); }catch(e){} return location.replace("index.html"); }
   if(lance) return;
   lance = true;
   const uid = new URLSearchParams(location.search).get("u") || u.uid;
@@ -213,6 +228,7 @@ onAuthStateChanged(getAuth(app), async u => {
     $("nom").textContent = m.name || (uid === u.uid && u.displayName) || "Membre";
     $("infos").textContent = [m.age && m.age + " ans", m.city].filter(Boolean).join(" · ");
     if(bonne(m.photo)){ $("photo").src = m.photo; $("photo").hidden = false; }
+    try{ localStorage.setItem("al_profil" + location.search, JSON.stringify({nom:$("nom").textContent, infos:$("infos").textContent, photo:bonne(m.photo) ? m.photo : ""})); }catch(x){}
   }catch(e){ console.error(e); $("nom").textContent = "Membre"; }
 });
 </script>
