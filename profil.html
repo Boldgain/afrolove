@@ -56,6 +56,43 @@ const $ = id => document.getElementById(id);
 const bonne = p => /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p);
 const el = (tag, texte) => { const e = document.createElement(tag); e.textContent = texte || ""; return e; };
 let lance = false;
+const religions = "Christianisme|Catholique|Protestant|Évangélique|Pentecôtiste|Orthodoxe|Adventiste|Kimbanguiste|Témoin de Jéhovah|Mormon|Islam|Judaïsme|Hindouisme|Bouddhisme|Sikhisme|Bahaïsme|Religion traditionnelle africaine|Spirituel sans religion|Agnostique|Athée|Autre".split("|");
+const langues = "Français|Anglais|Swahili|Lingala|Tshiluba|Kikongo|Mashi|Kinande|Kirega|Kifuliiru|Kinyarwanda|Kirundi|Luganda|Amharique|Oromo|Somali|Haoussa|Yoruba|Igbo|Peul|Wolof|Bambara|Twi|Éwé|Fon|Mooré|Sango|Fang|Douala|Ewondo|Zoulou|Xhosa|Sotho|Tswana|Shona|Chichewa|Bemba|Umbundu|Kimbundu|Malgache|Créole|Afrikaans|Arabe|Berbère|Portugais|Espagnol|Allemand|Italien|Néerlandais|Russe|Ukrainien|Polonais|Roumain|Grec|Suédois|Turc|Persan|Hébreu|Hindi|Ourdou|Bengali|Pendjabi|Tamoul|Chinois mandarin|Cantonais|Japonais|Coréen|Vietnamien|Thaï|Indonésien|Malais|Tagalog|Langue des signes".split("|");
+// Religion : une seule au choix
+function choixReligion(titre, valeur){
+  const l = el("label", titre), s = el("select");
+  s.name = "religion";
+  s.style.cssText = "width:100%;padding:10px;border-radius:10px;font:inherit";
+  s.append(new Option("Choisir…", ""), ...religions.map(r => new Option(r)));
+  if(valeur && !religions.includes(valeur)) s.append(new Option(valeur));
+  s.value = valeur;
+  l.append(s);
+  return l;
+}
+// Langues : plusieurs au choix, avec recherche et ajout libre
+function choixLangues(titre, valeur){
+  const bloc = el("div"), total = el("input"), cherche = el("input"), liste = el("div"), ajouter = el("button", "+ Ajouter cette langue");
+  const choisies = new Set(valeur.split(",").map(x => x.trim()).filter(Boolean));
+  const resume = el("p");
+  total.type = "hidden"; total.name = "langues";
+  cherche.placeholder = "Chercher ou écrire une langue"; cherche.maxLength = 30;
+  liste.style.cssText = "max-height:180px;overflow:auto";
+  ajouter.type = "button";
+  const maj = () => { total.value = [...choisies].join(", "); resume.textContent = total.value || "Aucune langue choisie"; };
+  const dessiner = () => liste.replaceChildren(...[...new Set([...choisies, ...langues])]
+    .filter(n => n.toLowerCase().includes(cherche.value.trim().toLowerCase())).map(n => {
+      const l = el("label"), c = el("input");
+      c.type = "checkbox"; c.checked = choisies.has(n); c.style.width = "auto";
+      c.onchange = () => { c.checked ? choisies.add(n) : choisies.delete(n); maj(); };
+      l.append(c, " " + n);
+      return l;
+    }));
+  cherche.oninput = dessiner;
+  ajouter.onclick = () => { const n = cherche.value.trim(); if(n){ choisies.add(n); cherche.value = ""; maj(); dessiner(); } };
+  bloc.append(el("div", titre), resume, cherche, liste, ajouter, total);
+  maj(); dessiner();
+  return bloc;
+}
 document.querySelectorAll("#onglets button").forEach(b => b.onclick = () => document.querySelectorAll("#onglets button").forEach(x => {
   x.classList.toggle("on", x === b); $(x.dataset.o).hidden = x !== b;
 }));
@@ -107,7 +144,9 @@ onAuthStateChanged(getAuth(app), async u => {
     champs.forEach(([k,titre,max]) => {
       const l = el("label", titre), i = document.createElement(max > 100 ? "textarea" : "input");
       i.name = k; i.maxLength = max; i.value = infos[k] || "";
-      l.append(i); $("form").append(l);
+      if(k === "religion") $("form").append(choixReligion(titre, i.value));
+      else if(k === "langues") $("form").append(choixLangues(titre, i.value));
+      else { l.append(i); $("form").append(l); }
     });
     $("form").append(el("button", "Enregistrer"));
     $("form").hidden = false;
