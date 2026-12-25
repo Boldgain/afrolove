@@ -345,6 +345,7 @@ import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"}), db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})});
 const moi = document.getElementById("moi");
+moi.onclick = () => location.href = "profil.html";
 const montrer = photo => { moi.textContent = ""; moi.style.backgroundImage = `url(${photo})`; };
 let garde = null;
 try{ garde = JSON.parse(localStorage.getItem("al_moi")); }catch(e){}
@@ -362,6 +363,8 @@ function ecouterPosts(){
       const p = c.doc.data({serverTimestamps:"estimate"});
       const ok = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p.photo);
       affiches.set(c.doc.id, ajouterPost(p.nom, p.texte, ok ? [p.photo] : [], age(p.at.toMillis()), c.doc.id));
+      const titre = affiches.get(c.doc.id).querySelector("h3");
+      titre.onclick = () => location.href = "profil.html?u=" + encodeURIComponent(p.uid);
     });
     // Toujours la plus récente en haut
     [...s.docs].reverse().forEach(d => { const e = affiches.get(d.id); if(e?.isConnected) $("fil").prepend(e); });
