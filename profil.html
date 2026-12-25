@@ -15,24 +15,52 @@ h1{margin:8px 0 2px;font-size:24px}
 .post img{width:100%;border-radius:12px;display:block}
 small{color:#777}
 button{border:0;background:none;color:#c00;padding:8px 0;font-size:14px}
+body{padding-bottom:90px}
+#bio{margin:8px 12px;white-space:pre-wrap}
+#onglets{display:flex;background:#fff;position:sticky;top:0}
+#onglets button{flex:1;color:#555;font-weight:700;padding:13px;border-bottom:3px solid transparent}
+#onglets button.on{color:#ff4d1a;border-color:#ff4d1a}
+#galerie{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+#galerie img{width:100%;aspect-ratio:1;object-fit:cover}
+#apropos{background:#fff;margin:10px;padding:14px;border-radius:16px}
+#apropos p{white-space:pre-wrap}
+#form label{display:block;margin:10px 0;font-size:14px}
+#form input,#form textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid #ccc;border-radius:10px;font:inherit}
+#form button{background:#ff4d1a;color:#fff;font-weight:700;width:100%;padding:12px;border-radius:24px}
+#grande{position:fixed;inset:0;background:#000;z-index:5;display:flex;align-items:center}
+#grande img{width:100%}
+[hidden]{display:none!important}
+nav{position:fixed;left:8px;right:8px;bottom:8px;display:flex;background:#2e0a4e;border-radius:30px;padding:6px}
+nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-size:12px;padding:6px 0;border-radius:22px}
+nav span{display:block;font-size:20px}
 </style>
 </head>
 <body>
 <header><a href="accueil.html">← Accueil</a></header>
-<div class="tete"><img id="photo" alt="" hidden><h1 id="nom">Chargement…</h1><div id="infos"></div></div>
+<div class="tete"><img id="photo" alt="" hidden><h1 id="nom">Chargement…</h1><div id="infos"></div><div id="bio"></div></div>
 <p style="text-align:center"><a href="index.html#compte">⚙️ Modifier mon profil et paramètres</a></p>
 <h3 id="total" style="margin:10px"></h3>
+<div id="onglets"><button class="on" data-o="fil">Publications</button><button data-o="galerie">Photos</button><button data-o="apropos">À propos</button></div>
 <div id="fil"></div>
+<div id="galerie" hidden></div>
+<section id="apropos" hidden><div id="fiche"></div><form id="form" hidden><h3>Mes informations (facultatif, visibles par les membres)</h3></form></section>
+<div id="grande" hidden><img alt=""></div>
+<nav><a href="accueil.html"><span>🏠</span>Accueil</a><a href="salon.html"><span>👑</span>Salon</a><a href="membres.html"><span>🔥</span>Découvrir</a><a href="index.html#matchs"><span>💬</span>Matchs</a><a href="profil.html" style="background:#ff4d1a"><span>👤</span>Compte</a></nav>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,deleteDoc,collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,deleteDoc,collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"});
 const db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})});
 const $ = id => document.getElementById(id);
 const bonne = p => /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p);
 const el = (tag, texte) => { const e = document.createElement(tag); e.textContent = texte || ""; return e; };
 let lance = false;
+document.querySelectorAll("#onglets button").forEach(b => b.onclick = () => document.querySelectorAll("#onglets button").forEach(x => {
+  x.classList.toggle("on", x === b); $(x.dataset.o).hidden = x !== b;
+}));
+$("grande").onclick = () => $("grande").hidden = true;
+const champs = [["bio","Description",300],["ville","Ville",60],["religion","Religion",60],["langues","Langues parlées",100],["metier","Profession",80],["etudes","Études",80],["preferences","Mes préférences",300]];
 
 onAuthStateChanged(getAuth(app), async u => {
   if(!u || !u.emailVerified) return location.replace("index.html");
@@ -58,8 +86,38 @@ onAuthStateChanged(getAuth(app), async u => {
       }
       return c;
     }));
+    $("galerie").replaceChildren(...liste.filter(p => bonne(p.photo)).map(p => {
+      const i = el("img"); i.src = p.photo;
+      i.onclick = () => { $("grande").firstElementChild.src = p.photo; $("grande").hidden = false; };
+      return i;
+    }));
     if(!liste.length) $("fil").append(el("p", "Aucune publication."));
   }, e => { $("fil").textContent = "Publications illisibles : " + e.code; });
+
+  // Informations « À propos »
+  let infos = {};
+  const montrer = () => {
+    $("bio").textContent = infos.bio || "";
+    $("fiche").replaceChildren(...champs.slice(1).filter(([k]) => infos[k]).map(([k,titre]) => el("p", titre + " : " + infos[k])));
+    if(!$("fiche").children.length) $("fiche").append(el("p", "Aucune information pour le moment."));
+  };
+  getDoc(doc(db,"about",uid)).then(d => {
+    infos = d.data() || {}; montrer();
+    if(uid !== u.uid) return;
+    champs.forEach(([k,titre,max]) => {
+      const l = el("label", titre), i = document.createElement(max > 100 ? "textarea" : "input");
+      i.name = k; i.maxLength = max; i.value = infos[k] || "";
+      l.append(i); $("form").append(l);
+    });
+    $("form").append(el("button", "Enregistrer"));
+    $("form").hidden = false;
+  }).catch(e => $("fiche").textContent = "Informations illisibles : " + e.code);
+  $("form").onsubmit = async e => {
+    e.preventDefault();
+    const data = Object.fromEntries(champs.map(([k]) => [k, $("form").elements[k].value.trim()]));
+    try{ await setDoc(doc(db,"about",u.uid), data); infos = data; montrer(); alert("Informations enregistrées ✅"); }
+    catch(x){ alert("Enregistrement refusé : " + x.code); }
+  };
 
   try{
     const m = (await getDoc(doc(db,"users",uid))).data() || {};
