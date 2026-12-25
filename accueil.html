@@ -256,7 +256,7 @@ let photo = null;
 // Compresse la photo sur le téléphone : 1080 pixels maximum, JPEG
 async function compresser(fichier){
   const image = await createImageBitmap(fichier);
-  const echelle = Math.min(1, 1080 / Math.max(image.width, image.height));
+  const echelle = Math.min(1, 720 / Math.max(image.width, image.height));
   const toile = document.createElement("canvas");
   toile.width = Math.round(image.width * echelle);
   toile.height = Math.round(image.height * echelle);
@@ -264,7 +264,7 @@ async function compresser(fichier){
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, toile.width, toile.height);
   ctx.drawImage(image, 0, 0, toile.width, toile.height);
-  return toile.toDataURL("image/jpeg", .75);
+  return toile.toDataURL("image/jpeg", .65);
 }
 $("fichier").onchange = async e => {
   const f = e.target.files[0];
@@ -332,7 +332,7 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   if(p === "salon"){ location.href = "salon.html"; return; }
 if(p === "Découvrir"){ location.href = "membres.html"; return; }
   if(p === "Matchs"){ location.href = "index.html#matchs"; return; }
-  if(p === "Profil"){ location.href = "index.html#compte"; return; }
+  if(p === "Profil" || p === "Compte" || p === "compte"){ location.href = "profil.html"; return; }
   $("accueil").hidden = p !== "accueil";
   $("autre").hidden = p === "accueil";
   $("autre").textContent = p + " : bientôt disponible";
@@ -342,7 +342,7 @@ if(p === "Découvrir"){ location.href = "membres.html"; return; }
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,updateDoc,arrayUnion,arrayRemove,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"}), db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})});
 const moi = document.getElementById("moi");
 moi.onclick = () => location.href = "profil.html";
@@ -353,18 +353,54 @@ if(garde?.photo) montrer(garde.photo);
 // Publications : enregistrées dans Firestore, elles restent après actualisation
 const posts = collection(db,"posts"), affiches = new Map();
 let ecoute = false;
+const avatars = new Map();
+const photoDe = uid => {
+  if(!avatars.has(uid)) avatars.set(uid, getDoc(doc(db,"users",uid)).then(d => d.data()?.photo).catch(() => null));
+  return avatars.get(uid);
+};
+// En-tête comme Facebook (photo, nom, heure) et J’aime partagés entre membres
+function habiller(post, ref, p){
+  const titre = post.querySelector("h3"), tete = document.createElement("div"), av = document.createElement("div"), bloc = document.createElement("div");
+  tete.style.cssText = "display:flex;align-items:center;gap:10px;margin-bottom:6px";
+  av.style.cssText = "width:42px;height:42px;border-radius:50%;background:#2e0a4e center/cover;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none";
+  av.textContent = p.nom.charAt(0).toUpperCase();
+  av.onclick = titre.onclick;
+  titre.style.margin = "0";
+  const heure = document.createElement("small");
+  heure.textContent = post.querySelector(".infos").textContent;
+  post.querySelector(".infos").textContent = "";
+  titre.before(tete);
+  bloc.append(titre, heure);
+  tete.append(av, bloc);
+  photoDe(p.uid).then(src => { if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(src)){ av.textContent = ""; av.style.backgroundImage = `url(${src})`; } });
+  const base = post.peindre, bouton = post.querySelector(".aime"), moiUid = getAuth(app).currentUser.uid;
+  post.likes = p.likes || [];
+  post.peindre = () => {
+    base();
+    bouton.classList.toggle("choisi", post.likes.includes(moiUid));
+    bouton.querySelector("span").textContent = post.likes.length || "";
+  };
+  bouton.onclick = () => {
+    const avant = post.likes, aime = avant.includes(moiUid);
+    post.likes = aime ? avant.filter(x => x !== moiUid) : [...avant, moiUid];
+    post.peindre();
+    updateDoc(ref, {likes: aime ? arrayRemove(moiUid) : arrayUnion(moiUid)}).catch(e => { post.likes = avant; post.peindre(); alert("J’aime refusé : " + e.code); });
+  };
+  post.peindre();
+}
 function ecouterPosts(){
   if(ecoute) return;
   ecoute = true;
-  onSnapshot(query(posts, orderBy("at","desc"), limit(20)), s => {
+  onSnapshot(query(posts, orderBy("at","desc"), limit(10)), s => {
     s.docChanges().reverse().forEach(c => {
       if(c.type === "removed"){ affiches.get(c.doc.id)?.remove(); affiches.delete(c.doc.id); return; }
-      if(c.type !== "added") return;
+      if(c.type === "modified"){ const e = affiches.get(c.doc.id); if(e){ e.likes = c.doc.data().likes || []; e.peindre(); } return; }
       const p = c.doc.data({serverTimestamps:"estimate"});
       const ok = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p.photo);
       affiches.set(c.doc.id, ajouterPost(p.nom, p.texte, ok ? [p.photo] : [], age(p.at.toMillis()), c.doc.id));
       const titre = affiches.get(c.doc.id).querySelector("h3");
       titre.onclick = () => location.href = "profil.html?u=" + encodeURIComponent(p.uid);
+      habiller(affiches.get(c.doc.id), c.doc.ref, p);
     });
     // Toujours la plus récente en haut
     [...s.docs].reverse().forEach(d => { const e = affiches.get(d.id); if(e?.isConnected) $("fil").prepend(e); });
