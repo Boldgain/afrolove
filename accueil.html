@@ -342,8 +342,8 @@ if(p === "Découvrir"){ location.href = "membres.html"; return; }
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"}), db = getFirestore(app);
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"}), db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})});
 const moi = document.getElementById("moi");
 const montrer = photo => { moi.textContent = ""; moi.style.backgroundImage = `url(${photo})`; };
 let garde = null;
@@ -363,6 +363,8 @@ function ecouterPosts(){
       const ok = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p.photo);
       affiches.set(c.doc.id, ajouterPost(p.nom, p.texte, ok ? [p.photo] : [], age(p.at.toMillis()), c.doc.id));
     });
+    // Toujours la plus récente en haut
+    [...s.docs].reverse().forEach(d => { const e = affiches.get(d.id); if(e?.isConnected) $("fil").prepend(e); });
   }, e => { console.error(e); ecoute = false; alert("Publications illisibles : " + e.code); });
 }
 $("publier").onclick = async () => {
