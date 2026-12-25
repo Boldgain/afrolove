@@ -20,6 +20,8 @@ button{border:0;background:none;color:#c00;padding:8px 0;font-size:14px}
 <body>
 <header><a href="accueil.html">← Accueil</a></header>
 <div class="tete"><img id="photo" alt="" hidden><h1 id="nom">Chargement…</h1><div id="infos"></div></div>
+<p style="text-align:center"><a href="index.html#compte">⚙️ Modifier mon profil et paramètres</a></p>
+<h3 id="total" style="margin:10px"></h3>
 <div id="fil"></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -37,15 +39,18 @@ onAuthStateChanged(getAuth(app), async u => {
   if(lance) return;
   lance = true;
   const uid = new URLSearchParams(location.search).get("u") || u.uid;
+  if(uid !== u.uid) document.querySelector('a[href="index.html#compte"]').parentElement.hidden = true;
 
   // Toutes les publications de ce membre, la plus récente en haut
   onSnapshot(query(collection(db,"posts"), where("uid","==",uid)), s => {
     const liste = s.docs.map(d => ({ref:d.ref, ...d.data({serverTimestamps:"estimate"})}))
       .sort((a,b) => b.at.toMillis() - a.at.toMillis());
+    $("total").textContent = liste.length + " publication(s) · " + liste.filter(p => p.photo).length + " photo(s) · " + liste.reduce((n,p) => n + (p.likes?.length || 0), 0) + " J’aime";
     $("fil").replaceChildren(...liste.map(p => {
       const c = el("article"); c.className = "post";
       c.append(el("small", p.at.toDate().toLocaleDateString("fr-FR")), el("p", p.texte));
       if(bonne(p.photo)){ const i = el("img"); i.src = p.photo; c.append(i); }
+      c.append(el("small", "❤️ " + (p.likes?.length || 0) + " J’aime"));
       if(uid === u.uid){
         const b = el("button", "Supprimer");
         b.onclick = () => { if(confirm("Supprimer cette publication ?")) deleteDoc(p.ref).catch(e => alert(e.code)); };
