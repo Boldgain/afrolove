@@ -330,7 +330,7 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   const p = b.dataset.page;
   if(p === "salon"){ location.href = "salon.html"; return; }
 if(p === "Découvrir"){ location.href = "membres.html"; return; }
-  if(p === "Matchs"){ location.href = "index.html#matchs"; return; }
+  if(p === "Matchs"){ location.href = "matchs.html"; return; }
   if(p === "Profil" || p === "Compte" || p === "compte"){ location.href = "profil.html"; return; }
   $("accueil").hidden = p !== "accueil";
   $("autre").hidden = p === "accueil";
