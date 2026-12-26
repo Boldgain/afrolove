@@ -142,9 +142,7 @@ nav .actif{background:var(--o);color:#fff}
 const $ = id => document.getElementById(id);
 
 // Profils affichés
-const stories = [
-  ["Calvin","","calvin.jpg"],["Kabeya","","kabeya.jpg"]
-];
+const stories = [];
 $("stories").innerHTML = stories.map(([nom,info,img]) =>
   `<div class="story"><div class="av" style="background-image:url('${img}'),linear-gradient(150deg,#2e0a4e,#ff4d1a)"></div>${nom}${info ? '<br>'+info : ''}</div>`
 ).join("");
@@ -252,8 +250,6 @@ function ajouterPost(titre, texte, photos, infos, cle){
   $("fil").prepend(post);
   return post;
 }
-ajouterPost("Kabeya", "Bienvenue sur Afrolove ❤️", ["kabeya.jpg"], "");
-ajouterPost("Calvin", "Bienvenue sur Afrolove ❤️", ["calvin.jpg"], "");
 
 let photo = null;
 // Compresse la photo sur le téléphone : 1080 pixels maximum, JPEG
