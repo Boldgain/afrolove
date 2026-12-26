@@ -9,7 +9,7 @@ const video = s => /^https:\/\/res\.cloudinary\.com\/y2efq5kq\/video\/upload\/[\
 
 document.head.append(el("style", "", `#zs{display:flex;gap:14px;overflow-x:auto;padding:8px 14px}
 #zs .s{flex:none;width:76px;text-align:center;font-size:13px;position:relative;cursor:pointer;white-space:nowrap;overflow:hidden}
-#zs .rond{width:66px;height:66px;margin:4px auto 6px;border-radius:50%;background:#2e0a4e center/cover;border:3px solid #fff;box-shadow:0 0 0 3px #ff4d1a}
+#zs .rond{width:66px;height:66px;margin:4px auto 6px;border-radius:50%;background:#2e0a4e center/cover;border:3px solid #fff;box-shadow:0 0 0 3px #ff4d1a,0 0 0 5px #e1306c}
 #zs .plus{position:absolute;right:2px;top:52px;width:24px;height:24px;border-radius:50%;background:#ff4d1a;color:#fff;font-weight:700;border:2px solid #fff;line-height:22px}
 #vs{position:fixed;inset:0;z-index:70;background:#000;display:flex;align-items:center;justify-content:center;color:#fff}#vs[hidden]{display:none}
 #vs img,#vs video{width:100%;height:100%;object-fit:contain}
@@ -29,19 +29,21 @@ let moi, maPhoto = "", groupes = [], g = 0, i = 0, minuteur, envoi = false;
 const photos = new Map();
 const photoDe = uid => { if(!photos.has(uid)) photos.set(uid, getDoc(doc(db,"users",uid)).then(s => s.data()?.photo).catch(() => "")); return photos.get(uid); };
 
-function cercle(titre, uid, clic){
+// Comme Instagram : « Votre story + » pour publier, puis la photo publiée juste à côté
+function cercle(titre, fond, clic){
   const c = el("div", "s"), r = el("div", "rond");
-  photoDe(uid).then(p => { if(image(p)) r.style.backgroundImage = `url(${p})`; });
+  if(fond) r.style.backgroundImage = `url("${fond}")`;
   c.append(r, el("div", "", titre)); c.onclick = clic;
   return c;
 }
+const apercu = s => s.type === "video" ? (video(s.media) ? s.media.replace(/\.\w+$/, ".jpg") : "") : (image(s.media) ? s.media : "");
 function rangee(){
-  const mien = groupes.findIndex(x => x.uid === moi.uid);
-  const a = cercle(envoi ? "Envoi…" : "Votre story", moi.uid, () => mien < 0 ? fichier.click() : ouvrir(mien));
-  const plus = el("span", "plus", "+");
-  plus.onclick = e => { e.stopPropagation(); if(!envoi) fichier.click(); };
-  a.append(plus);
-  zone.replaceChildren(a, ...groupes.map((x, n) => x.uid === moi.uid ? null : cercle(x.nom, x.uid, () => ouvrir(n))).filter(Boolean));
+  const ajout = cercle(envoi ? "Envoi…" : "Votre story", "", () => { if(!envoi) fichier.click(); });
+  ajout.querySelector(".rond").style.boxShadow = "0 0 0 3px #ddd";
+  photoDe(moi.uid).then(p => { if(image(p)) ajout.querySelector(".rond").style.backgroundImage = `url("${p}")`; });
+  ajout.append(el("span", "plus", "+"));
+  const ordre = groupes.map((x, n) => [x, n]).sort((a, b) => (b[0].uid === moi.uid) - (a[0].uid === moi.uid));
+  zone.replaceChildren(ajout, ...ordre.map(([x, n]) => cercle(x.uid === moi.uid ? "Ma story" : x.nom, apercu(x.liste[x.liste.length - 1]), () => ouvrir(n))));
 }
 function fermerVue(){ clearTimeout(minuteur); scene.replaceChildren(); vue.hidden = true; }
 function ouvrir(n){ g = n; i = 0; vue.hidden = false; history.pushState({s:true}, ""); montrer(); }
@@ -105,6 +107,7 @@ fichier.onchange = async () => {
       media = (await r.json()).secure_url;
     }else media = await reduire(f);
     await addDoc(collection(db,"stories"), {uid:moi.uid, nom:moi.displayName || "Membre", type:film ? "video" : "image", media, at:serverTimestamp()});
+    alert("Story publiée ✅");
   }catch(e){ console.error(e); alert("Story non publiée : " + (e.code || e.message || "erreur")); }
   envoi = false; rangee();
 };
