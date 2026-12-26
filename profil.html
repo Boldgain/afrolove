@@ -37,9 +37,6 @@ body{padding-bottom:90px}
 #grande{position:fixed;inset:0;background:#000;z-index:5;display:flex;align-items:center}
 #grande img{width:100%}
 [hidden]{display:none!important}
-nav{position:fixed;left:8px;right:8px;bottom:8px;display:flex;background:#2e0a4e;border-radius:30px;padding:6px}
-nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-size:12px;padding:6px 0;border-radius:22px}
-nav span{display:block;font-size:20px}
 </style>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
@@ -55,7 +52,7 @@ nav span{display:block;font-size:20px}
 <div id="galerie" hidden></div>
 <section id="apropos" hidden><div id="fiche"></div><form id="form" hidden><h3>Mes informations (facultatif, visibles par les membres)</h3></form></section>
 <div id="grande" hidden><img alt=""></div>
-<nav><a href="accueil.html"><span>🏠</span>Accueil</a><a href="salon.html"><span>👑</span>Salon</a><a href="membres.html"><span>🔥</span>Découvrir</a><a href="index.html#matchs"><span>💬</span>Matchs</a><a href="profil.html" style="background:#ff4d1a"><span>👤</span>Compte</a></nav>
+<script src="nav.js"></script>
 <script>
 // Affiche le profil déjà vu sans attendre le réseau
 try{
