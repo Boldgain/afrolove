@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Matchs - Afrolove</title>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#f0f2f5}
+h1{background:#fff;margin:0;padding:16px;color:#2e0a4e;font-size:24px}
+#liste a{display:flex;gap:12px;align-items:center;background:#fff;margin:10px;padding:12px;border-radius:16px;text-decoration:none;color:#111;font-weight:700}
+#liste img{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#2e0a4e}
+#liste p{text-align:center;color:#666}
+</style>
+</head>
+<body>
+<h1>Tes matchs</h1>
+<div id="liste"><p>Chargement…</p></div>
+<script src="nav.js"></script>
+<script>
+// Affiche les matchs déjà vus sans attendre le réseau
+window.montrer = list => {
+  const zone = document.getElementById("liste");
+  zone.replaceChildren(...list.map(p => {
+    const a = document.createElement("a"), i = document.createElement("img");
+    a.href = "discussion.html?avec=" + encodeURIComponent(p.id);
+    if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p.photo)) i.src = p.photo;
+    a.append(i, p.name + ", " + p.age);
+    return a;
+  }));
+  if(!list.length){ const t = document.createElement("p"); t.textContent = "Pas encore de match."; zone.append(t); }
+};
+try{ const v = JSON.parse(localStorage.getItem("al_matchs")); if(v) montrer(v); }catch(e){}
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,getDocs,collection,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"});
+const db = getFirestore(app);
+const existe = async (c, id) => (await getDoc(doc(db,c,id))).exists();
+
+onAuthStateChanged(getAuth(app), async u => {
+  if(!u || !u.emailVerified){ try{ localStorage.removeItem("al_matchs"); }catch(e){} return location.replace("index.html"); }
+  try{
+    const miens = await getDocs(query(collection(db,"likes"), where("from","==",u.uid)));
+    // Tous les membres sont vérifiés en même temps, pas l'un après l'autre
+    const list = (await Promise.all(miens.docs.map(async d => {
+      const to = d.data().to;
+      const [retour, a, b] = await Promise.all([existe("likes",to+"_"+u.uid), existe("blocks",u.uid+"_"+to), existe("blocks",to+"_"+u.uid)]);
+      if(!retour || a || b) return null;
+      const s = await getDoc(doc(db,"users",to));
+      return s.exists() ? {id:to, name:s.data().name, age:s.data().age, photo:s.data().photo} : null;
+    }))).filter(Boolean);
+    montrer(list);
+    try{ localStorage.setItem("al_matchs", JSON.stringify(list)); }catch(e){}
+  }catch(e){ console.error(e); document.getElementById("liste").textContent = "Chargement impossible : " + (e.code || "vérifiez la connexion"); }
+});
+</script>
+</body>
+</html>
