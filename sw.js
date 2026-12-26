@@ -1,7 +1,7 @@
 // Affiche tout de suite la copie gardée sur le téléphone, puis la met à jour en arrière-plan
-const CACHE = "afrolove-v2";
+const CACHE = "afrolove-v3";
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/firebase-";
-const FICHIERS = ["accueil.html","profil.html","com.js","index.html","membres.html","salon.html","logo-final.png",
+const FICHIERS = ["accueil.html","profil.html","com.js","nav.js","matchs.html","index.html","membres.html","salon.html","logo-final.png",
   FB+"app.js", FB+"auth.js", FB+"firestore.js"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE)
   .then(c => Promise.allSettled(FICHIERS.map(f => c.add(new Request(f, {cache:"reload"}))))).then(() => self.skipWaiting())));
