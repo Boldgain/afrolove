@@ -31,7 +31,7 @@ main{max-width:520px;margin:auto;padding:0 10px}
 </head>
 <body>
 <header>
-  <div class="haut"><a href="accueil.html">← Accueil</a><a href="index.html#matchs">💬 Mes matchs</a><a href="index.html#decouvrir">🔥 Glisser</a></div>
+  <div class="haut"><a href="accueil.html">← Accueil</a><a href="matchs.html">💬 Mes matchs</a><a href="index.html#decouvrir">🔥 Glisser</a></div>
   <div class="onglets">
     <button class="actif" data-o="tous">Recommandés</button>
     <button data-o="proches">À proximité</button>
@@ -143,5 +143,6 @@ onAuthStateChanged(getAuth(app), async u => {
   }catch(e){ console.error(e); $("msg").textContent = "Chargement impossible. Vérifiez la connexion. " + (e.code || ""); }
 });
 </script>
+<script src="nav.js"></script>
 </body>
 </html>
