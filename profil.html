@@ -46,6 +46,8 @@ header{display:flex;justify-content:space-between;align-items:center;font-size:2
 #menu{align-items:stretch;justify-content:flex-end}
 #menu>div{width:78%;max-width:340px;border-radius:20px 0 0 20px;overflow:auto;padding-top:30px}
 #infos{color:#666}#details{text-align:center}#retour{color:#2e0a4e;font-weight:700}
+#details{text-align:left;line-height:1.5}
+#ajouter{width:100%;max-width:420px;margin-top:12px;background:#ff4d1a;color:#fff;font-weight:700;padding:12px;border-radius:12px}
 </style>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
@@ -54,7 +56,7 @@ header{display:flex;justify-content:space-between;align-items:center;font-size:2
 <body>
 <header><b id="titre">Mon compte</b><button id="trois" aria-label="Menu" hidden>☰</button></header>
 <div id="menu" hidden><div></div></div>
-<div class="tete"><img id="photo" alt="" hidden><h1 id="nom">Chargement…</h1><div id="infos"></div><div id="details"></div><div id="bio"></div></div>
+<div class="tete"><img id="photo" alt="" hidden><h1 id="nom">Chargement…</h1><div id="infos"></div><div id="details"></div><button id="ajouter" hidden>✏️ Ajouter mes informations</button><div id="bio"></div></div>
 <h3 id="total" style="margin:10px"></h3>
 <div id="onglets"><button class="on" data-o="fil">Publications</button><button data-o="galerie">Photos</button></div>
 <div id="fil"></div>
@@ -133,7 +135,7 @@ document.querySelectorAll("#onglets button").forEach(b => b.onclick = () => docu
   x.classList.toggle("on", x === b); $(x.dataset.o).hidden = x !== b;
 }));
 $("grande").onclick = () => $("grande").hidden = true;
-const champs = [["bio","Description",300],["famille","Nom de famille",40],["ville","Ville",60],["religion","Religion",60],["langues","Langues parlées",100],["metier","Profession",80],["etudes","Études",80],["preferences","Mes préférences",300]];
+const champs = [["bio","Description",300],["famille","Nom de famille",40],["ville","Ville",60],["religion","Religion",60],["langues","Langues parlées",100],["metier","Profession",80],["etudes","Études",80],["preferences","Ce que j’aime (loisirs, passions, qualités recherchées)",300]];
 
 onAuthStateChanged(getAuth(app), async u => {
   if(!u || !u.emailVerified) { try{ localStorage.removeItem("al_profil" + location.search); }catch(e){} return location.replace("index.html"); }
@@ -226,10 +228,23 @@ onAuthStateChanged(getAuth(app), async u => {
 
   // Informations sous la photo
   let infos = {};
+  // Sous la photo, comme sur Facebook
   const details = () => {
     $("nom").textContent = [membre.name, infos.famille].filter(Boolean).join(" ") || "Membre";
-    $("infos").textContent = [membre.age && membre.age + " ans", infos.ville || membre.city].filter(Boolean).join(" · ");
-    $("details").replaceChildren(...[["💼",infos.metier],["🎓",infos.etudes],["🗣",infos.langues],["🙏",infos.religion]].filter(x => x[1]).map(x => el("div", x.join("  "))));
+    $("infos").textContent = membre.age ? membre.age + " ans" : "";
+    const voir = {F:"des femmes", H:"des hommes", all:"tout le monde"}[membre.want];
+    $("details").replaceChildren(...[
+      ["📍", "Habite à", infos.ville || membre.city],
+      ["👤", "Genre", {H:"Homme", F:"Femme"}[membre.gender]],
+      ["💞", "Je recherche", [membre.looking, voir && "souhaite voir " + voir].filter(Boolean).join(", ")],
+      ["❤️", "Ce que j’aime", infos.preferences],
+      ["🙏", "Religion", infos.religion],
+      ["🗣", "Langues", infos.langues],
+      ["💼", "Profession", infos.metier],
+      ["🎓", "Études", infos.etudes]
+    ].filter(x => x[2]).map(([icone, titre, valeur]) => {
+      const ligne = el("div"); ligne.append(icone + "  " + titre + " : ", el("b", valeur)); return ligne;
+    }));
   };
   const montrer = () => {
     $("bio").textContent = infos.bio || "";
@@ -252,6 +267,10 @@ onAuthStateChanged(getAuth(app), async u => {
   }).catch(e => $("fiche").textContent = "Informations illisibles : " + e.code);
   const revenir = () => document.querySelector('#onglets button[data-o="fil"]').click();
   $("retour").onclick = revenir;
+  if(uid === u.uid){
+    $("ajouter").hidden = false;
+    $("ajouter").onclick = () => { ["fil","galerie"].forEach(i => $(i).hidden = true); $("apropos").hidden = false; $("apropos").scrollIntoView(); };
+  }
   $("form").onsubmit = async e => {
     e.preventDefault();
     const data = Object.fromEntries(champs.map(([k]) => [k, $("form").elements[k].value.trim()]));
