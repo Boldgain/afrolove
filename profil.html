@@ -71,6 +71,10 @@ h1{font-size:23px;font-weight:800;letter-spacing:-.3px;margin:10px 0 2px}
 #grande{z-index:80}
 #apropos{text-align:left;margin:10px 0 0;padding:4px 0}
 [hidden]{display:none!important}
+header{position:absolute;top:0;left:0;right:0;z-index:5;background:none;border:0;justify-content:flex-end;padding:12px}
+#titre{display:none}
+#trois{width:42px;height:42px;border-radius:50%;background:#fff;font-size:24px;padding:0;box-shadow:0 1px 6px #0004}
+body{position:relative}
 </style>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
@@ -346,6 +350,7 @@ onAuthStateChanged(getAuth(app), async u => {
     $("nom").textContent = m.name || (uid === u.uid && u.displayName) || "Membre";
     $("infos").textContent = [m.age && m.age + " ans", m.city].filter(Boolean).join(" · ");
     if(bonne(m.photo)){ $("photo").src = m.photo; $("photo").hidden = false; }
+    details();
     try{ localStorage.setItem("al_profil" + location.search, JSON.stringify({nom:$("nom").textContent, infos:$("infos").textContent, photo:bonne(m.photo) ? m.photo : ""})); }catch(x){}
   }catch(e){ console.error(e); $("nom").textContent = "Membre"; }
 });
