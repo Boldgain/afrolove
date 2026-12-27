@@ -21,10 +21,14 @@ button{border:0;border-radius:14px;padding:13px;font-weight:700;background:#e9c4
 form{display:flex;gap:8px;margin-top:14px}
 input{flex:1;min-width:0;border:0;border-radius:14px;padding:12px;font-size:16px}
 body{background:#ffd6e7;color:#3a0a2a}a,h1{color:#a3124f}p{color:#5a2a45}.offre{background:#fff;color:#3a0a2a;border-color:#e75a8d}.offre b{color:#a3124f}.ligne,.msg{background:#fff;color:#3a0a2a}.moi{background:#e75a8d;color:#fff}button{background:#e75a8d;color:#fff}input{border:1px solid #e75a8d}
+#vue{margin-top:8px}
+.offre{align-items:center;text-align:left;padding:14px 16px;border:2px solid #e75a8d}
+.offre.choisie{border-width:3px;border-color:#a3124f}.offre small{display:block;font-weight:400;color:#5a2a45}.offre b{font-size:18px}
+.payer{width:100%;margin-top:16px;background:#a3124f;color:#fff;font-size:16px}
 </style>
 </head>
 <body>
-<main><a href="accueil.html">← Accueil</a><h1>👑 Salon VIP</h1><div id="vue"><p>Chargement…</p></div></main>
+<main><h1>👑 Salon VIP</h1><div id="vue"><p>Chargement…</p></div></main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -37,17 +41,21 @@ const el = (tag, texte, classe) => { const e = document.createElement(tag); if(t
 let moi;
 
 function offres(){
-  vue.replaceChildren(el("p","Un espace privé pour les personnes qui ont un match. Choisissez votre abonnement :"));
-  const info = el("p");
-  [["1 semaine","0,50 $"],["1 mois","1,50 $"],["6 mois","3 $"],["1 an","6 $"]].forEach(([duree,prix]) => {
-    const b = el("button","","offre");
-    b.append(el("span",duree), el("b",prix));
-    b.onclick = () => info.textContent = NUMERO_PAIEMENT
-      ? `Envoyez ${prix} par Mobile Money au ${NUMERO_PAIEMENT}, puis transmettez la référence et votre email (${moi.email}). L’accès est activé après vérification.`
-      : "Le paiement sera bientôt disponible.";
-    vue.append(b);
+  vue.replaceChildren(el("p","Votre espace privé, réservé aux personnes qui ont un match."));
+  const info = el("p"), payer = el("button","Continuer","payer");
+  let choix;
+  const cartes = [["1 semaine","Pour essayer","0,50 $"],["1 mois","Le plus choisi pour commencer","1,50 $"],["6 mois","Soit 0,50 $ par mois","3 $"],["1 an","Toute l’année, soit 0,50 $ par mois","6 $"]].map(([duree,note,prix]) => {
+    const b = el("button","","offre"), t = el("span",duree);
+    t.append(el("small",note)); b.append(t, el("b",prix));
+    b.onclick = () => { choix = prix; cartes.forEach(c => c.classList.toggle("choisie", c === b)); info.textContent = ""; };
+    return b;
   });
-  vue.append(info);
+  cartes[1].querySelector("small").textContent = "Recommandé";
+  payer.onclick = () => info.textContent = NUMERO_PAIEMENT
+    ? `Envoyez ${choix} par Mobile Money au ${NUMERO_PAIEMENT}, puis transmettez la référence et votre email (${moi.email}). L’accès est activé après vérification.`
+    : "Le paiement sera bientôt disponible.";
+  vue.append(...cartes, payer, info);
+  cartes[1].click();
 }
 
 async function liste(){
