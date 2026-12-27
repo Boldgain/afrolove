@@ -37,15 +37,21 @@ body{padding-bottom:90px}
 #grande{position:fixed;inset:0;background:#000;z-index:5;display:flex;align-items:center}
 #grande img{width:100%}
 [hidden]{display:none!important}
+header{display:flex;justify-content:space-between;align-items:center;font-size:20px;color:#2e0a4e}
+#trois{color:#2e0a4e;font-size:28px;padding:0 4px}
+#menu{position:fixed;inset:0;background:#0007;z-index:30;display:flex;align-items:flex-end}
+#menu>div{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:10px 16px 24px}
+#menu button{display:block;width:100%;text-align:left;color:#111;font-size:17px;padding:14px 4px;border-bottom:1px solid #eee}
+#details{text-align:left;max-width:420px;margin:10px auto 0;font-size:15px}#details div{padding:3px 0}
 </style>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 </head>
 <body>
-<header><a href="accueil.html">← Accueil</a></header>
-<div class="tete"><img id="photo" alt="" hidden><h1 id="nom">Chargement…</h1><div id="infos"></div><div id="bio"></div></div>
-<p style="text-align:center"><a href="index.html#compte">⚙️ Modifier mon profil et paramètres</a></p>
+<header><b id="titre">Mon compte</b><button id="trois" aria-label="Menu" hidden>☰</button></header>
+<div id="menu" hidden><div></div></div>
+<div class="tete"><img id="photo" alt="" hidden><h1 id="nom">Chargement…</h1><div id="infos"></div><div id="details"></div><div id="bio"></div></div>
 <h3 id="total" style="margin:10px"></h3>
 <div id="onglets"><button class="on" data-o="fil">Publications</button><button data-o="galerie">Photos</button><button data-o="apropos">À propos</button></div>
 <div id="fil"></div>
@@ -67,7 +73,7 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,deleteDoc,updateDoc,arrayUnion,arrayRemove,collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {commentaires} from "./com.js";
 const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"});
@@ -123,14 +129,23 @@ document.querySelectorAll("#onglets button").forEach(b => b.onclick = () => docu
   x.classList.toggle("on", x === b); $(x.dataset.o).hidden = x !== b;
 }));
 $("grande").onclick = () => $("grande").hidden = true;
-const champs = [["bio","Description",300],["ville","Ville",60],["religion","Religion",60],["langues","Langues parlées",100],["metier","Profession",80],["etudes","Études",80],["preferences","Mes préférences",300]];
+const champs = [["bio","Description",300],["famille","Nom de famille",40],["ville","Ville",60],["religion","Religion",60],["langues","Langues parlées",100],["metier","Profession",80],["etudes","Études",80],["preferences","Mes préférences",300]];
 
 onAuthStateChanged(getAuth(app), async u => {
   if(!u || !u.emailVerified) { try{ localStorage.removeItem("al_profil" + location.search); }catch(e){} return location.replace("index.html"); }
   if(lance) return;
   lance = true;
   const uid = new URLSearchParams(location.search).get("u") || u.uid;
-  if(uid !== u.uid) document.querySelector('a[href="index.html#compte"]').parentElement.hidden = true;
+  if(uid === u.uid){
+    $("trois").hidden = false;
+    const aller = cible => () => { sessionStorage.setItem("al_ouvrir", cible); location.href = "index.html#compte"; };
+    const choix = [["👤 Modifier mon profil", aller("edit")], ["🎬 Ma vidéo", aller("video")], ["⚙️ Paramètres", aller("param")],
+      ["🔑 Changer le mot de passe", () => sendPasswordResetEmail(getAuth(app), u.email).then(() => alert("Email de changement de mot de passe envoyé.")).catch(e => alert(e.code))],
+      ["🚪 Se déconnecter", () => { if(confirm("Se déconnecter ?")) signOut(getAuth(app)); }]];
+    $("menu").firstElementChild.append(...choix.map(([t,f]) => { const b = el("button", t); b.onclick = f; return b; }));
+    $("trois").onclick = () => $("menu").hidden = false;
+    $("menu").onclick = () => $("menu").hidden = true;
+  }else $("titre").textContent = "Profil";
 
   let membre = {}, photosPublications = [], dossier = "";
   const blocs = new Map();
@@ -191,10 +206,19 @@ onAuthStateChanged(getAuth(app), async u => {
     if(!liste.length) $("fil").append(el("p", "Aucune publication."));
   }, e => { $("fil").textContent = "Publications illisibles : " + e.code; });
 
-  // Informations « À propos »
-  let infos = {};
+  // Informations sous la photo
+  let infos = {}, naissance = "";
+  const details = () => {
+    const lignes = [["Prénom", membre.name], ["Nom", infos.famille],
+      ["Date de naissance", naissance && new Date(naissance + "T12:00").toLocaleDateString("fr-FR") + " (visible par toi seul)"],
+      ["Âge", membre.age && membre.age + " ans"], ["Ville", infos.ville || membre.city], ["Langues", infos.langues], ["Religion", infos.religion], ["Profession", infos.metier]];
+    $("details").replaceChildren(...lignes.filter(l => l[1]).map(([t,v]) => el("div", t + " : " + v)));
+    $("infos").hidden = !!$("details").children.length;
+  };
+  if(uid === u.uid) getDoc(doc(db,"private",uid)).then(d => { naissance = d.data()?.birth || ""; details(); }).catch(console.error);
   const montrer = () => {
     $("bio").textContent = infos.bio || "";
+    details();
     $("fiche").replaceChildren(...champs.slice(1).filter(([k]) => infos[k]).map(([k,titre]) => el("p", titre + " : " + infos[k])));
     if(!$("fiche").children.length) $("fiche").append(el("p", "Aucune information pour le moment."));
   };
@@ -220,7 +244,7 @@ onAuthStateChanged(getAuth(app), async u => {
 
   try{
     const m = (await getDoc(doc(db,"users",uid))).data() || {};
-    membre = m; galerie();
+    membre = m; galerie(); details();
     document.querySelectorAll(".qui img").forEach(i => { if(bonne(m.photo)) i.src = m.photo; });
     $("nom").textContent = m.name || (uid === u.uid && u.displayName) || "Membre";
     $("infos").textContent = [m.age && m.age + " ans", m.city].filter(Boolean).join(" · ");
