@@ -63,6 +63,14 @@ h1{font-size:23px;font-weight:800;letter-spacing:-.3px;margin:10px 0 2px}
 #details div{padding:0}
 #ajouter{background:#e4e6eb;color:#111;font-weight:600;font-size:15px;border-radius:8px;padding:11px;margin-top:14px}
 #onglets button{font-weight:600;font-size:15px}
+.tete{position:relative}
+#couverture{height:190px;background-size:cover;background-position:center;position:relative}
+.cam{position:absolute;width:38px;height:38px;border-radius:50%;background:#e4e6eb;border:2px solid #fff;padding:0;font-size:18px;z-index:2}
+#camcouv{right:10px;bottom:10px}
+#camprofil{top:232px;left:calc(50% + 30px)}
+#grande{z-index:80}
+#apropos{text-align:left;margin:10px 0 0;padding:4px 0}
+[hidden]{display:none!important}
 </style>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
@@ -72,7 +80,7 @@ h1{font-size:23px;font-weight:800;letter-spacing:-.3px;margin:10px 0 2px}
 <body>
 <header><b id="titre">Mon compte</b><button id="trois" aria-label="Menu" hidden>☰</button></header>
 <div id="menu" hidden><div></div></div>
-<div class="tete"><div id="couverture"></div><img id="photo" alt="" hidden><h1 id="nom">Chargement…</h1><div id="total"></div><div id="infos"></div><div id="bio"></div><div id="details"></div><button id="ajouter" hidden>Modifier les informations</button></div>
+<div class="tete"><div id="couverture"><button id="camcouv" class="cam" hidden aria-label="Changer la couverture">📷</button></div><button id="camprofil" class="cam" hidden aria-label="Changer la photo de profil">📷</button><img id="photo" alt="" hidden><h1 id="nom">Chargement…</h1><div id="total"></div><div id="infos"></div><div id="bio"></div><div id="details"></div><button id="ajouter" hidden>Modifier les informations</button></div>
 <div id="onglets"><button class="on" data-o="fil">Publications</button><button data-o="galerie">Photos</button></div>
 <div id="fil"></div>
 <div id="galerie" hidden></div>
@@ -102,7 +110,12 @@ const db = initializeFirestore(app, {localCache: persistentLocalCache({tabManage
 const $ = id => document.getElementById(id);
 const bonne = p => /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p);
 const el = (tag, texte) => { const e = document.createElement(tag); e.textContent = texte || ""; return e; };
-let lance = false;
+let lance = false, couverture = "";
+const basculer = ouvert => {
+  $("apropos").hidden = ouvert === undefined ? !$("apropos").hidden : !ouvert;
+  $("ajouter").textContent = $("apropos").hidden ? "Modifier les informations" : "✕ Fermer";
+};
+const COUVERTURE = "📷 Photo de couverture";
 const ICONES = {
   lieu:"M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z",
   genre:"M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.500-4-6-9-6z",
@@ -159,7 +172,12 @@ function choixLangues(titre, valeur){
 document.querySelectorAll("#onglets button").forEach(b => b.onclick = () => document.querySelectorAll("#onglets button").forEach(x => {
   x.classList.toggle("on", x === b); $(x.dataset.o).hidden = x !== b;
 }));
-$("grande").onclick = () => $("grande").hidden = true;
+const agrandir = src => { $("grande").firstElementChild.src = src; $("grande").hidden = false; history.pushState({grande:true}, ""); };
+$("grande").onclick = () => history.back();
+addEventListener("popstate", () => $("grande").hidden = true);
+$("fil").onclick = e => { if(e.target.matches(".post > img")) agrandir(e.target.src); };
+$("photo").onclick = () => agrandir($("photo").src);
+$("couverture").onclick = () => { if(couverture) agrandir(couverture); };
 const champs = [["bio","Description",300],["famille","Nom de famille",40],["ville","Ville",60],["religion","Religion",60],["langues","Langues parlées",100],["metier","Profession",80],["etudes","Études",80],["preferences","Ce que j’aime (loisirs, passions, qualités recherchées)",300]];
 
 onAuthStateChanged(getAuth(app), async u => {
@@ -171,7 +189,18 @@ onAuthStateChanged(getAuth(app), async u => {
     $("trois").hidden = false;
     const avatar = el("input"); avatar.type = "file"; avatar.accept = "image/*"; avatar.id = "avatar"; avatar.hidden = true;
     document.body.append(avatar);
-    $("photo").onclick = () => avatar.click();
+    $("camprofil").hidden = $("camcouv").hidden = false;
+    $("camprofil").onclick = () => avatar.click();
+    const fond = el("input"); fond.type = "file"; fond.accept = "image/*"; fond.hidden = true;
+    document.body.append(fond);
+    $("camcouv").onclick = e => { e.stopPropagation(); fond.click(); };
+    fond.onchange = async () => {
+      const f = fond.files[0]; fond.value = "";
+      const r = f && await editer(f, "Photo de couverture");
+      if(!r) return;
+      addDoc(collection(db,"posts"), {uid:u.uid, nom:membre.name || "Membre", texte:(COUVERTURE + (r.mot ? " · " + r.mot : "")).slice(0, 1000), photo:r.image, at:serverTimestamp()})
+        .catch(e => alert("Couverture refusée : " + e.code));
+    };
     avatar.onchange = async () => {
       const f = avatar.files[0]; avatar.value = "";
       const r = f && await editer(f, "Photo de profil");
@@ -183,7 +212,7 @@ onAuthStateChanged(getAuth(app), async u => {
       }catch(e){ alert("Photo refusée : " + e.code); }
     };
     const aller = cible => () => { sessionStorage.setItem("al_ouvrir", cible); location.href = "index.html#compte"; };
-    const apropos = () => { ["fil","galerie"].forEach(i => $(i).hidden = true); $("apropos").hidden = false; $("apropos").scrollIntoView(); };
+    const apropos = () => { basculer(true); $("ajouter").scrollIntoView(); };
     const choix = [["ℹ️ À propos de moi", apropos], ["📷 Changer ma photo de profil", () => $("avatar").click()], ["👤 Modifier mon profil", aller("edit")], ["🎬 Ma vidéo", aller("video")], ["⚙️ Paramètres", aller("param")],
       ["🔑 Changer le mot de passe", () => sendPasswordResetEmail(getAuth(app), u.email).then(() => alert("Email de changement de mot de passe envoyé.")).catch(e => alert(e.code))],
       ["🚪 Se déconnecter", () => { if(confirm("Se déconnecter ?")) signOut(getAuth(app)); }]];
@@ -194,7 +223,7 @@ onAuthStateChanged(getAuth(app), async u => {
 
   let membre = {}, photosPublications = [], dossier = "";
   const blocs = new Map();
-  const vignette = src => { const i = el("img"); i.src = src; i.onclick = () => { $("grande").firstElementChild.src = src; $("grande").hidden = false; }; return i; };
+  const vignette = src => { const i = el("img"); i.src = src; i.onclick = () => agrandir(src); return i; };
 
   // Publication avec photo de profil, nom, date et heure, J’aime et commentaires
   function carte(p){
@@ -245,6 +274,9 @@ onAuthStateChanged(getAuth(app), async u => {
     const liste = s.docs.map(d => ({ref:d.ref, ...d.data({serverTimestamps:"estimate"})}))
       .sort((a,b) => b.at.toMillis() - a.at.toMillis());
     $("total").textContent = liste.length + " publication(s) · " + liste.filter(p => p.photo).length + " photo(s) · " + liste.reduce((n,p) => n + (p.likes?.length || 0), 0) + " J’aime";
+    const c = liste.find(p => (p.texte || "").startsWith(COUVERTURE) && bonne(p.photo));
+    couverture = c ? c.photo : "";
+    $("couverture").style.backgroundImage = couverture ? `url("${couverture}")` : "";
     $("fil").replaceChildren(...liste.map(carte));
     photosPublications = liste.map(p => p.photo).filter(bonne);
     galerie();
@@ -296,12 +328,14 @@ onAuthStateChanged(getAuth(app), async u => {
   $("retour").onclick = revenir;
   if(uid === u.uid){
     $("ajouter").hidden = false;
-    $("ajouter").onclick = () => { ["fil","galerie"].forEach(i => $(i).hidden = true); $("apropos").hidden = false; $("apropos").scrollIntoView(); };
+    $("ajouter").after($("apropos"));
+    $("retour").hidden = $("fiche").hidden = true;
+    $("ajouter").onclick = () => basculer();
   }
   $("form").onsubmit = async e => {
     e.preventDefault();
     const data = Object.fromEntries(champs.map(([k]) => [k, $("form").elements[k].value.trim()]));
-    try{ await setDoc(doc(db,"about",u.uid), data); infos = data; montrer(); alert("Informations enregistrées ✅"); }
+    try{ await setDoc(doc(db,"about",u.uid), data); infos = data; montrer(); basculer(false); window.scrollTo(0,0); alert("Informations enregistrées ✅"); }
     catch(x){ alert("Enregistrement refusé : " + x.code); }
   };
 
