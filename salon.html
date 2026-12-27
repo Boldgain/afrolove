@@ -25,6 +25,7 @@ body{background:#ffd6e7;color:#3a0a2a}a,h1{color:#a3124f}p{color:#5a2a45}.offre{
 .offre{align-items:center;text-align:left;padding:14px 16px;border:2px solid #e75a8d}
 .offre.choisie{border-width:3px;border-color:#a3124f}.offre small{display:block;font-weight:400;color:#5a2a45}.offre b{font-size:18px}
 .payer{width:100%;margin-top:16px;background:#a3124f;color:#fff;font-size:16px}
+.pub{background:#a3124f;color:#fff;border-radius:20px;padding:8px 10px;margin:4px 0;font-size:14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -54,6 +55,9 @@ function offres(){
   payer.onclick = () => info.textContent = NUMERO_PAIEMENT
     ? `Envoyez ${choix} par Mobile Money au ${NUMERO_PAIEMENT}, puis transmettez la référence et votre email (${moi.email}). L’accès est activé après vérification.`
     : "Le paiement sera bientôt disponible.";
+  const pub = el("p","","pub");
+  pub.textContent = "💞 Un match ? Invitez-le, dès 0,50 $ la semaine.";
+  vue.prepend(pub);
   vue.append(...cartes, payer, info);
   cartes[1].click();
 }
