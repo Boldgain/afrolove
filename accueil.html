@@ -348,6 +348,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,updateDoc,arrayUnion,arrayRemove,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {commentaires} from "./com.js";
+import {editer} from "./editor.js";
 const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"}), db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})});
 const moi = document.getElementById("moi");
 moi.onclick = () => location.href = "profil.html";
@@ -425,6 +426,14 @@ $("publier").onclick = async () => {
     $("texte").placeholder = "Quoi de neuf ?";
   }catch(e){ console.error(e); alert("Publication refusée : " + e.code); }
   $("publier").disabled = false;
+};
+$("fichier").onchange = async () => {
+  const f = $("fichier").files[0]; $("fichier").value = "";
+  if(!f) return;
+  const r = await editer(f, "Nouvelle publication");
+  if(!r) return;
+  photo = r.image; if(r.mot) $("texte").value = r.mot;
+  $("publier").click();
 };
 onAuthStateChanged(getAuth(app), async u => {
   if(!u || !u.emailVerified){ try{ localStorage.removeItem("al_moi"); localStorage.removeItem("al_direct"); }catch(e){} location.replace("index.html"); return; }
