@@ -43,6 +43,9 @@ header{display:flex;justify-content:space-between;align-items:center;font-size:2
 #menu>div{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:10px 16px 24px}
 #menu button{display:block;width:100%;text-align:left;color:#111;font-size:17px;padding:14px 4px;border-bottom:1px solid #eee}
 #details{text-align:left;max-width:420px;margin:10px auto 0;font-size:15px}#details div{padding:3px 0}
+#menu{align-items:stretch;justify-content:flex-end}
+#menu>div{width:78%;max-width:340px;border-radius:20px 0 0 20px;overflow:auto;padding-top:30px}
+#infos{color:#666}#details{text-align:center}#retour{color:#2e0a4e;font-weight:700}
 </style>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
@@ -53,10 +56,10 @@ header{display:flex;justify-content:space-between;align-items:center;font-size:2
 <div id="menu" hidden><div></div></div>
 <div class="tete"><img id="photo" alt="" hidden><h1 id="nom">Chargement…</h1><div id="infos"></div><div id="details"></div><div id="bio"></div></div>
 <h3 id="total" style="margin:10px"></h3>
-<div id="onglets"><button class="on" data-o="fil">Publications</button><button data-o="galerie">Photos</button><button data-o="apropos">À propos</button></div>
+<div id="onglets"><button class="on" data-o="fil">Publications</button><button data-o="galerie">Photos</button></div>
 <div id="fil"></div>
 <div id="galerie" hidden></div>
-<section id="apropos" hidden><div id="fiche"></div><form id="form" hidden><h3>Mes informations (facultatif, visibles par les membres)</h3></form></section>
+<section id="apropos" hidden><button id="retour">← Mes publications</button><div id="fiche"></div><form id="form" hidden><h3>Mes informations (facultatif, visibles par les membres)</h3></form></section>
 <div id="grande" hidden><img alt=""></div>
 <script src="nav.js"></script>
 <script>
@@ -74,8 +77,9 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,deleteDoc,updateDoc,arrayUnion,arrayRemove,collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,deleteDoc,updateDoc,addDoc,serverTimestamp,arrayUnion,arrayRemove,collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {commentaires} from "./com.js";
+import {editer} from "./editor.js";
 const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"});
 const db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})});
 const $ = id => document.getElementById(id);
@@ -138,8 +142,22 @@ onAuthStateChanged(getAuth(app), async u => {
   const uid = new URLSearchParams(location.search).get("u") || u.uid;
   if(uid === u.uid){
     $("trois").hidden = false;
+    const avatar = el("input"); avatar.type = "file"; avatar.accept = "image/*"; avatar.id = "avatar"; avatar.hidden = true;
+    document.body.append(avatar);
+    $("photo").onclick = () => avatar.click();
+    avatar.onchange = async () => {
+      const f = avatar.files[0]; avatar.value = "";
+      const r = f && await editer(f, "Photo de profil");
+      if(!r) return;
+      try{
+        await updateDoc(doc(db,"users",u.uid), {photo:r.image});
+        await addDoc(collection(db,"posts"), {uid:u.uid, nom:membre.name || "Membre", texte:r.mot || "a changé sa photo de profil", photo:r.image, at:serverTimestamp()});
+        membre.photo = $("photo").src = r.image; $("photo").hidden = false; galerie();
+      }catch(e){ alert("Photo refusée : " + e.code); }
+    };
     const aller = cible => () => { sessionStorage.setItem("al_ouvrir", cible); location.href = "index.html#compte"; };
-    const choix = [["👤 Modifier mon profil", aller("edit")], ["🎬 Ma vidéo", aller("video")], ["⚙️ Paramètres", aller("param")],
+    const apropos = () => { ["fil","galerie"].forEach(i => $(i).hidden = true); $("apropos").hidden = false; $("apropos").scrollIntoView(); };
+    const choix = [["ℹ️ À propos de moi", apropos], ["📷 Changer ma photo de profil", () => $("avatar").click()], ["👤 Modifier mon profil", aller("edit")], ["🎬 Ma vidéo", aller("video")], ["⚙️ Paramètres", aller("param")],
       ["🔑 Changer le mot de passe", () => sendPasswordResetEmail(getAuth(app), u.email).then(() => alert("Email de changement de mot de passe envoyé.")).catch(e => alert(e.code))],
       ["🚪 Se déconnecter", () => { if(confirm("Se déconnecter ?")) signOut(getAuth(app)); }]];
     $("menu").firstElementChild.append(...choix.map(([t,f]) => { const b = el("button", t); b.onclick = f; return b; }));
@@ -207,15 +225,12 @@ onAuthStateChanged(getAuth(app), async u => {
   }, e => { $("fil").textContent = "Publications illisibles : " + e.code; });
 
   // Informations sous la photo
-  let infos = {}, naissance = "";
+  let infos = {};
   const details = () => {
-    const lignes = [["Prénom", membre.name], ["Nom", infos.famille],
-      ["Date de naissance", naissance && new Date(naissance + "T12:00").toLocaleDateString("fr-FR") + " (visible par toi seul)"],
-      ["Âge", membre.age && membre.age + " ans"], ["Ville", infos.ville || membre.city], ["Langues", infos.langues], ["Religion", infos.religion], ["Profession", infos.metier]];
-    $("details").replaceChildren(...lignes.filter(l => l[1]).map(([t,v]) => el("div", t + " : " + v)));
-    $("infos").hidden = !!$("details").children.length;
+    $("nom").textContent = [membre.name, infos.famille].filter(Boolean).join(" ") || "Membre";
+    $("infos").textContent = [membre.age && membre.age + " ans", infos.ville || membre.city].filter(Boolean).join(" · ");
+    $("details").replaceChildren(...[["💼",infos.metier],["🎓",infos.etudes],["🗣",infos.langues],["🙏",infos.religion]].filter(x => x[1]).map(x => el("div", x.join("  "))));
   };
-  if(uid === u.uid) getDoc(doc(db,"private",uid)).then(d => { naissance = d.data()?.birth || ""; details(); }).catch(console.error);
   const montrer = () => {
     $("bio").textContent = infos.bio || "";
     details();
@@ -235,6 +250,8 @@ onAuthStateChanged(getAuth(app), async u => {
     $("form").append(el("button", "Enregistrer"));
     $("form").hidden = false;
   }).catch(e => $("fiche").textContent = "Informations illisibles : " + e.code);
+  const revenir = () => document.querySelector('#onglets button[data-o="fil"]').click();
+  $("retour").onclick = revenir;
   $("form").onsubmit = async e => {
     e.preventDefault();
     const data = Object.fromEntries(champs.map(([k]) => [k, $("form").elements[k].value.trim()]));
