@@ -2,6 +2,7 @@
 import {getApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,getDoc,addDoc,deleteDoc,query,where,orderBy,onSnapshot,serverTimestamp,Timestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {editer} from "./editor.js";
 const app = getApp(), db = getFirestore(app);
 const el = (tag, cls, texte) => { const e = document.createElement(tag); if(cls) e.className = cls; if(texte) e.textContent = texte; return e; };
 const image = s => /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s);
@@ -15,6 +16,7 @@ document.head.append(el("style", "", `#zs{display:flex;gap:14px;overflow-x:auto;
 #vs img,#vs video{width:100%;height:100%;object-fit:contain}
 #vs .haut{position:absolute;top:10px;left:10px;right:10px;font-weight:700}
 #vs .trait{height:3px;background:#fff5;margin-bottom:8px}#vs .trait i{display:block;height:100%;background:#fff;width:0}
+#vs .leg{position:absolute;bottom:40px;left:12px;right:12px;text-align:center;background:#0008;border-radius:14px;padding:10px}
 #vs button{border:0;background:#0008;color:#fff;border-radius:16px;padding:8px 14px;float:right;margin-left:8px}`));
 
 // Nouvelle rangée (l'ancienne ne servait qu'aux exemples)
@@ -66,6 +68,7 @@ function montrer(){
   suppr.onclick = e => { e.stopPropagation(); if(confirm("Supprimer cette story ?")){ deleteDoc(s.ref).catch(y => alert(y.code)); history.back(); } };
   const m = el(s.type === "video" ? "video" : "img");
   scene.replaceChildren(m);
+  if(s.legende) scene.append(el("div", "leg", s.legende));
   if(s.type !== "video"){ m.src = image(s.media) ? s.media : ""; return progresser(5); }
   barre.style.width = "0"; m.playsInline = true;
   m.onplaying = () => progresser(Math.min(60, m.duration || 60) - m.currentTime);
@@ -98,15 +101,20 @@ fichier.onchange = async () => {
   try{
     if(film && (await duree(f)) > 61) return alert("La vidéo doit durer 1 minute au maximum.");
     if(film && f.size > 50e6) return alert("Vidéo trop lourde (50 Mo maximum).");
+    let media, legende = "";
+    if(!film){
+      const r = await editer(f, "Nouvelle story");
+      if(!r) return;
+      media = r.image; legende = r.mot.slice(0, 150);
+    }
     envoi = true; rangee();
-    let media;
     if(film){
       const form = new FormData(); form.append("file", f); form.append("upload_preset", "afrolove_video");
       const r = await fetch("https://api.cloudinary.com/v1_1/y2efq5kq/video/upload", {method:"POST", body:form});
       if(!r.ok) throw new Error("envoi de la vidéo");
       media = (await r.json()).secure_url;
-    }else media = await reduire(f);
-    await addDoc(collection(db,"stories"), {uid:moi.uid, nom:moi.displayName || "Membre", type:film ? "video" : "image", media, at:serverTimestamp()});
+    }
+    await addDoc(collection(db,"stories"), {uid:moi.uid, nom:moi.displayName || (await getDoc(doc(db,"users",moi.uid))).data()?.name || "Membre", ...(legende && {legende}), type:film ? "video" : "image", media, at:serverTimestamp()});
     alert("Story publiée ✅");
   }catch(e){ console.error(e); alert("Story non publiée : " + (e.code || e.message || "erreur")); }
   envoi = false; rangee();
