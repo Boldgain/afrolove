@@ -1,274 +1,119 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Profil - Afrolove</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afrolove – Salon VIP</title>
 <style>
-body{margin:0;font-family:system-ui,sans-serif;background:#f0f2f5;color:#111}
-header{background:#fff;padding:14px}
-header a{color:#2e0a4e;font-weight:700;text-decoration:none}
-.tete{background:#fff;text-align:center;padding:16px}
-.tete img{width:130px;height:130px;border-radius:50%;object-fit:cover;border:4px solid #ff4d1a}
-h1{margin:8px 0 2px;font-size:24px}
-.post{background:#fff;margin:10px;padding:12px;border-radius:16px}
-.post img{width:100%;border-radius:12px;display:block}
-small{color:#777}
-button{border:0;background:none;color:#c00;padding:8px 0;font-size:14px}
-body{padding-bottom:90px}
-#bio{margin:8px 12px;white-space:pre-wrap}
-#onglets{display:flex;background:#fff;position:sticky;top:0}
-#onglets button{flex:1;color:#555;font-weight:700;padding:13px;border-bottom:3px solid transparent}
-#onglets button.on{color:#ff4d1a;border-color:#ff4d1a}
-.grille{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
-.dossiers{display:flex;gap:6px;padding:8px}
-.dossiers button{flex:1;background:#fff;color:#2e0a4e;border-radius:12px;padding:14px 4px}
-.dossiers button.on{background:#ff4d1a;color:#fff}
-.qui{display:flex;gap:10px;align-items:center}
-.post .qui img{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#2e0a4e}
-.barre{display:flex;justify-content:space-between}
-.barre button{color:#333;font-size:16px}
-#galerie img{width:100%;aspect-ratio:1;object-fit:cover}
-#apropos{background:#fff;margin:10px;padding:14px;border-radius:16px}
-#apropos p{white-space:pre-wrap}
-#form label{display:block;margin:10px 0;font-size:14px}
-#form input,#form textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid #ccc;border-radius:10px;font:inherit}
-#form button{background:#ff4d1a;color:#fff;font-weight:700;width:100%;padding:12px;border-radius:24px}
-#grande{position:fixed;inset:0;background:#000;z-index:5;display:flex;align-items:center}
-#grande img{width:100%}
-[hidden]{display:none!important}
-header{display:flex;justify-content:space-between;align-items:center;font-size:20px;color:#2e0a4e}
-#trois{color:#2e0a4e;font-size:28px;padding:0 4px}
-#menu{position:fixed;inset:0;background:#0007;z-index:30;display:flex;align-items:flex-end}
-#menu>div{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:10px 16px 24px}
-#menu button{display:block;width:100%;text-align:left;color:#111;font-size:17px;padding:14px 4px;border-bottom:1px solid #eee}
-#details{text-align:left;max-width:420px;margin:10px auto 0;font-size:15px}#details div{padding:3px 0}
-#menu{align-items:stretch;justify-content:flex-end}
-#menu>div{width:78%;max-width:340px;border-radius:20px 0 0 20px;overflow:auto;padding-top:30px}
-#infos{color:#666}#details{text-align:center}#retour{color:#2e0a4e;font-weight:700}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Roboto,Arial,sans-serif}
+body{background:#160322;color:#fff}
+main{max-width:480px;margin:auto;padding:16px}
+a{color:#e9c46a;text-decoration:none}
+h1{text-align:center;color:#e9c46a;margin:12px 0 4px}
+p{text-align:center;line-height:1.5;margin:8px 0;color:#d9cbe3}
+button{border:0;border-radius:14px;padding:13px;font-weight:700;background:#e9c46a;color:#160322}
+.offre{display:flex;justify-content:space-between;width:100%;margin-top:10px;background:#2a0a4a;color:#fff;border:1px solid #e9c46a;font-size:16px}
+.offre b{color:#e9c46a}
+.ligne{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#2a0a4a;border-radius:14px;padding:10px;margin-top:10px}
+.ligne span{flex:1}
+.msg{background:#3a1a5a;border-radius:16px;padding:10px 14px;margin:8px auto 0 0;width:fit-content;max-width:80%;overflow-wrap:anywhere}
+.moi{margin:8px 0 0 auto;background:#e9c46a;color:#160322}
+form{display:flex;gap:8px;margin-top:14px}
+input{flex:1;min-width:0;border:0;border-radius:14px;padding:12px;font-size:16px}
+body{background:#ffd6e7;color:#3a0a2a}a,h1{color:#a3124f}p{color:#5a2a45}.offre{background:#fff;color:#3a0a2a;border-color:#e75a8d}.offre b{color:#a3124f}.ligne,.msg{background:#fff;color:#3a0a2a}.moi{background:#e75a8d;color:#fff}button{background:#e75a8d;color:#fff}input{border:1px solid #e75a8d}
+#vue{margin-top:8px}
+.offre{align-items:center;text-align:left;padding:14px 16px;border:2px solid #e75a8d}
+.offre.choisie{border-width:3px;border-color:#a3124f}.offre small{display:block;font-weight:400;color:#5a2a45}.offre b{font-size:18px}
+.payer{width:100%;margin-top:16px;background:#a3124f;color:#fff;font-size:16px}
+.pub{background:#a3124f;color:#fff;border-radius:18px;padding:16px;margin-bottom:8px}
 </style>
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 </head>
 <body>
-<header><b id="titre">Mon compte</b><button id="trois" aria-label="Menu" hidden>☰</button></header>
-<div id="menu" hidden><div></div></div>
-<div class="tete"><img id="photo" alt="" hidden><h1 id="nom">Chargement…</h1><div id="infos"></div><div id="details"></div><div id="bio"></div></div>
-<h3 id="total" style="margin:10px"></h3>
-<div id="onglets"><button class="on" data-o="fil">Publications</button><button data-o="galerie">Photos</button></div>
-<div id="fil"></div>
-<div id="galerie" hidden></div>
-<section id="apropos" hidden><button id="retour">← Mes publications</button><div id="fiche"></div><form id="form" hidden><h3>Mes informations (facultatif, visibles par les membres)</h3></form></section>
-<div id="grande" hidden><img alt=""></div>
-<script src="nav.js"></script>
-<script>
-// Affiche le profil déjà vu sans attendre le réseau
-try{
-  const v = JSON.parse(localStorage.getItem("al_profil" + location.search));
-  if(v){
-    document.getElementById("nom").textContent = v.nom;
-    document.getElementById("infos").textContent = v.infos;
-    if(v.photo){ const p = document.getElementById("photo"); p.src = v.photo; p.hidden = false; }
-  }
-}catch(e){}
-if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
-</script>
+<main><h1>👑 Salon VIP</h1><div id="vue"><p>Chargement…</p></div></main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,deleteDoc,updateDoc,addDoc,serverTimestamp,arrayUnion,arrayRemove,collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {commentaires} from "./com.js";
-import {editer} from "./editor.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const NUMERO_PAIEMENT = ""; // votre numéro Mobile Money, ex. "+243 ..."
 const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"});
-const db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})});
-const $ = id => document.getElementById(id);
-const bonne = p => /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p);
-const el = (tag, texte) => { const e = document.createElement(tag); e.textContent = texte || ""; return e; };
-let lance = false;
-const religions = "Christianisme|Catholique|Protestant|Évangélique|Pentecôtiste|Orthodoxe|Adventiste|Kimbanguiste|Témoin de Jéhovah|Mormon|Islam|Judaïsme|Hindouisme|Bouddhisme|Sikhisme|Bahaïsme|Religion traditionnelle africaine|Spirituel sans religion|Agnostique|Athée|Autre".split("|");
-const langues = "Français|Anglais|Swahili|Lingala|Tshiluba|Kikongo|Mashi|Kinande|Kirega|Kifuliiru|Kinyarwanda|Kirundi|Luganda|Amharique|Oromo|Somali|Haoussa|Yoruba|Igbo|Peul|Wolof|Bambara|Twi|Éwé|Fon|Mooré|Sango|Fang|Douala|Ewondo|Zoulou|Xhosa|Sotho|Tswana|Shona|Chichewa|Bemba|Umbundu|Kimbundu|Malgache|Créole|Afrikaans|Arabe|Berbère|Portugais|Espagnol|Allemand|Italien|Néerlandais|Russe|Ukrainien|Polonais|Roumain|Grec|Suédois|Turc|Persan|Hébreu|Hindi|Ourdou|Bengali|Pendjabi|Tamoul|Chinois mandarin|Cantonais|Japonais|Coréen|Vietnamien|Thaï|Indonésien|Malais|Tagalog|Langue des signes".split("|");
-// Religion : une seule au choix
-function choixReligion(titre, valeur){
-  const l = el("label", titre), s = el("select");
-  s.name = "religion";
-  s.style.cssText = "width:100%;padding:10px;border-radius:10px;font:inherit";
-  s.append(new Option("Choisir…", ""), ...religions.map(r => new Option(r)));
-  if(valeur && !religions.includes(valeur)) s.append(new Option(valeur));
-  s.value = valeur;
-  l.append(s);
-  return l;
+const db = F.getFirestore(app), vue = document.getElementById("vue");
+const el = (tag, texte, classe) => { const e = document.createElement(tag); if(texte) e.textContent = texte; if(classe) e.className = classe; return e; };
+let moi;
+
+function offres(){
+  vue.replaceChildren(el("p","Votre espace privé, réservé aux personnes qui ont un match."));
+  const info = el("p"), payer = el("button","Continuer","payer");
+  let choix;
+  const cartes = [["1 semaine","Pour essayer","0,50 $"],["1 mois","Le plus choisi pour commencer","1,50 $"],["6 mois","Soit 0,50 $ par mois","3 $"],["1 an","Toute l’année, soit 0,50 $ par mois","6 $"]].map(([duree,note,prix]) => {
+    const b = el("button","","offre"), t = el("span",duree);
+    t.append(el("small",note)); b.append(t, el("b",prix));
+    b.onclick = () => { choix = prix; cartes.forEach(c => c.classList.toggle("choisie", c === b)); info.textContent = ""; };
+    return b;
+  });
+  cartes[1].querySelector("small").textContent = "Recommandé";
+  payer.onclick = () => info.textContent = NUMERO_PAIEMENT
+    ? `Envoyez ${choix} par Mobile Money au ${NUMERO_PAIEMENT}, puis transmettez la référence et votre email (${moi.email}). L’accès est activé après vérification.`
+    : "Le paiement sera bientôt disponible.";
+  const pub = el("p","","pub");
+  pub.append(el("b","💞 Vous avez un match ? Ne le laissez pas refroidir."), document.createElement("br"), "Invitez-le dans votre Salon VIP, dès 0,50 $ la semaine.");
+  vue.prepend(pub);
+  vue.append(...cartes, payer, info);
+  cartes[1].click();
 }
-// Langues : plusieurs au choix, avec recherche et ajout libre
-function choixLangues(titre, valeur){
-  const bloc = el("div"), total = el("input"), cherche = el("input"), liste = el("div"), ajouter = el("button", "+ Ajouter cette langue");
-  const choisies = new Set(valeur.split(",").map(x => x.trim()).filter(Boolean));
-  const resume = el("p");
-  total.type = "hidden"; total.name = "langues";
-  cherche.placeholder = "Chercher ou écrire une langue"; cherche.maxLength = 30;
-  liste.style.cssText = "max-height:180px;overflow:auto";
-  ajouter.type = "button";
-  const maj = () => { total.value = [...choisies].join(", "); resume.textContent = total.value || "Aucune langue choisie"; };
-  const dessiner = () => liste.replaceChildren(...[...new Set([...choisies, ...langues])]
-    .filter(n => n.toLowerCase().includes(cherche.value.trim().toLowerCase())).map(n => {
-      const l = el("label"), c = el("input");
-      c.type = "checkbox"; c.checked = choisies.has(n); c.style.width = "auto";
-      c.onchange = () => { c.checked ? choisies.add(n) : choisies.delete(n); maj(); };
-      l.append(c, " " + n);
-      return l;
-    }));
-  cherche.oninput = dessiner;
-  ajouter.onclick = () => {
-    const n = cherche.value.trim().replaceAll(",", "");
-    if(!n){ cherche.placeholder = "Écrivez d’abord la langue ici"; cherche.focus(); return; }
-    choisies.add(langues.find(x => x.toLowerCase() === n.toLowerCase()) || n);
-    cherche.value = ""; maj(); dessiner(); liste.scrollTop = 0;
+
+async function liste(){
+  vue.replaceChildren(el("p","Recherche de vos matchs…"));
+  const mes = await F.getDocs(F.query(F.collection(db,"likes"), F.where("from","==",moi.uid)));
+  const lignes = [];
+  for(const d of mes.docs){
+    const autre = d.data().to;
+    if(!(await F.getDoc(F.doc(db,"likes",autre+"_"+moi.uid))).exists()) continue;
+    if((await F.getDoc(F.doc(db,"blocks",moi.uid+"_"+autre))).exists() || (await F.getDoc(F.doc(db,"blocks",autre+"_"+moi.uid))).exists()) continue;
+    const p = (await F.getDoc(F.doc(db,"users",autre))).data();
+    if(!p) continue;
+    const l = el("div","","ligne"), inviter = el("button","Inviter"), entrer = el("button","Entrer");
+    const col = F.collection(db,"chats",[moi.uid,autre].sort().join("_"),"messages");
+    inviter.onclick = async () => {
+      inviter.disabled = true;
+      try{ await F.addDoc(col,{from:moi.uid,text:"👑 Je t’invite dans le Salon VIP.",at:F.serverTimestamp()}); inviter.textContent = "Invité ✓"; }
+      catch(e){ inviter.disabled = false; inviter.textContent = "Réessayer"; }
+    };
+    entrer.onclick = () => salon(p.name, col);
+    l.append(el("span",p.name), inviter, entrer);
+    lignes.push(l);
+  }
+  vue.replaceChildren(...(lignes.length ? lignes : [el("p","Pas encore de match. Aimez des profils dans « Découvrir ».")]));
+}
+
+function salon(nom, col){
+  const fil = el("div"), form = el("form"), champ = el("input"), erreur = el("p");
+  champ.placeholder = "Votre message"; champ.maxLength = 500;
+  form.append(champ, el("button","Envoyer"));
+  vue.replaceChildren(el("p","Salon privé avec " + nom), fil, form, erreur);
+  F.onSnapshot(F.query(col,F.orderBy("at"),F.limitToLast(100)),
+    s => fil.replaceChildren(...s.docs.map(d => el("div", d.data().text, d.data().from === moi.uid ? "msg moi" : "msg"))),
+    () => erreur.textContent = "Messages indisponibles.");
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const text = champ.value.trim();
+    if(!text) return;
+    champ.value = "";
+    try{ await F.addDoc(col,{from:moi.uid,text,at:F.serverTimestamp()}); }
+    catch(x){ champ.value = text; erreur.textContent = "Envoi impossible."; }
   };
-  cherche.onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); ajouter.click(); } };
-  bloc.append(el("div", titre), resume, cherche, liste, ajouter, total);
-  maj(); dessiner();
-  return bloc;
 }
-document.querySelectorAll("#onglets button").forEach(b => b.onclick = () => document.querySelectorAll("#onglets button").forEach(x => {
-  x.classList.toggle("on", x === b); $(x.dataset.o).hidden = x !== b;
-}));
-$("grande").onclick = () => $("grande").hidden = true;
-const champs = [["bio","Description",300],["famille","Nom de famille",40],["ville","Ville",60],["religion","Religion",60],["langues","Langues parlées",100],["metier","Profession",80],["etudes","Études",80],["preferences","Mes préférences",300]];
 
 onAuthStateChanged(getAuth(app), async u => {
-  if(!u || !u.emailVerified) { try{ localStorage.removeItem("al_profil" + location.search); }catch(e){} return location.replace("index.html"); }
-  if(lance) return;
-  lance = true;
-  const uid = new URLSearchParams(location.search).get("u") || u.uid;
-  if(uid === u.uid){
-    $("trois").hidden = false;
-    const avatar = el("input"); avatar.type = "file"; avatar.accept = "image/*"; avatar.id = "avatar"; avatar.hidden = true;
-    document.body.append(avatar);
-    $("photo").onclick = () => avatar.click();
-    avatar.onchange = async () => {
-      const f = avatar.files[0]; avatar.value = "";
-      const r = f && await editer(f, "Photo de profil");
-      if(!r) return;
-      try{
-        await updateDoc(doc(db,"users",u.uid), {photo:r.image});
-        await addDoc(collection(db,"posts"), {uid:u.uid, nom:membre.name || "Membre", texte:r.mot || "a changé sa photo de profil", photo:r.image, at:serverTimestamp()});
-        membre.photo = $("photo").src = r.image; $("photo").hidden = false; galerie();
-      }catch(e){ alert("Photo refusée : " + e.code); }
-    };
-    const aller = cible => () => { sessionStorage.setItem("al_ouvrir", cible); location.href = "index.html#compte"; };
-    const apropos = () => { ["fil","galerie"].forEach(i => $(i).hidden = true); $("apropos").hidden = false; $("apropos").scrollIntoView(); };
-    const choix = [["ℹ️ À propos de moi", apropos], ["📷 Changer ma photo de profil", () => $("avatar").click()], ["👤 Modifier mon profil", aller("edit")], ["🎬 Ma vidéo", aller("video")], ["⚙️ Paramètres", aller("param")],
-      ["🔑 Changer le mot de passe", () => sendPasswordResetEmail(getAuth(app), u.email).then(() => alert("Email de changement de mot de passe envoyé.")).catch(e => alert(e.code))],
-      ["🚪 Se déconnecter", () => { if(confirm("Se déconnecter ?")) signOut(getAuth(app)); }]];
-    $("menu").firstElementChild.append(...choix.map(([t,f]) => { const b = el("button", t); b.onclick = f; return b; }));
-    $("trois").onclick = () => $("menu").hidden = false;
-    $("menu").onclick = () => $("menu").hidden = true;
-  }else $("titre").textContent = "Profil";
-
-  let membre = {}, photosPublications = [], dossier = "";
-  const blocs = new Map();
-  const vignette = src => { const i = el("img"); i.src = src; i.onclick = () => { $("grande").firstElementChild.src = src; $("grande").hidden = false; }; return i; };
-
-  // Publication avec photo de profil, nom, date et heure, J’aime et commentaires
-  function carte(p){
-    const c = el("article"); c.className = "post";
-    const tete = el("div"), av = el("img"), qui = el("div");
-    tete.className = "qui"; if(bonne(membre.photo)) av.src = membre.photo;
-    qui.append(el("b", p.nom), el("br"), el("small", p.at.toDate().toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})));
-    tete.append(av, qui); c.append(tete, el("p", p.texte));
-    if(bonne(p.photo)){ const i = el("img"); i.src = p.photo; c.append(i); }
-    const barre = el("div"), aime = (p.likes || []).includes(u.uid);
-    barre.className = "barre";
-    const j = el("button", (aime ? "❤️ " : "🤍 ") + (p.likes?.length || 0));
-    j.onclick = () => updateDoc(p.ref, {likes: aime ? arrayRemove(u.uid) : arrayUnion(u.uid)}).catch(e => alert(e.code));
-    if(!blocs.has(p.ref.id)){
-      const b = el("button", "💬");
-      blocs.set(p.ref.id, {b, com:commentaires(p.ref, u, n => b.textContent = "💬 " + n)});
-    }
-    const {b, com} = blocs.get(p.ref.id);
-    b.onclick = com.basculer;
-    barre.append(j, b);
-    if(uid === u.uid){
-      const x = el("button", "Supprimer");
-      x.onclick = () => { if(confirm("Supprimer cette publication ?")) deleteDoc(p.ref).catch(e => alert(e.code)); };
-      barre.append(x);
-    }
-    c.append(barre, com.bloc);
-    return c;
-  }
-
-  // Onglet Photos : trois dossiers
-  function galerie(){
-    const dossiers = {"Profil": bonne(membre.photo) ? [membre.photo] : [], "Salon": [], "Publications": photosPublications};
-    const rang = el("div"), grille = el("div");
-    rang.className = "dossiers"; grille.className = "grille";
-    rang.append(...Object.entries(dossiers).map(([nom, photos]) => {
-      const b = el("button", "📁 " + nom + " (" + photos.length + ")");
-      b.onclick = () => { dossier = nom; galerie(); };
-      if(nom === dossier) b.className = "on";
-      return b;
-    }));
-    if(dossier) grille.append(...dossiers[dossier].map(vignette));
-    $("galerie").replaceChildren(rang, grille);
-    if(dossier === "Salon") $("galerie").append(el("p", "L’envoi de photos et vidéos dans le salon arrive bientôt."));
-  }
-
-  // Toutes les publications de ce membre, la plus récente en haut
-  onSnapshot(query(collection(db,"posts"), where("uid","==",uid)), s => {
-    const liste = s.docs.map(d => ({ref:d.ref, ...d.data({serverTimestamps:"estimate"})}))
-      .sort((a,b) => b.at.toMillis() - a.at.toMillis());
-    $("total").textContent = liste.length + " publication(s) · " + liste.filter(p => p.photo).length + " photo(s) · " + liste.reduce((n,p) => n + (p.likes?.length || 0), 0) + " J’aime";
-    $("fil").replaceChildren(...liste.map(carte));
-    photosPublications = liste.map(p => p.photo).filter(bonne);
-    galerie();
-    if(!liste.length) $("fil").append(el("p", "Aucune publication."));
-  }, e => { $("fil").textContent = "Publications illisibles : " + e.code; });
-
-  // Informations sous la photo
-  let infos = {};
-  const details = () => {
-    $("nom").textContent = [membre.name, infos.famille].filter(Boolean).join(" ") || "Membre";
-    $("infos").textContent = [membre.age && membre.age + " ans", infos.ville || membre.city].filter(Boolean).join(" · ");
-    $("details").replaceChildren(...[["💼",infos.metier],["🎓",infos.etudes],["🗣",infos.langues],["🙏",infos.religion]].filter(x => x[1]).map(x => el("div", x.join("  "))));
-  };
-  const montrer = () => {
-    $("bio").textContent = infos.bio || "";
-    details();
-    $("fiche").replaceChildren(...champs.slice(1).filter(([k]) => infos[k]).map(([k,titre]) => el("p", titre + " : " + infos[k])));
-    if(!$("fiche").children.length) $("fiche").append(el("p", "Aucune information pour le moment."));
-  };
-  getDoc(doc(db,"about",uid)).then(d => {
-    infos = d.data() || {}; montrer();
-    if(uid !== u.uid) return;
-    champs.forEach(([k,titre,max]) => {
-      const l = el("label", titre), i = document.createElement(max > 100 ? "textarea" : "input");
-      i.name = k; i.maxLength = max; i.value = infos[k] || "";
-      if(k === "religion") $("form").append(choixReligion(titre, i.value));
-      else if(k === "langues") $("form").append(choixLangues(titre, i.value));
-      else { l.append(i); $("form").append(l); }
-    });
-    $("form").append(el("button", "Enregistrer"));
-    $("form").hidden = false;
-  }).catch(e => $("fiche").textContent = "Informations illisibles : " + e.code);
-  const revenir = () => document.querySelector('#onglets button[data-o="fil"]').click();
-  $("retour").onclick = revenir;
-  $("form").onsubmit = async e => {
-    e.preventDefault();
-    const data = Object.fromEntries(champs.map(([k]) => [k, $("form").elements[k].value.trim()]));
-    try{ await setDoc(doc(db,"about",u.uid), data); infos = data; montrer(); alert("Informations enregistrées ✅"); }
-    catch(x){ alert("Enregistrement refusé : " + x.code); }
-  };
-
-  try{
-    const m = (await getDoc(doc(db,"users",uid))).data() || {};
-    membre = m; galerie(); details();
-    document.querySelectorAll(".qui img").forEach(i => { if(bonne(m.photo)) i.src = m.photo; });
-    $("nom").textContent = m.name || (uid === u.uid && u.displayName) || "Membre";
-    $("infos").textContent = [m.age && m.age + " ans", m.city].filter(Boolean).join(" · ");
-    if(bonne(m.photo)){ $("photo").src = m.photo; $("photo").hidden = false; }
-    try{ localStorage.setItem("al_profil" + location.search, JSON.stringify({nom:$("nom").textContent, infos:$("infos").textContent, photo:bonne(m.photo) ? m.photo : ""})); }catch(x){}
-  }catch(e){ console.error(e); $("nom").textContent = "Membre"; }
+  if(!u || !u.emailVerified) return location.replace("index.html");
+  moi = u;
+  let fin = 0;
+  try{ fin = (await F.getDoc(F.doc(db,"vip",u.uid))).data()?.jusqua?.toMillis() || 0; }catch(e){ console.error(e); }
+  if(fin <= Date.now()) return offres();
+  liste().catch(() => vue.replaceChildren(el("p","Impossible de charger vos matchs.")));
 });
 </script>
+<script type="module" src="nouveau.js?v=2"></script>
+<script src="nav.js"></script>
 </body>
 </html>
