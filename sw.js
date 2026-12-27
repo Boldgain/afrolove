@@ -1,7 +1,7 @@
 // Pages et code : toujours la dernière version ; la copie du téléphone sert si le réseau est trop lent
-const CACHE = "afrolove-v4";
+const CACHE = "afrolove-v5";
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/firebase-";
-const FICHIERS = ["accueil.html","profil.html","com.js","stories.js","nav.js","matchs.html","index.html","membres.html","salon.html","logo-final.png",
+const FICHIERS = ["accueil.html","profil.html","com.js","editor.js","stories.js","nav.js","matchs.html","index.html","membres.html","salon.html","logo-final.png",
   FB+"app.js", FB+"auth.js", FB+"firestore.js"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE)
   .then(c => Promise.allSettled(FICHIERS.map(f => c.add(new Request(f, {cache:"reload"}))))).then(() => self.skipWaiting())));
