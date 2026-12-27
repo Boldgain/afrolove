@@ -439,5 +439,15 @@ A.onAuthStateChanged(auth,run(async u=>{
 }));
 </script>
 <script type="module" src="nouveau.js?v=2"></script>
+<script>
+// Ouvre directement la rubrique choisie dans le menu ☰ du profil
+(() => {
+  const cible = sessionStorage.getItem("al_ouvrir");
+  if(!cible || location.hash !== "#compte") return;
+  sessionStorage.removeItem("al_ouvrir");
+  const obs = new MutationObserver(() => { const b = document.getElementById(cible); if(b && b.onclick){ obs.disconnect(); b.click(); } });
+  obs.observe(document.body, {childList:true, subtree:true});
+})();
+</script>
 </body>
 </html>
