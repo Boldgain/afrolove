@@ -52,10 +52,13 @@ function offres(){
     return b;
   });
   cartes[1].querySelector("small").textContent = "Recommandé";
+  const monId = el("button", "Copier mon ID", "payer");
+  monId.onclick = () => navigator.clipboard.writeText(moi.uid).then(() => monId.textContent = "ID copié ✅").catch(() => monId.textContent = moi.uid);
+  setTimeout(() => info.after(el("p", "Mon ID : " + moi.uid), monId));
   payer.onclick = () => {
     info.replaceChildren(el("p", `1. Envoyez ${choix} à l’un de ces numéros :`), ...NUMEROS.map(([operateur, numero]) => {
       const bloc = el("p"), sms = el("a", "J’ai payé : envoyer ma référence");
-      sms.href = `sms:${numero}?body=` + encodeURIComponent(`AfroLove VIP ${choix}. Email : ${moi.email}. Référence : `);
+      sms.href = `sms:${numero}?body=` + encodeURIComponent(`AfroLove VIP ${choix}. Email : ${moi.email}. ID : ${moi.uid}. Référence : `);
       sms.style.cssText = "display:block;margin-top:4px";
       bloc.append(el("b", `${operateur} : ${numero}`), sms);
       return bloc;
