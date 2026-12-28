@@ -35,7 +35,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const NUMERO_PAIEMENT = ""; // votre numéro Mobile Money, ex. "+243 ..."
+const NUMEROS = [["M-Pesa","+243836837108"],["Airtel Money","+243983157316"],["Orange Money","+243895514171"]];
 const app = initializeApp({apiKey:"AIzaSyDnC3RccB2gdZJ-HdLSDOAqtalSZaAprI4",authDomain:"afrolove-d086b.firebaseapp.com",projectId:"afrolove-d086b",storageBucket:"afrolove-d086b.firebasestorage.app",messagingSenderId:"676729161709",appId:"1:676729161709:web:805819963b2fa4a5ea49e4"});
 const db = F.getFirestore(app), vue = document.getElementById("vue");
 const el = (tag, texte, classe) => { const e = document.createElement(tag); if(texte) e.textContent = texte; if(classe) e.className = classe; return e; };
@@ -52,9 +52,16 @@ function offres(){
     return b;
   });
   cartes[1].querySelector("small").textContent = "Recommandé";
-  payer.onclick = () => info.textContent = NUMERO_PAIEMENT
-    ? `Envoyez ${choix} par Mobile Money au ${NUMERO_PAIEMENT}, puis transmettez la référence et votre email (${moi.email}). L’accès est activé après vérification.`
-    : "Le paiement sera bientôt disponible.";
+  payer.onclick = () => {
+    info.replaceChildren(el("p", `1. Envoyez ${choix} à l’un de ces numéros :`), ...NUMEROS.map(([operateur, numero]) => {
+      const bloc = el("p"), sms = el("a", "J’ai payé : envoyer ma référence");
+      sms.href = `sms:${numero}?body=` + encodeURIComponent(`AfroLove VIP ${choix}. Email : ${moi.email}. Référence : `);
+      sms.style.cssText = "display:block;margin-top:4px";
+      bloc.append(el("b", `${operateur} : ${numero}`), sms);
+      return bloc;
+    }), el("p", "2. Envoyez la référence par SMS. L’accès est activé après vérification. Ne communiquez jamais votre code PIN."));
+    info.scrollIntoView({block:"center"});
+  };
   const pub = el("p","","pub");
   pub.textContent = "💞 Un match ? Invitez-le, dès 0,50 $ la semaine.";
   vue.prepend(pub);
