@@ -1,5 +1,5 @@
 // Pages et code : toujours la dernière version ; la copie du téléphone sert si le réseau est trop lent
-const CACHE = "afrolove-v6";
+const CACHE = "afrolove-v7";
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/firebase-";
 const FICHIERS = ["accueil.html","profil.html","com.js","editor.js","stories.js","nav.js","matchs.html","index.html","membres.html","salon.html","logo-final.png",
   FB+"app.js", FB+"auth.js", FB+"firestore.js"];
