@@ -1,5 +1,5 @@
 // Pages et code : toujours la dernière version ; la copie du téléphone sert si le réseau est trop lent
-const CACHE = "afrolove-v5";
+const CACHE = "afrolove-v6";
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/firebase-";
 const FICHIERS = ["accueil.html","profil.html","com.js","editor.js","stories.js","nav.js","matchs.html","index.html","membres.html","salon.html","logo-final.png",
   FB+"app.js", FB+"auth.js", FB+"firestore.js"];
@@ -23,7 +23,7 @@ self.addEventListener("fetch", e => {
     if(!garde) return reseau;
     e.waitUntil(reseau.catch(() => {}));
     if(!/\.(html|js)$|\/$/.test(url.pathname) || firebase) return garde;
-    const delai = new Promise(ok => setTimeout(() => ok(garde), 4000));
+    const delai = new Promise(ok => setTimeout(() => ok(garde), 1200));
     return Promise.race([reseau.then(rep => rep.ok ? rep : garde).catch(() => garde), delai]);
   })());
 });
