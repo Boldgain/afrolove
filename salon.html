@@ -26,6 +26,20 @@ body{background:#ffd6e7;color:#3a0a2a}a,h1{color:#a3124f}p{color:#5a2a45}.offre{
 .offre.choisie{border-width:3px;border-color:#a3124f}.offre small{display:block;font-weight:400;color:#5a2a45}.offre b{font-size:18px}
 .payer{width:100%;margin-top:16px;background:#a3124f;color:#fff;font-size:16px}
 .pub{background:#a3124f;color:#fff;border-radius:20px;padding:8px 10px;margin:4px 0;font-size:14px;font-weight:700}
+#chat{position:fixed;top:0;left:0;right:0;bottom:calc(102px + env(safe-area-inset-bottom,0px));max-width:500px;margin:auto;z-index:10;display:flex;flex-direction:column;background:#ffd6e7}
+#chat header{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;box-shadow:0 1px 6px #a3124f33}
+#chat .retour{background:none;color:#a3124f;font-size:30px;padding:0 6px}
+#chat .av{width:44px;height:44px;border-radius:50%;background:#a3124f center/cover;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+#chat header b{display:block;font-size:17px}#chat header small{color:#8a5a70}
+#chat .fil{flex:1;overflow-y:auto;padding:12px}
+#chat .msg{margin:4px auto 4px 0;border-radius:18px 18px 18px 4px;line-height:1.4;box-shadow:0 1px 2px #0002}
+#chat .msg.moi{margin:4px 0 4px auto;border-radius:18px 18px 4px 18px;background:#a3124f;color:#fff}
+#chat .msg small{display:block;text-align:right;font-size:11px;opacity:.65;margin-top:2px}
+#chat .jour{text-align:center;font-size:12px;color:#8a5a70;margin:10px 0}
+#chat p{margin:0}
+#chat form{margin:0;padding:10px;background:#fff;gap:8px;align-items:center}
+#chat input{border-radius:24px;padding:12px 16px}
+#chat .envoi{width:46px;height:46px;border-radius:50%;background:#a3124f;padding:0;font-size:18px;flex:none}
 </style>
 </head>
 <body>
@@ -96,19 +110,41 @@ async function liste(){
   vue.replaceChildren(...(lignes.length ? lignes : [el("p","Pas encore de match. Aimez des profils dans « Découvrir ».")]));
 }
 
+// Discussion plein écran : en-tête, messages datés, saisie fixe
+let fermerChat = null;
+addEventListener("popstate", () => { if(fermerChat) fermerChat(); });
 function salon(nom, col){
-  const fil = el("div"), form = el("form"), champ = el("input"), erreur = el("p");
-  champ.placeholder = "Votre message"; champ.maxLength = 500;
-  form.append(champ, el("button","Envoyer"));
-  vue.replaceChildren(el("p","Salon privé avec " + nom), fil, form, erreur);
-  F.onSnapshot(F.query(col,F.orderBy("at"),F.limitToLast(100)),
-    s => fil.replaceChildren(...s.docs.map(d => el("div", d.data().text, d.data().from === moi.uid ? "msg moi" : "msg"))),
-    () => erreur.textContent = "Messages indisponibles.");
+  const chat = el("section"), tete = el("header"), retour = el("button","‹","retour"), av = el("div", nom.charAt(0).toUpperCase(), "av"), qui = el("div",""), fil = el("div","","fil"), form = el("form"), champ = el("input"), envoyer = el("button","➤","envoi"), erreur = el("p","");
+  chat.id = "chat"; champ.placeholder = "Écrivez un message…"; champ.maxLength = 500; champ.autocomplete = "off";
+  retour.type = "button"; envoyer.setAttribute("aria-label","Envoyer");
+  qui.append(el("b",nom), el("small","👑 Salon VIP privé"));
+  tete.append(retour, av, qui); form.append(champ, envoyer); chat.append(tete, fil, erreur, form);
+  document.body.append(chat);
+  const autre = col.parent.id.split("_").find(x => x !== moi.uid);
+  F.getDoc(F.doc(db,"users",autre)).then(d => {
+    const p = d.data()?.photo;
+    if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p)){ av.textContent = ""; av.style.backgroundImage = `url(${p})`; }
+  }).catch(console.error);
+  const arret = F.onSnapshot(F.query(col,F.orderBy("at"),F.limitToLast(100)), s => {
+    let jour = "";
+    fil.replaceChildren(...s.docs.flatMap(d => {
+      const m = d.data({serverTimestamps:"estimate"}), date = m.at.toDate(), j = date.toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
+      const bulle = el("div", m.text, m.from === moi.uid ? "msg moi" : "msg");
+      bulle.append(el("small", date.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})));
+      const sortie = j === jour ? [bulle] : [el("div", j, "jour"), bulle];
+      jour = j; return sortie;
+    }));
+    if(!s.size) fil.append(el("div","Dites bonjour 👋","jour"));
+    fil.scrollTop = fil.scrollHeight;
+  }, () => erreur.textContent = "Messages indisponibles.");
+  fermerChat = () => { arret(); chat.remove(); fermerChat = null; };
+  history.pushState({chat:true}, "");
+  retour.onclick = () => history.back();
   form.onsubmit = async e => {
     e.preventDefault();
     const text = champ.value.trim();
     if(!text) return;
-    champ.value = "";
+    champ.value = ""; erreur.textContent = ""; champ.focus();
     try{ await F.addDoc(col,{from:moi.uid,text,at:F.serverTimestamp()}); }
     catch(x){ champ.value = text; erreur.textContent = "Envoi impossible."; }
   };
