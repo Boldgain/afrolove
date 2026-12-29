@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Test de vitesse AfroLove</title></head>
+<body style="font-family:system-ui,sans-serif;padding:16px;font-size:18px;line-height:1.6">
+<h2>Test de vitesse</h2><div id="res"></div><p id="fin">Mesure en cours…</p>
+<script>
+const res = document.getElementById("res");
+const ligne = t => { const p = document.createElement("div"); p.textContent = t; res.append(p); };
+async function mesurer(nom, url, options){
+  const t = performance.now(), stop = new AbortController(), m = setTimeout(() => stop.abort(), 30000);
+  try{
+    const r = await fetch(url, {cache:"no-store", signal:stop.signal, ...options});
+    const taille = (await r.arrayBuffer()).byteLength, s = (performance.now() - t) / 1000;
+    ligne(`${nom} : ${s.toFixed(1)} s, ${Math.round(taille/1024)} Ko`);
+  }catch(e){ ligne(`${nom} : échec après ${((performance.now()-t)/1000).toFixed(1)} s`); }
+  clearTimeout(m);
+}
+(async () => {
+  ligne("Copie rapide active : " + (navigator.serviceWorker?.controller ? "oui" : "non"));
+  ligne("Réseau annoncé : " + (navigator.connection ? `${navigator.connection.effectiveType}, ${navigator.connection.downlink} Mb/s` : "inconnu"));
+  const n = "?t=" + Date.now();
+  await mesurer("1. Petit fichier du site", "nav.js" + n);
+  await mesurer("2. Image du site", "logo-final.png" + n);
+  await mesurer("3. Base Firebase (code)", "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" + n);
+  await mesurer("4. Serveur de la base", "https://firestore.googleapis.com/v1/projects/afrolove-d086b/databases/(default)/documents/users" + n);
+  document.getElementById("fin").textContent = "Terminé ✅ Envoie la capture de cet écran.";
+})();
+</script>
+</body></html>
