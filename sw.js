@@ -1,4 +1,4 @@
-// Pages et code : toujours la dernière version ; la copie du téléphone sert si le réseau est trop lent
+// La copie du téléphone s'affiche tout de suite ; la nouvelle version est chargée en arrière-plan
 const CACHE = "afrolove-v7";
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/firebase-";
 const FICHIERS = ["accueil.html","profil.html","com.js","editor.js","stories.js","nav.js","matchs.html","index.html","membres.html","salon.html","logo-final.png",
@@ -22,8 +22,6 @@ self.addEventListener("fetch", e => {
     });
     if(!garde) return reseau;
     e.waitUntil(reseau.catch(() => {}));
-    if(!/\.(html|js)$|\/$/.test(url.pathname) || firebase) return garde;
-    const delai = new Promise(ok => setTimeout(() => ok(garde), 1200));
-    return Promise.race([reseau.then(rep => rep.ok ? rep : garde).catch(() => garde), delai]);
+    return garde;
   })());
 });
